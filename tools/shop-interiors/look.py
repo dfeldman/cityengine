@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""look.py -- what each room of rooms.py is made of, without a render: port/geo/shop_room_look.hpp (its colours by surface, its lamps, how much of the floor behind the glass is free).
-python3 tools/shop-interiors/look.py [--list]     after pack.py (it follows the order of port/geo/shop_rooms.hpp)"""
+"""look.py -- what each room of rooms.py is made of, without a render: runtime/geo/shop_room_look.hpp (its colours by surface, its lamps, how much of the floor behind the glass is free).
+python3 tools/shop-interiors/look.py [--list]     after pack.py (it follows the order of runtime/geo/shop_rooms.hpp)"""
 import collections, json, os, re, sys, types
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.normpath(HERE + '/../../port'); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.normpath(HERE + '/../../runtime'); sys.path.insert(0, HERE)
 sys.modules['bpy'] = types.ModuleType('bpy')   # (nothing is drawn here)
 import kit, props, rooms
 LOG = []

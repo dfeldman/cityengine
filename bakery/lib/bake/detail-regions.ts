@@ -1,6 +1,6 @@
 /**
  * Where the city is modelled: the detail box and the DETAIL REGIONS beyond it (map-spec.ts `regions`,
- * docs/VERSAILLES.md). One membership test, and the filter that cuts a region's fetch down to the region.
+ * docs/archive/VERSAILLES.md). One membership test, and the filter that cuts a region's fetch down to the region.
  *
  * Distances are flat metres about the point asked (an equirectangular frame per test): a region is a few kilometres
  * across, where that is good to a few centimetres.

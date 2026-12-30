@@ -33,7 +33,7 @@ def run(*a):
 def osm():
     sf = f'{SCR}/sf.pbf'
     if not os.path.exists(sf):
-        run('osmium', 'extract', '-b', ','.join(map(str, BOX)), f'{ROOT}/tools/cache/osm/norcal-latest.osm.pbf', '-o', sf, '--overwrite')
+        run('osmium', 'extract', '-b', ','.join(map(str, BOX)), f'{ROOT}/cache/osm/norcal-latest.osm.pbf', '-o', sf, '--overwrite')
     run('osmium', 'tags-filter', sf, 'nwr/tourism=artwork', 'nwr/historic', 'nwr/amenity=fountain,clock', 'nwr/natural=tree',
         'nwr/man_made=obelisk,cross,windmill,lighthouse,sundial', 'nwr/building=bandstand,pavilion,gazebo,folly',
         'nwr/leisure=bandstand', '-o', f'{SCR}/art.pbf', '--overwrite')

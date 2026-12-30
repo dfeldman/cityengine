@@ -1,5 +1,5 @@
 /*
- * THE RIVER'S BAND (2026-11-08, plan of record in plans/bridgeheads/NOTES.md; BDTOPO_BAND=1 only, the default bake is unchanged).
+ * THE RIVER'S BAND (2026-11-08, plan of record in docs/archive/plans/bridgeheads/NOTES.md; BDTOPO_BAND=1 only, the default bake is unchanged).
  * One data-defined zone instead of hand rings: the river's water (BD TOPO `surface_hydrographique`, nature Ecoulement naturel)
  * buffered BAND_WATER m, plus every bridge over it (BD TOPO road and rail troncons at sol '1' touching the water) buffered
  * BAND_BRIDGE m, which carries the band that far past each bridge's ends. Inside it the ground, the walls and the matched ways are

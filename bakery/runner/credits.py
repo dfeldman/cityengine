@@ -4,7 +4,7 @@ What only a test read is not in the game and gets no credit.
 """
 import bakes
 
-OURS = "port/data/"   # written by hand for this project: needs no credit
+OURS = "runtime/data/"   # written by hand for this project: needs no credit
 
 
 def card(origin, o):

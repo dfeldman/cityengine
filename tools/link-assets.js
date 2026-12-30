@@ -25,7 +25,7 @@ const FROM_BUCKET = new Set(['mh', 'env', 'trees', 'plants', 'sftrees', 'models'
 const LIVE = JSON.parse(readFileSync(resolve('src', 'cities.json'), 'utf8')).map((c) => c.id)
 /**
  * WHAT MAY SHIP: a file of this repo (tracked by git) or an asset of this repo's assetmgr index (restored by
- * `npm run assets`, or one with a `localPath` in an index: plans/bake-refactor/BINARIES.md). Anything else under public/ is unmanaged — a fresh checkout would not have it, and nothing keeps
+ * `npm run assets`, or one with a `localPath` in an index: docs/archive/plans/bake-refactor/BINARIES.md). Anything else under public/ is unmanaged — a fresh checkout would not have it, and nothing keeps
  * it current — and the build stops on it rather than publish it (owner, 2026-10-14). The cities are the bake's,
  * checked separately: each live city's shipped bake, with its bake number.
  */
@@ -77,7 +77,7 @@ for (const name of readdirSync(pub)) {
   }
   if (name === 'devmaps') {
     /*
-     * devmaps (docs/DEVMAPS.md): `npm run devmaps:prep` output, made from a city's bake, so it ships like the bake — the
+     * devmaps (docs/archive/DEVMAPS.md): `npm run devmaps:prep` output, made from a city's bake, so it ships like the bake — the
      * live cities only, and only a prep of the very bake that ships (its tiles' dictionaries must agree). A city with no
      * prep, or a stale one, is left out with a warning, not an error: the game doesn't need it.
      */

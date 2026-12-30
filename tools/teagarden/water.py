@@ -18,8 +18,8 @@ sys.path.insert(0, str(ROOT / 'tools' / 'lidar'))
 import ept  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--npz', default=str(ROOT / 'tools/cache/lidar/sf-teagarden.npz'))
-ap.add_argument('--grid', default=str(ROOT / 'tools/cache/lidar/sf-teagarden-grid.npz'))
+ap.add_argument('--npz', default=str(ROOT / 'cache/lidar/sf-teagarden.npz'))
+ap.add_argument('--grid', default=str(ROOT / 'cache/lidar/sf-teagarden-grid.npz'))
 ap.add_argument('--osm')
 ap.add_argument('--out', default='water.png')
 ap.add_argument('--mask', help='write the empty-cell mask here')

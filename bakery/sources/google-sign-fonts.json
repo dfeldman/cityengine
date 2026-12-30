@@ -1,7 +1,7 @@
 {
   "name": "google-sign-fonts",
   "what": "22 free fonts for shop signs, chalk boards and magazine covers, each with its licence text.",
-  "maker": "Google Fonts; the makers of each stand in its licence file and in port/assets/credits/credits.html",
+  "maker": "Google Fonts; the makers of each stand in its licence file and in runtime/assets/credits/credits.html",
   "license": "OFL-1.1 AND Apache-2.0",
   "url": "https://fonts.google.com",
   "redistribute": true,

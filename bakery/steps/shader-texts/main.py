@@ -1,4 +1,4 @@
-# The first half of port/engine/tools/bake_shaders.py: for each shader KEY.glsl, the text for sokol-shdc, and KEY.json, what the renderer must
+# The first half of runtime/engine/tools/bake_shaders.py: for each shader KEY.glsl, the text for sokol-shdc, and KEY.json, what the renderer must
 # know of it. All of them each time, about two minutes; what costs is the next step, and it goes by these texts.
 import os
 from concurrent.futures import ProcessPoolExecutor

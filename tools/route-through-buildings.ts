@@ -3,7 +3,7 @@
  * drawn from and classified by that way's tags — rerun after a bake.
  *   npx tsx tools/route-through-buildings.ts [--city=paris-centre] [--bbox=48.884,2.226,48.897,2.258] [--min=4] [--stale]
  * Reads the SHIPPED bike ride graph (what the game rides) and the bake package's footprints; OSM tags come from
- * the local pbf (tools/cache/osm/ile-de-france-latest.osm.pbf) via osmium, extracted fresh each run.
+ * the local pbf (cache/osm/ile-de-france-latest.osm.pbf) via osmium, extracted fresh each run.
  * Classes:  passage  tunnel=building_passage / covered=yes / passage flag — needs an opening in the model
  *           deck     bridge / layer>0 — a walkway over: check deck heights clear the model
  *           under    tunnel / layer<0 — below the building
@@ -30,7 +30,7 @@ const [la0, lo0, la1, lo1] = arg('bbox', '48.884,2.226,48.897,2.258').split(',')
 const MIN_INSIDE_M = Number(arg('min', '4')) // a run this long inside one footprint counts
 const STEP_M = 1 // sample spacing along an edge
 const MATCH_M = 4 // an OSM way within this of the run's midpoint is its source
-const PBF = 'tools/cache/osm/ile-de-france-latest.osm.pbf'
+const PBF = 'cache/osm/ile-de-france-latest.osm.pbf'
 
 // --stale: footprints from the bake-private package even when it is not the shipped bake (another session mid-bake)
 const pkg: CityPackage = process.argv.includes('--stale') ? JSON.parse(readFileSync(packageFile(city), 'utf8')) as CityPackage : readPackage(city)

@@ -1,0 +1,18 @@
+{
+ "_": "The program itself: tuning, credits, shaders and what only the browser asks for. Pack `web`: only the site's start list and index. Pack `program`: comes with the program, in no pack.",
+ "files": [
+  {"name": "tuning-start", "path": ["runtime/tune/city.conf", "runtime/tune/flags.conf", "runtime/tune/life.conf", "runtime/tune/light.conf", "runtime/tune/ride.conf", "runtime/tune/shaders.conf", "runtime/tune/web.conf"], "pack": "shared", "when": "start", "by": ["app.cpp", "tune.hpp", "options.cpp"]},
+  {"name": "tuning", "path": ["runtime/tune/*.conf", "runtime/tune/phone/*.conf"], "pack": "shared", "by": ["app.cpp", "tune.hpp", "options.cpp"]},
+  {"name": "credits", "path": ["runtime/assets/credits/credits.html", "docs/credits/statues.md"], "pack": "shared", "by": ["menu.cpp"]},
+  {"name": "web-index", "path": "runtime/build/web/index.txt", "pack": "web", "made": true, "by": ["platform_web.cpp"], "why": "only for the development server; a published copy has g/manifest.json"},
+  {"name": "web-shaders-start", "path": "runtime/build/shaders/glsl300es-first.json", "pack": "web", "when": "start", "made": true, "by": ["shader_bundle.inl"]},
+  {"name": "web-shaders", "path": ["runtime/build/shaders/glsl300es-rest.json", "runtime/build/shaders/glsl300es-rest/*"], "pack": "web", "made": true, "by": ["shader_bundle.inl"]},
+  {"name": "web-textures", "path": ["runtime/build/texweb/index.txt", "runtime/build/texweb/astc/*", "runtime/build/texweb/bc/*"], "pack": "web", "made": true, "by": ["platform_web.cpp"], "why": "pictures packed ahead for the browser (tex-pack.py)"},
+  {"name": "shader-warm-list", "path": "runtime/engine/shaders/warm.txt", "pack": "shared", "when": "start", "by": ["shaders.inl"]},
+  {"name": "shader-texts", "path": ["runtime/build/shaders/*.json", "runtime/build/shaders/*.libs"], "pack": "program", "made": true, "by": ["render.cpp", "shader_libs.inl", "shader_bundle.inl"]},
+  {"name": "shader-variants", "path": "runtime/engine/shaders/variants/*.gdshader", "pack": "program", "by": ["shaders.inl", "collect.inl", "platform_web.cpp"]},
+  {"name": "shader-sources", "path": ["runtime/godot/shaders/*", "runtime/godot/shaders/port/*"], "pack": "program", "by": ["scene.cpp"]},
+  {"name": "post-bake-sources", "rule": "stamp-sources", "index": "public/cities/{city}/post/stamp.json", "pack": "program", "by": [], "why": "read only where the sources lie beside the game (stamp.hpp); in no pack"},
+  {"name": "developer-mark", "path": "runtime/data/regions/default.json", "pack": "program", "by": ["stamp.hpp"], "why": "asked for only to know whether the sources lie beside the game: in no pack on purpose"}
+ ]
+}

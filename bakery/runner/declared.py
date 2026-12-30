@@ -1,4 +1,4 @@
-"""What the declarations of the game's files (port/data/files) ask for, for the maps of a recipe (`maps`):
+"""What the declarations of the game's files (runtime/data/files) ask for, for the maps of a recipe (`maps`):
 
   declared:made/PART, declared:checkout/PART     PART: packs (what goes into zips), web (what a browser may ask for), rules (what
                                                  the rules read to find the names)
@@ -59,7 +59,7 @@ class Declared:
         for m in self.maps:
             made = self.in_use(m)
             if not made:   # not baked here yet: all as it lies in the checkout, if the old post-bake calls it right
-                old = os.path.join(self.repo, "port/tools/postbake.py")
+                old = os.path.join(self.repo, "runtime/tools/postbake.py")
                 if os.path.isfile(old) and (said := subprocess.run([sys.executable, old, "--check", m], capture_output=True, text=True)).returncode:
                     raise SystemExit(f"{m} has no bake, and its old post-bake is not right:\n{(said.stdout + said.stderr).strip()[-1500:]}")
                 continue

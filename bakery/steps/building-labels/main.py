@@ -1,5 +1,5 @@
 # What a model read off street photographs of buildings, as the game reads it (geo/hand_looks.hpp fromLabel): without the notes and whatever
-# changes nothing. From port/tools/building-labels.py.
+# changes nothing. From runtime/tools/building-labels.py.
 import json, os
 import job
 

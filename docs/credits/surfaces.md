@@ -1,6 +1,6 @@
 # Scanned surfaces (public/traced/lib)
 
-All CC0 1.0. Fetched 23 December 2026, 1K pictures; changed by port/tools/materials-bake.py: evened out, some made neutral, packed. Layer numbers: port/tools/materials.txt.
+All CC0 1.0. Fetched 23 December 2026, 1K pictures; changed by runtime/tools/materials-bake.py: evened out, some made neutral, packed. Layer numbers: runtime/tools/materials.txt.
 
 | Layers | Scan | By | Licence |
 |---|---|---|---|

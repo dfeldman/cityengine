@@ -1,5 +1,5 @@
 /**
- * Which generic Paris buildings to restyle from Panoramax photos (plans/paris-restyle-panoramax.md): tall or modern,
+ * Which generic Paris buildings to restyle from Panoramax photos (docs/archive/plans/paris-restyle-panoramax.md): tall or modern,
  * fronting a main street, not already a landmark or a hand look, and mostly outside the Haussmann centre. Clusters
  * them and writes one aim point per cluster, on the main street it fronts.
  *
@@ -63,7 +63,7 @@ const APUR = process.env.APUR === '1'
 const APUR_MIN_PERIOD = Number(process.env.APUR_MIN_PERIOD ?? 6) // 6 = 1940–1967 (tools/paris-apur.ts codes); 99 undated is skipped
 const APUR_R = 15             // m: an APUR centroid this near the OSM centroid is the same building
 const apurGrid = new Map<string, [number, number, number, number, number][]>()
-if (APUR) for (const r of JSON.parse(readFileSync(resolve(ROOT, 'tools/cache/apur/emprise-paris.json'), 'utf8')) as number[][]) {
+if (APUR) for (const r of JSON.parse(readFileSync(resolve(ROOT, 'cache/apur/emprise-paris.json'), 'utf8')) as number[][]) {
   const x = X(r[0]), z = Z(r[1]), k = `${Math.floor(x / 50)},${Math.floor(z / 50)}`
   if (!apurGrid.has(k)) apurGrid.set(k, []); apurGrid.get(k)!.push([x, z, r[2], r[3], r[4]])
 }
@@ -78,7 +78,7 @@ const apurAt = (x: number, z: number): [number, number, number, number, number] 
 // ---- OSM ----
 const dir = mkdtempSync(resolve(tmpdir(), 'rlist-'))
 const box = resolve(dir, 'b.pbf'), flt = resolve(dir, 'f.pbf'), seq = resolve(dir, 'f.seq')
-execFileSync('osmium', ['extract', '-b', bbox, '--overwrite', '-o', box, resolve(ROOT, 'tools/cache/osm/ile-de-france-latest.osm.pbf')], { stdio: 'ignore' })
+execFileSync('osmium', ['extract', '-b', bbox, '--overwrite', '-o', box, resolve(ROOT, 'cache/osm/ile-de-france-latest.osm.pbf')], { stdio: 'ignore' })
 execFileSync('osmium', ['tags-filter', box, 'a/building', 'w/highway', '--overwrite', '-o', flt], { stdio: 'ignore' })
 execFileSync('osmium', ['export', flt, '-f', 'geojsonseq', '--add-unique-id=type_id', '--overwrite', '-o', seq], { stdio: 'ignore' })
 interface B { ref: string; id: number; t: Record<string, string>; ring: P[]; cx: number; cz: number; lat: number; lon: number; h: number; why: string[] }

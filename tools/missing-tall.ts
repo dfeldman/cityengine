@@ -24,7 +24,7 @@ import { resolve } from 'node:path'
 const MIN = Number(process.argv.find((a) => a.startsWith('--min='))?.slice(6) ?? 20)
 const pkg = readPackage('san-francisco'); const proj = new Projection(pkg.origin)
 
-const FP = resolve(import.meta.dirname, 'cache', `sf-footprints-over-${MIN}.json`)
+const FP = resolve(import.meta.dirname, '..', 'cache', `sf-footprints-over-${MIN}.json`)
 if (!existsSync(FP)) {
   const r = await fetch('https://data.sf.gov/resource/ynuv-fyni.json?' + new URLSearchParams({ $where: `hgt_median_m::number>${MIN}`, $limit: '50000', $select: 'sf16_bldgid,hgt_median_m,peak_1st_m,shape' }))
   if (!r.ok) throw new Error(`DataSF ${r.status}`)
@@ -124,7 +124,7 @@ console.log(out.sort().join('\n'))
 console.log(`${n} footprints over ${MIN} m checked (${outside} outside the bake): ${missing} missing, ${low} far too low\n`)
 
 // ---- the rolls: built since the LiDAR flew
-const rolls = JSON.parse(readFileSync(resolve(import.meta.dirname, 'cache', 'sf-rolls-2025-37.7526_-122.5234_37.8765_-122.3608.json'), 'utf8')) as any[]
+const rolls = JSON.parse(readFileSync(resolve(import.meta.dirname, '..', 'cache', 'sf-rolls-2025-37.7526_-122.5234_37.8765_-122.3608.json'), 'utf8')) as any[]
 // one row per parcel point: the most storeys any record there gives, and how many records (units)
 const pts = new Map<string, { lon: number; lat: number; year: number; st: number; n: number; use: string }>()
 for (const r of rolls) {

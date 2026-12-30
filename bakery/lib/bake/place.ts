@@ -1,5 +1,5 @@
 /**
- * Where a map lies and what stands there where OpenStreetMap says nothing: port/data/cities/<city>/maps/<place>.json, one file for each
+ * Where a map lies and what stands there where OpenStreetMap says nothing: runtime/data/cities/<city>/maps/<place>.json, one file for each
  * place. `ground-measured` reads it and hands it on in ground.json, `city` in place.json: no other step looks for it.
  * Its fields are those of tools/cities.ts, where the old bake has the same places (tests/test_places.py compares them).
  */
@@ -18,7 +18,7 @@ export function placeOf(text: string, file: string): CitySpec {
   for (const k of keys) if (!NEEDED.includes(k) && !OTHERS.includes(k)) wrong.push(`"${k}" is none of ${[...NEEDED, ...OTHERS].join(', ')}`)
   if (!wrong.length) {
     if (`${o.id}.json` !== file) wrong.push(`the id is ${o.id}`)
-    if (o.region !== 'default' && region(o.region).id !== o.region) wrong.push(`there is no region ${o.region} in src/city/regions.json (port/tools/postbake/bake_regions.py writes it from port/data/regions)`)
+    if (o.region !== 'default' && region(o.region).id !== o.region) wrong.push(`there is no region ${o.region} in bakery/lib/city-model/regions.json (runtime/tools/postbake/bake_regions.py writes it from runtime/data/regions)`)
     for (const s of o.styles) if (!STYLES.some((x) => x.id === s.id)) wrong.push(`there is no style ${s.id} in lib/city-model/buildings/facade.ts`)
   }
   if (wrong.length) throw new Error(`${file}: ${wrong.join('; ')}`)

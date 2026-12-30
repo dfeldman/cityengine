@@ -11,7 +11,7 @@ and keep the hand-made ones. Then `npx tsx tools/bake.ts paris --rides` picks th
 import json, math, os, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PBF = os.path.join(ROOT, 'tools/cache/osm/ile-de-france-latest.osm.pbf')
+PBF = os.path.join(ROOT, 'cache/osm/ile-de-france-latest.osm.pbf')
 ZONES = os.path.join(ROOT, 'data/zones/paris.json')
 # the boxes searched (lon0, lat0, lon1, lat1): Paris with La Défense, and the Versailles detail region
 BOXES = [(2.22, 48.815, 2.42, 48.905), (2.07, 48.79, 2.14, 48.83)]

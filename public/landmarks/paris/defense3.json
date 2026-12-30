@@ -1986,7 +1986,7 @@
     "name": "La Défense: panel way/82486000",
     "procedural": "d3s1W82486000",
     "height": 10,
-    "note": "Capped at 10 m: the Bd Patrick Devedjian viaduct deck passes over it at ~12 m (docs/DEFENSE-WALKWAYS.md; owner bug: road going through a building). defense3/small1.ts: OSM ring; height capped (OSM levels say 25.6 m); look grouped from Panoramax frames near 48.89496,2.24145 (tools/panoramax.py, 2026-11-16)",
+    "note": "Capped at 10 m: the Bd Patrick Devedjian viaduct deck passes over it at ~12 m (docs/archive/DEFENSE-WALKWAYS.md; owner bug: road going through a building). defense3/small1.ts: OSM ring; height capped (OSM levels say 25.6 m); look grouped from Panoramax frames near 48.89496,2.24145 (tools/panoramax.py, 2026-11-16)",
     "madeBy": "claude-sonnet-5-5"
   },
   {

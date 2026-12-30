@@ -1,0 +1,19 @@
+{
+ "_": "Shops and their signs: the real places, letters, boards, rooms behind the glass, food to deliver.",
+ "files": [
+  {"name": "shop-places", "first": ["runtime/assets/poi/{city}.bin", "public/cities/{city}/pois.bin"], "pack": "city", "when": "start", "by": ["signs_port.cpp"]},
+  {"name": "building-use", "path": "runtime/assets/poi/{city}-use.bin", "pack": "city", "when": "start", "optional": true, "by": ["shop_interiors_port.h"]},
+  {"name": "shop-licence", "path": "runtime/assets/poi/LICENSE.txt", "pack": "shared", "by": [], "why": "travels with the places; the game does not read it"},
+  {"name": "glyphs", "path": ["runtime/assets/signs/glyphs.json", "runtime/assets/signs/glyphs-lm.json", "runtime/assets/signs/glyphs-shop.json", "runtime/assets/signs/letters.json"], "pack": "shared", "when": "start", "by": ["signs_port.cpp", "letters_port.cpp"]},
+  {"name": "letters3d", "path": "runtime/assets/signs/letters3d.bin", "pack": "shared", "when": "start", "by": ["letters3d_file.hpp"]},
+  {"name": "glyph-pictures", "path": ["runtime/assets/signs/glyphs.png", "runtime/assets/signs/glyphs-lm.png", "runtime/assets/signs/glyphs-shop.png", "runtime/assets/signs/near.webp"], "pack": "shared", "by": ["signs_port.h"]},
+  {"name": "script-letters", "path": ["runtime/assets/signs/scripts.json", "runtime/assets/signs/scripts.png"], "pack": "shared", "by": ["sign_scripts.hpp", "goods_port.cpp"]},
+  {"name": "boards", "path": "runtime/assets/signs/boards-{words:pictures.boards}.png", "pack": "city", "by": ["goods_port.cpp"]},
+  {"name": "letter-licences", "path": "runtime/assets/signs/licences/*", "pack": "shared", "by": [], "why": "the fonts' licences go with their letters"},
+  {"name": "rooms", "path": ["public/shop-interiors/{profile:shops.rooms.set}.webp", "public/shop-interiors/{profile:shops.rooms.set}-depth.webp", "public/shop-interiors/{profile:shops.rooms.set}-m.webp", "public/shop-interiors/{profile:shops.rooms.set}-m-depth.webp"],
+   "default": "american", "pack": "city", "level": "advanced", "by": ["shop_interiors_port.h"]},
+  {"name": "rooms-web", "path": ["public/shop-interiors/{profile:shops.rooms.set}-web.webp", "public/shop-interiors/{profile:shops.rooms.set}-web-s.webp"], "default": "american", "pack": "web", "by": ["shop_interiors_port.h"]},
+  {"name": "kitchens", "path": "{profile:delivery.kitchens}", "pack": "city", "when": "start", "by": [], "why": "the profile names the file (geo/sim/deliveries.hpp)"},
+  {"name": "food", "images": true, "rule": "catalogue", "index": "public/food/index.json", "base": "public/food", "pack": "shared", "by": ["food_port.h"]}
+ ]
+}

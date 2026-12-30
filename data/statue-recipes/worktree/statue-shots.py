@@ -2,7 +2,7 @@
 """statue-shots.py CITY OUT.jpg id[:turn[:far]] ... — pictures of placed statues from their front (turn: degrees more; far: times the distance), 4 across with names; ids or lat,lon,bearing,height"""
 import json,os,subprocess,sys
 from PIL import Image,ImageDraw
-P='/Users/dfeldman/cityengine/.claude/worktrees/port-traced/port'; W=P+'/../public/landmarks/'; city,out,*ids=sys.argv[1:]; R={}
+P='/Users/dfeldman/cityengine/runtime'; W=P+'/../public/landmarks/'; city,out,*ids=sys.argv[1:]; R={}
 for f in (['san-francisco-statues'] if city[0]=='s' else ['paris-statues-img2glb','paris-statues']):
     for e in json.load(open(W+f+'.json')): R[e['id']]=e
 I={}

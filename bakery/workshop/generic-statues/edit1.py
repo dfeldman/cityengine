@@ -31,7 +31,7 @@ sub('geo/statues.hpp',[
       l3::line(pb, f, c, hh, 0.06, 0, k, [&](double u, double y, double d) -> V3 { return {-u, v + y, e.textAt[1] + 0.002 + d}; }); v -= step; }
   }
 '''),
-('{"silver", {0.7, 0.72, 0.74, 1, 0.3}},','{"silver", {0.7, 0.72, 0.74, 1, 0.3}},\n    // the generic library\'s four looks (port/assets/statue-models-generic.json; "gs-": the model\'s grey picture stays, as its crevices; statue_lit.h adds the weather)\n    {"gs-green", {0.30, 0.50, 0.42, 0.10, 0.75}}, {"gs-bronze", {0.26, 0.19, 0.13, 0.45, 0.5}}, {"gs-marble", {0.80, 0.78, 0.73, 0, 0.5}}, {"gs-stone", {0.62, 0.57, 0.47, 0, 0.9}}, {"gs-steel", {0.55, 0.56, 0.57, 0.8, 0.35}},'),
+('{"silver", {0.7, 0.72, 0.74, 1, 0.3}},','{"silver", {0.7, 0.72, 0.74, 1, 0.3}},\n    // the generic library\'s four looks (runtime/assets/statue-models-generic.json; "gs-": the model\'s grey picture stays, as its crevices; statue_lit.h adds the weather)\n    {"gs-green", {0.30, 0.50, 0.42, 0.10, 0.75}}, {"gs-bronze", {0.26, 0.19, 0.13, 0.45, 0.5}}, {"gs-marble", {0.80, 0.78, 0.73, 0, 0.5}}, {"gs-stone", {0.62, 0.57, 0.47, 0, 0.9}}, {"gs-steel", {0.55, 0.56, 0.57, 0.8, 0.35}},'),
 ])
 sub('geo/fountain_pieces.hpp',[
 ('enum Kind { Jet, Arc, Sheet, Lip, Foam } kind','enum Kind { Jet, Arc, Sheet, Lip, Foam, Pool } kind'),

@@ -21,7 +21,7 @@ class Kitchen(unittest.TestCase):
         shutil.copytree(os.path.join(BAKERY, "lib"), self.repo + "/bakery/lib")
         self.store = store.Store(self.repo + "/store")
         self.addCleanup(self.store.db.close)
-        self.file("port/data/cities/x/n.json", {"n": 1})
+        self.file("runtime/data/cities/x/n.json", {"n": 1})
         self.step("first", COUNT.format(""), reads={"data": "data:cities/{data}/n.json"}, writes=["n.json"])
         self.step("double", "import job\njob.write('m.json', job.read('n', 'n.json') * job.params['by'])\n", reads={"n": "product:n"}, writes=["m.json"],
                   params={"by": {"type": "number", "default": 2}})
@@ -69,12 +69,12 @@ if new != job.params["new"]:
 """, reads={"data": "data:cities/{data}/pieces/*"}, writes=["p/*"], reuses=["p/*"], params={"new": {"type": "number", "default": 3}})
         self.recipe = {"data": "x", "products": {"e": ["each"]}}
         for n in "abc":
-            self.file(f"port/data/cities/x/pieces/{n}", n)
+            self.file(f"runtime/data/cities/x/pieces/{n}", n)
         self.assertEqual(self.ran(), ["e/1-each"])
-        self.file("port/data/cities/x/pieces/b", "B")
+        self.file("runtime/data/cities/x/pieces/b", "B")
         with self.assertRaisesRegex(engine.Failed, "1 new"):
             self.bake()   # (it wants 3 new ones)
-        self.file("port/data/cities/x/pieces/b", "b")
+        self.file("runtime/data/cities/x/pieces/b", "b")
         self.assertEqual(self.ran(fresh=True), ["e/1-each"])
 
     def test_runs_once(self):
@@ -84,14 +84,14 @@ if new != job.params["new"]:
 
     def test_changed_input(self):
         self.bake()
-        self.file("port/data/cities/x/n.json", {"n": 5})
+        self.file("runtime/data/cities/x/n.json", {"n": 5})
         self.assertEqual(self.ran(), ["n/1-first", "m/1-double"])
         self.assertEqual(self.made("m", "m.json"), 10)
         self.assertIn("changed: data", self.lines[0])
 
     def test_same_output_stops_there(self):
         self.bake()
-        self.file("port/data/cities/x/n.json", {"n": 1, "remark": "no matter"})
+        self.file("runtime/data/cities/x/n.json", {"n": 1, "remark": "no matter"})
         self.assertEqual(self.ran(), ["n/1-first"])
 
     def test_changed_code(self):
@@ -158,7 +158,7 @@ if new != job.params["new"]:
 
     @unittest.skipUnless(room.wrap([], "/", "/")[1], "no sandbox here")
     def test_undeclared_read(self):
-        self.fails(f"import job\njob.write('n.json', open('{self.repo}/port/data/cities/x/n.json').read().encode())\n", "Error")
+        self.fails(f"import job\njob.write('n.json', open('{self.repo}/runtime/data/cities/x/n.json').read().encode())\n", "Error")
 
     @unittest.skipUnless(room.wrap([], "/", "/")[1], "no sandbox here")
     def test_no_network(self):
@@ -210,7 +210,7 @@ if new != job.params["new"]:
         self.with_test(5)
         self.bake()
         good = bakes.finish(self.engine)[0]
-        self.file("port/data/cities/x/n.json", {"n": 8})
+        self.file("runtime/data/cities/x/n.json", {"n": 8})
         with self.assertRaisesRegex(engine.Failed, "small: 8"):
             self.bake()
         self.assertNotIn("m/1-double", [p.slot for p in self.engine.parts])
@@ -229,7 +229,7 @@ if new != job.params["new"]:
         a = self.finish()[0]
         self.assertRegex(a, r"^x-1-[0-9a-f]{8}$")
         self.assertEqual(self.finish()[0], a)
-        self.file("port/data/cities/x/n.json", {"n": 4})
+        self.file("runtime/data/cities/x/n.json", {"n": 4})
         self.assertRegex(self.finish()[0], r"^x-2-")
 
     def test_trace(self):
@@ -237,14 +237,14 @@ if new != job.params["new"]:
         self.assertEqual(list(b["files"]), ["game/x/m.json"])
         r = bakes.trace(self.store, b)
         first = r["steps"]["n/1-first"]
-        self.assertEqual(first["inputs"]["data"], {"cities/x/n.json": self.store.hash_file(self.repo + "/port/data/cities/x/n.json")})
+        self.assertEqual(first["inputs"]["data"], {"cities/x/n.json": self.store.hash_file(self.repo + "/runtime/data/cities/x/n.json")})
         self.assertIn("bakery/steps/first/main.py", first["code"])
         self.assertTrue(first["program"].startswith("Python "))
         self.assertEqual(bakes.makers(r, "game/x/m.json"), ["m/1-double", "n/1-first"])
 
     def test_clean_keeps_the_current_bake_and_every_record(self):
         old = self.finish()[0]
-        self.file("port/data/cities/x/n.json", {"n": 4})
+        self.file("runtime/data/cities/x/n.json", {"n": 4})
         new, b = self.finish()
         self.file("store/objects/ab/a note", "mine")
         n, size, strange = bakes.clean(self.store)
@@ -289,21 +289,21 @@ if new != job.params["new"]:
 
     def test_hand_written_data_of_the_place(self):
         """only the files of its own region and place are in the room, and of a table only its own entry, in the order it has there"""
-        self.file("port/data/cities/x/maps/x.json", {"id": "x", "region": "land"})
+        self.file("runtime/data/cities/x/maps/x.json", {"id": "x", "region": "land"})
         for name in ("land", "land-more", "sea", "x"):
             self.file(f"data/zones/{name}.json", {"zones": name})
-        self.file("src/city/regions.json", {"default": {"b": 1, "a": 2}, "sea": {}})
-        self.step("first", "import job, os\nat = job.folder('hand')\njob.write('n.json', [sorted(os.path.relpath(os.path.join(d, f), at) for d, _, fs in os.walk(at) for f in fs), list(job.read('hand', 'src/city/regions/default.json'))])\n",
-                  writes=["n.json"], reads={"hand": ["hand:data/zones/{region}.json?", "hand:data/zones/{place}.json?", "hand:data/water/{region}.json?", "hand:src/city/regions.json#default", "hand:src/city/regions.json#{region}?"]})
+        self.file("bakery/lib/city-model/regions.json", {"default": {"b": 1, "a": 2}, "sea": {}})
+        self.step("first", "import job, os\nat = job.folder('hand')\njob.write('n.json', [sorted(os.path.relpath(os.path.join(d, f), at) for d, _, fs in os.walk(at) for f in fs), list(job.read('hand', 'bakery/lib/city-model/regions/default.json'))])\n",
+                  writes=["n.json"], reads={"hand": ["hand:data/zones/{region}.json?", "hand:data/zones/{place}.json?", "hand:data/water/{region}.json?", "hand:bakery/lib/city-model/regions.json#default", "hand:bakery/lib/city-model/regions.json#{region}?"]})
         self.recipe = {"data": "x", "products": {"n": ["first"]}}
         self.bake()
-        self.assertEqual(self.made("n", "n.json"), [["data/zones/land.json", "data/zones/x.json", "src/city/regions/default.json"], ["b", "a"]])
+        self.assertEqual(self.made("n", "n.json"), [["bakery/lib/city-model/regions/default.json", "data/zones/land.json", "data/zones/x.json"], ["b", "a"]])
         self.file("data/zones/sea.json", {"zones": "other"})
-        self.file("src/city/regions.json", {"default": {"b": 1, "a": 2}, "sea": {"new": 1}})
+        self.file("bakery/lib/city-model/regions.json", {"default": {"b": 1, "a": 2}, "sea": {"new": 1}})
         self.assertEqual(self.ran(), [])
-        self.file("src/city/regions.json", {"default": {"b": 1, "a": 2}, "land": {"new": 1}})
+        self.file("bakery/lib/city-model/regions.json", {"default": {"b": 1, "a": 2}, "land": {"new": 1}})
         self.assertEqual(self.ran(), ["n/1-first"])
-        for wrong in ("hand:data/zones/*.json", "hand:data/zones/land.json", "hand:data/other/{region}.json", "hand:src/city/regions.json"):
+        for wrong in ("hand:data/zones/*.json", "hand:data/zones/land.json", "hand:data/other/{region}.json", "hand:bakery/lib/city-model/regions.json"):
             self.step("first", "", writes=["n.json"], reads={"hand": wrong})
             with self.assertRaisesRegex(SystemExit, "of which place it is"):
                 self.bake()
@@ -402,14 +402,14 @@ if new != job.params["new"]:
                 self.bake()
 
     def test_a_recipe_names_what_a_step_reads(self):
-        self.file("port/data/other.json", 5)
+        self.file("runtime/data/other.json", 5)
         which = {"type": "string", "default": "cities/x/n.json"}
         self.step("double", "import job\njob.write('m.json', list(job.params.values()))\n", reads={"n": "data:{param:which}"}, writes=["m.json"], params={"which": which})
         self.bake()
         self.recipe["params"] = {"double": {"which": "other.json"}}
         self.assertEqual(self.ran(), ["m/1-double"])
         self.assertEqual(list(self.engine.parts[-1].origins), ["n"])
-        self.assertIn("port/data/other.json", self.engine.inputs.used)
+        self.assertIn("runtime/data/other.json", self.engine.inputs.used)
         self.step("double", "", reads={"n": "data:{param:what}"}, writes=["m.json"], params={"which": which})
         with self.assertRaisesRegex(SystemExit, "n: no parameter what"):
             self.bake()
@@ -514,7 +514,7 @@ if new != job.params["new"]:
         first = use.use(self.store, self.two_files(["m.json", "k.json"]), self.repo)
         self.assertEqual((first["written"], bool(first["saved"])), (2, True))
         self.assertEqual(self.here(), {"x/m.json": '"m.json1"', "x/k.json": '"k.json1"', "x/mine": "stays"})
-        self.file("port/data/cities/x/n.json", {"n": 2})
+        self.file("runtime/data/cities/x/n.json", {"n": 2})
         second = use.use(self.store, self.two_files(["m.json", "l.json"]), self.repo)
         self.assertEqual((second["written"], second["deleted"], second["saved"]), (2, 1, None))
         self.assertEqual(self.here(), {"x/m.json": '"m.json2"', "x/l.json": '"l.json2"', "x/mine": "stays"})
@@ -607,7 +607,7 @@ if new != job.params["new"]:
     def test_reads_what_a_list_names(self):
         """{param:NAME} of a list or an object: one place for each name; none if it is empty"""
         for n in "abc":
-            self.file(f"port/data/{n}.json", n)
+            self.file(f"runtime/data/{n}.json", n)
         self.step("first", "import job, os\njob.write('n.json', sorted(os.listdir(job.folder('data'))))\n", reads={"data": "data:{param:which}.json"}, writes=["n.json"],
                   params={"which": {"type": "object", "default": {}}})
         self.recipe["products"] = {"n": ["first"]}
@@ -716,7 +716,7 @@ const n = import(s)
 
 # what still knows a city: the modules copied from the browser game when it was retired (rules on the houses of two cities, bridges, ways by
 # hand; most of the rest are comments), and drawings that are of one city. New code has no place here.
-# What was copied from the browser game with its cities' names in the code (RETIRE.md). The list may only get shorter: such a rule belongs in a recipe or in port/data.
+# What was copied from the browser game with its cities' names in the code (RETIRE.md). The list may only get shorter: such a rule belongs in a recipe or in runtime/data.
 MODEL = "lib/city-model/"   # (here comments may name a city)
 KNOW_A_CITY = ("steps/flags/flags.ts", "steps/litter/amounts.ts", "steps/litter/tags.ts",
                "steps/posters/layout.ts", "steps/sign-letters/shopnames.ts", "steps/sign-letters/stations.ts",
@@ -735,7 +735,7 @@ def without_comments(text):
 class Rules(unittest.TestCase):
     def test_no_step_knows_a_city(self):
         """a city's name may stand in recipes and data, not in the runner, the library or a step"""
-        ids = [os.path.basename(p) for d in ("cities", "regions") for p in os.listdir(os.path.join(REPO, "port/data", d))]
+        ids = [os.path.basename(p) for d in ("cities", "regions") for p in os.listdir(os.path.join(REPO, "runtime/data", d))]
         words = {w for i in ids for w in [i.removesuffix(".json").split("-")[0]]} - {"default", "north", "san", "new", "united"}
         names = re.compile(r"(?i)" + "|".join(sorted(words | {"francisco", "new.?york", "seine"})))
         hits = []

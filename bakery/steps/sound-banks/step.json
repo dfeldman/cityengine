@@ -78,7 +78,7 @@
   },
   "writes": ["*.bank"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:scripts.py", "lib:audioop.py", "repo:port/tools/sound-bank.py", "repo:port/tune/sound/zones.conf", "repo:indexes/asset-index-cityengine-sounds.json"],
+  "code": ["main.py", "lib:scripts.py", "lib:audioop.py", "repo:runtime/tools/sound-bank.py", "repo:runtime/tune/sound/zones.conf", "repo:indexes/asset-index-cityengine-sounds.json"],
   "programs": ["ffmpeg"],
   "python": ["numpy"]
 }

@@ -11,7 +11,7 @@ export async function run(kit: Kit, spec: CitySpec, given: Partial<State>): Prom
   const order = changed(params.passes as string[], (params['pass-changes'] ?? {}) as Record<string, Change[]>)
   checkOrder(kit, order)
   layDownloads(inputs, spec.id, (params.without ?? []) as string[])
-  // (after that: the modules the passes import look at tools/cache as soon as they are read)
+  // (after that: the modules the passes import look at cache as soon as they are read)
   const s = { ...startState(), ...given } as State, all: Given = { spec, less, params: params as unknown as Params, fixes: fixesIn(inputs.fixes) }
   for (const name of order) await (await kit.passes[name].load()).pass(s, all)
   return s

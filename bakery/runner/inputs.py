@@ -1,6 +1,6 @@
 """Finds the files a step reads from outside the bake, by what `reads` in its step.json says:
 
-  data:PATTERN         hand-written data, port/data
+  data:PATTERN         hand-written data, runtime/data
   hand:PATTERN         hand-written data of a place that lies elsewhere in the checkout: the folders HAND of recipes.py. The files keep
                        their paths from its top. hand:TABLE.json#ENTRY: that entry of one table of all places, as the file TABLE/ENTRY.json
   map:PATTERN          the map as the old bake left it
@@ -10,7 +10,7 @@
   baked:PATH           {map} in it: this file of the game for each map in `maps`, from the bake in use or the checkout (declared.py)
   declared:...         what the declarations of the game's files ask for (declared.py)
 
-{data}, {map} and {region} are replaced ({region} is what port/data/cities/<data>/maps/<place>.json says; in a source {map} is the recipe's `place`, if it has one, and {place} is that everywhere); a ? at the end: may be absent. Every file is noted under the name it has in the record of the bake.
+{data}, {map} and {region} are replaced ({region} is what runtime/data/cities/<data>/maps/<place>.json says; in a source {map} is the recipe's `place`, if it has one, and {place} is that everywhere); a ? at the end: may be absent. Every file is noted under the name it has in the record of the bake.
 """
 import glob, json, os
 
@@ -31,7 +31,7 @@ class Inputs:
         self._found = {}
 
     def roots(self):
-        return {"data": os.path.join(self.repo, "port/data"), "map": os.path.join(self.repo, "public/cities", self.map, "v3")}
+        return {"data": os.path.join(self.repo, "runtime/data"), "map": os.path.join(self.repo, "public/cities", self.map, "v3")}
 
     def region(self, where):
         """the region the map lies in, as its place says"""

@@ -1,4 +1,4 @@
-// Grand Theft Bicycle playtest driver (docs/GTB.md). Needs the worktree dev server on :5210.
+// Grand Theft Bicycle playtest driver (docs/archive/GTB.md). Needs the worktree dev server on :5210.
 //
 //   node tools/gtb-play.mjs <missionId> [--done=story1,story2] [--choice=1] [--shot=out.jpg] [--steps=200] [--keep]
 //

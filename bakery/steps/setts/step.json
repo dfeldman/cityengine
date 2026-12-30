@@ -32,15 +32,15 @@
   "code": [
     "main.py",
     "lib:osm.py",
-    "repo:port/tools/postbake/places.py",
-    "repo:port/tools/postbake/city_profile.py",
-    "repo:port/tools/postbake/stamp.py"
+    "repo:runtime/tools/postbake/places.py",
+    "repo:runtime/tools/postbake/city_profile.py",
+    "repo:runtime/tools/postbake/stamp.py"
   ],
   "programs": [
     "osmium"
   ],
   "path": [
-    "port/tools/postbake"
+    "runtime/tools/postbake"
   ],
   "run": [
     "python3",

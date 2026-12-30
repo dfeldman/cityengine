@@ -1,0 +1,26 @@
+{
+ "_about": "How a bridge over water is built, by name (runtime/geo/places/bridges.hpp): the last of the five has the build of Pont Alexandre III, the first four the plain stone one.",
+ "overWater": "stone",
+ "bridges": [
+  {
+   "name": "Pont Royal Acide",
+   "kind": "iron",
+   "arches": 1,
+   "rise": 0.2,
+   "shape": "segment",
+   "parapet": "balustrade",
+   "lamps": "candelabra",
+   "ribs": 9,
+   "iron": [
+    0.42,
+    0.47,
+    0.44
+   ],
+   "gilt": true,
+   "pylons": {
+    "height": 17,
+    "width": 4.2
+   }
+  }
+ ]
+}

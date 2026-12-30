@@ -1,6 +1,6 @@
 """
 Photos for the image-to-GLB queue: one folder per freestanding Paris statue, sculpture, fountain or monument
-under assets_to_model/, each with photo.jpg and meta.json (osm id, position, Commons source, author, licence).
+under local/assets_to_model/, each with photo.jpg and meta.json (osm id, position, Commons source, author, licence).
 
 Input is candidates.json from select.py. Photo sources, best first: the item's own Wikidata P18 (never the
 subject's — that is a portrait of the person), the OSM image / wikimedia_commons tags, the Wikidata P373

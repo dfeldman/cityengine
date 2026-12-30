@@ -9,6 +9,6 @@
   "writes": ["profile.json"],
   "params": {"later": {"type": "list", "default": [], "does": "lists of places that a later step makes: the game asks only for those the profile names"}},
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:postbake.py", "repo:port/tools/postbake/city_profile.py", "repo:port/tools/postbake/stamp.py"],
-  "path": ["port/tools/postbake"]
+  "code": ["main.py", "lib:postbake.py", "repo:runtime/tools/postbake/city_profile.py", "repo:runtime/tools/postbake/stamp.py"],
+  "path": ["runtime/tools/postbake"]
 }

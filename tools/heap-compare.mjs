@@ -1,5 +1,5 @@
 /**
- * Retained JS heap of a loaded city, after a forced GC, on the phone tier at an iPhone viewport (docs/IOS_MEMORY.md):
+ * Retained JS heap of a loaded city, after a forced GC, on the phone tier at an iPhone viewport (docs/archive/IOS_MEMORY.md):
  *   node tools/heap-compare.mjs --city=paris-centre [--q=ridejson] [--port=5200] [--top=12] [--ride=60]
  * `--q` is extra query (e.g. ridejson to compare the JSON ride graph). `--ride` seconds of riding before measuring.
  * Prints retained heap, the sampled peak over the load, and the top allocators by retained bytes.

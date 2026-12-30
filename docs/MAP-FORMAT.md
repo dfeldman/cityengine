@@ -1,7 +1,7 @@
 # Map format v3
 
 The tile format for the delivery game and every city after San Francisco. Written 2026-09-28, when the
-project changed direction ([DIRECTION.md](../DIRECTION.md)). This is the spec; `src/map/format.ts` is the same
+project changed direction ([DIRECTION.md](archive/root/DIRECTION.md)). This is the spec; `src/map/format.ts` is the same
 thing as types, and the two must not drift.
 
 **Status (2026-09-28, evening).** The bake writes v3 natively (from a zone-driven terrain model), the game
@@ -13,7 +13,7 @@ Code: `src/map/` — `format.ts` (these types), `convert.ts` + `convert-city.ts`
 `patch.ts`, `store.ts` (the game's map loader — v3 is its only format since 2026-10-14), `footing.ts` (the building-foot rule, shared with the renderer).
 The bake calls them (`bakery/lib/bake/tile-writer.ts`); `tests/map-v3.test.ts` holds the round trip and the patch verbs.
 
-Read [TILE-V2.md](TILE-V2.md) first. It is the measured case for everything in §2, and none of it is
+Read [TILE-V2.md](archive/TILE-V2.md) first. It is the measured case for everything in §2, and none of it is
 re-argued here.
 
 ---
@@ -418,7 +418,7 @@ what each tile ships changes. Allowed steps are 1, 2, 4, 8 and 20 m; 1 m is for 
 
 ### 6.1 Clusters
 
-The replacement for per-building modelling ([DIRECTION.md](../DIRECTION.md) §3). A cluster is a look:
+The replacement for per-building modelling ([DIRECTION.md](archive/root/DIRECTION.md) §3). A cluster is a look:
 
 ```ts
 Cluster = { id, name, style, colours: number[], accents: number[], levels?: [min, max], params?: {…} }

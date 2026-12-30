@@ -1,7 +1,7 @@
 /**
- * Score building FOOTPRINTS for forms the slot kit cannot express (PLAN.md §Soon.0, docs/LADDER.md).
+ * Score building FOOTPRINTS for forms the slot kit cannot express (PLAN.md §Soon.0, docs/archive/LADDER.md).
  *
- *   node --experimental-strip-types tools/ring-forms.ts --around=docs/sf-batches/exp/BUILDINGS-20.md
+ *   node --experimental-strip-types tools/ring-forms.ts --around=docs/archive/sf-batches/exp/BUILDINGS-20.md
  *   node --experimental-strip-types tools/ring-forms.ts --box=37.788,-122.406,37.795,-122.396 --top=40
  *
  * `facade()` is a grammar for flat walls on the polygon edges of an outline. Two of the five forms it cannot
@@ -62,7 +62,7 @@ type El = { type: string; id: number; tags?: Record<string, string>; geometry?: 
 type Ring = [number, number][]
 
 // ------------------------------------------------------------------ every building outline we have on disk
-const cache = resolve(ROOT, 'tools', 'cache')
+const cache = resolve(ROOT, 'cache')
 const all = new Map<string, El>()
 for (const f of readdirSync(cache)) {
   if (!f.startsWith('overpass-') && !f.startsWith('shape-')) continue

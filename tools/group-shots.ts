@@ -59,7 +59,7 @@ async function entryLatLon(name: string): Promise<{ lat: number; lon: number }> 
   if (ids.length === 0) throw new Error(`"${name}" has no lat/lon and no osm id — cannot place it in a group`)
   type G = { lat: number; lon: number }
   type El = { type: string; id: number; geometry?: G[] }
-  const cache = resolve(import.meta.dirname, 'cache')
+  const cache = resolve(import.meta.dirname, '..', 'cache')
   for (const f of readdirSync(cache)) {
     if (!f.startsWith('overpass-')) continue
     let d: { elements?: El[] }

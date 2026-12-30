@@ -1,9 +1,9 @@
 """C++ in a step: `includes:FILE` in its code is a program, FILE and every header of the checkout that it includes.
 
   "run": ["c++", "main.cpp"], "code": ["includes:main.cpp"]                      the step is that program
-  "run": ["python3", "main.py"], "code": ["main.py", "includes:repo:port/x.cpp"] main.py starts it: job.json has its place under "programs", as "x"
-  "c++": {"headers": ["repo:port/base"], "flags": ["-DX=1"], "libraries": ["z"]} where headers lie, and what else the compiler is told
-  "c++": {"sources": ["repo:port/lib/*.cpp", "repo:port/lib/*.c"]}               more files of the same program, for the step's one program
+  "run": ["python3", "main.py"], "code": ["main.py", "includes:repo:runtime/x.cpp"] main.py starts it: job.json has its place under "programs", as "x"
+  "c++": {"headers": ["repo:runtime/base"], "flags": ["-DX=1"], "libraries": ["z"]} where headers lie, and what else the compiler is told
+  "c++": {"sources": ["repo:runtime/lib/*.cpp", "repo:runtime/lib/*.c"]}               more files of the same program, for the step's one program
 
 The compiler itself says which headers there are (-MM); those of the system are covered by its version, which is part of the step's key like
 the flags. A program is compiled in the clean room, once for each (code, compiler, flags), and lies in the store as something that `bake clean`

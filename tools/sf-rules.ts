@@ -1,8 +1,8 @@
 /**
  * What the bake's building classifier actually did, and where it was guessing.
  *
- * `tools/cache/bake/<city>/archetypes.csv` is made by the bake (bakery/steps/archetypes) and put there by
- * `python3 bakery/tools/package.py <city> tools/cache/bake/<city>`: one row per building, with the archetype, the style
+ * `cache/bake/<city>/archetypes.csv` is made by the bake (bakery/steps/archetypes) and put there by
+ * `python3 bakery/tools/package.py <city> cache/bake/<city>`: one row per building, with the archetype, the style
  * and the NAME OF THE RULE that chose them (src/city/sf/btype.ts). This reads it back (user, 2026-09-22: "I
  * hope we recorded which buildings were refaced and by which method so that we can fix ones that are
  * consistently wrong"). A style that is wrong is almost never wrong for one building — it is wrong for every
@@ -26,7 +26,7 @@ const arg = (n: string, f = ''): string => (process.argv.find((a) => a.startsWit
 const city = arg('city', 'san-francisco')
 const file = archetypesFile(city)
 if (!existsSync(file)) {
-  console.error(`no ${file}: python3 bakery/tools/package.py ${city} tools/cache/bake/${city} puts it there, after a bake`)
+  console.error(`no ${file}: python3 bakery/tools/package.py ${city} cache/bake/${city} puts it there, after a bake`)
   process.exit(1)
 }
 

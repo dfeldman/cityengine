@@ -8,7 +8,7 @@
  *
  *   node --experimental-strip-types tools/paris-apur.ts          # fetch (cached) and summarise
  *
- * Writes tools/cache/apur/emprise-paris.json: one row a footprint — [lon, lat, c_perconst, an_const, b_ee, h_med,
+ * Writes cache/apur/emprise-paris.json: one row a footprint — [lon, lat, c_perconst, an_const, b_ee, h_med,
  * roof material, morphology] at the footprint's centroid. The bake reads it (`apurFor`) and gives each OSM building the
  * row whose centroid is nearest its own, within its footprint's reach.
  */
@@ -16,7 +16,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const LAYER = 'https://carto2.apur.org/apur/rest/services/OPENDATA/EMPRISE_BATIE_PARIS/MapServer/0'
-const DIR = resolve(import.meta.dirname, 'cache', 'apur')
+const DIR = resolve(import.meta.dirname, '..', 'cache', 'apur')
 export const APUR_FILE = resolve(DIR, 'emprise-paris.json')
 const FIELDS = ['n_sq_eb', 'c_perconst', 'an_const', 'b_ee', 'h_med', 'c_toiture_mat', 'c_morpho']
 

@@ -8,7 +8,7 @@
  *
  *   node --experimental-strip-types planning-office.ts          # fetch (cached) and summarise
  *
- * Writes tools/cache/apur/emprise-city.json: one row a footprint — [lon, lat, c_perconst, an_const, b_ee, h_med,
+ * Writes cache/apur/emprise-city.json: one row a footprint — [lon, lat, c_perconst, an_const, b_ee, h_med,
  * roof material, morphology] at the footprint's centroid. The bake reads it (`apurFor`) and gives each OSM building the
  * row whose centroid is nearest its own, within its footprint's reach.
  */
@@ -18,7 +18,7 @@ import { ROOT } from './root.ts'
 
 /** an ArcGIS layer of footprints, and the name of its two files: <name>.json, <name>-rings.json */
 export interface Register { layer: string; name: string }
-const DIR = resolve(ROOT, 'tools', 'cache', 'apur')
+const DIR = resolve(ROOT, 'cache', 'apur')
 const FIELDS = ['n_sq_eb', 'c_perconst', 'an_const', 'b_ee', 'h_med', 'c_toiture_mat', 'c_morpho']
 
 type OfficeRow = [lon: number, lat: number, period: number, year: number, facility: 0 | 1, height: number, roof: string, morpho: number]

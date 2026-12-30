@@ -146,7 +146,7 @@ export class Inspector {
     const rs = restyleInfo(id) ?? (partOf !== undefined ? restyleInfo(partOf) : null)
     const restyle = rs ? `\n<span class="k">restyle</span> ${rs.applied ? 'applied' : `not applied (confidence ${esc(String((rs.label as { confidence?: number })?.confidence ?? '?'))} &lt; 2)`}`
       + `${rs.entry ? `\n  hand entry (src/city/hand-looks.ts): ${esc(rs.entry)}` : ''}`
-      + `${rs.label ? `\n  Panoramax label (src/city/paris-looks.json): ${esc(JSON.stringify(rs.label))}` : ''}`
+      + `${rs.label ? `\n  Panoramax label (bakery/lib/city-model/buildings/paris-looks.json): ${esc(JSON.stringify(rs.label))}` : ''}`
       + `${rs.look ? `\n  look: ${esc(JSON.stringify(rs.look))}` : ''}\n` : ''
     this.show(named ?? `An ordinary building: ${facts}`, `${named ? `${esc(facts)}\n` : ''}${where}<span class="k">mesh</span> ${esc(name)}  <span class="k">tile</span> ${got?.tile ?? '?'}\n`
       + `<span class="k">OSM</span> ${refs.map((r) => `<a href="https://www.openstreetmap.org/${r}" target="_blank">${r}</a>`).join(' or ')}`

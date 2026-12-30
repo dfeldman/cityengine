@@ -19,7 +19,7 @@ from matplotlib.colors import LightSource
 ROOT = Path(__file__).resolve().parents[2]
 ap = argparse.ArgumentParser()
 ap.add_argument('--trace', default=str(ROOT / 'data/teagarden/map-trace.json'))
-ap.add_argument('--grid', default=str(ROOT / 'tools/cache/lidar/sf-teagarden-grid.npz'))
+ap.add_argument('--grid', default=str(ROOT / 'cache/lidar/sf-teagarden-grid.npz'))
 ap.add_argument('--out', default='ponds.png')
 ap.add_argument('--json', help='write the ponds in game metres here')
 a = ap.parse_args()

@@ -16,7 +16,7 @@ import { join } from 'node:path'
 import { Projection } from '../src/city/geo.ts'
 import { Elevation } from './terrarium.ts'
 
-const PBF = 'tools/cache/osm/norcal-latest.osm.pbf'
+const PBF = 'cache/osm/norcal-latest.osm.pbf'
 const OUT = 'src/city/sf/far'
 /** levels → metres where a building has no height */
 const STOREY = 3.6

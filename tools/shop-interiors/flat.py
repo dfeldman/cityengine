@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """flat.py -- the browser's rooms: each room of the phone's sheet (<city>-m.webp, pack.py) in one flat picture, what stands free and the window's display laid over the shell.
   python3 -I tools/shop-interiors/flat.py        writes public/shop-interiors/<city>-web.webp (HIGH, 320 x 216 a room) and <city>-web-s.webp (MIDDLE, 160 x 108). Run it after pack.py.
-Read by port/godot/src/shop_interiors_port.h (browser only), looked at once a pixel by port/engine/tools/lite_shaders.py (toldRoom_)."""
+Read by runtime/godot/src/shop_interiors_port.h (browser only), looked at once a pixel by runtime/engine/tools/lite_shaders.py (toldRoom_)."""
 import os, re
 from PIL import Image
 P = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); W, H, COLS, FLAT = 320, 216, 12, 9
-src = open(P + '/port/geo/shop_rooms.hpp').read()
+src = open(P + '/runtime/geo/shop_rooms.hpp').read()
 for city, name in (('french', 'frenchM'), ('american', 'americanM')):
     runs = re.findall(r'\{"(\w+)", (\d+), (\d+)\}', re.search(name + r'\{(.*)\};', src)[1]); n = int(runs[-1][1]) + int(runs[-1][2])
     s = Image.open('%s/public/shop-interiors/%s-m.webp' % (P, city)).convert('RGBA'); assert s.size[0] == W * COLS and s.size[1] // H * COLS >= n * 3, s.size

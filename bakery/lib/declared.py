@@ -1,4 +1,4 @@
-"""Which files the game reads: the declarations (port/data/files) opened to names by the game's own port/tools/files.py.
+"""Which files the game reads: the declarations (runtime/data/files) opened to names by the game's own runtime/tools/files.py.
 
 Used twice. The runner starts this file as a program, to find what a step must be given (runner/declared.py): it looks at the
 checkout with the files of the bakes in use laid over it. The steps use it inside the clean room, on their copies. The rules
@@ -13,7 +13,7 @@ PACKS, WEB = ("shared", "city"), ("shared", "city", "web")   # `pack` of a decla
 def rules(folder, maps, homes):
     """files.py at work on `folder`, for these maps and only the declarations with one of these homes. maps: {map: {"lacks": [feature/name
     of a declaration this map may be without]}}"""
-    sys.path.insert(0, os.path.join(CODE, "port/tools"))
+    sys.path.insert(0, os.path.join(CODE, "runtime/tools"))
     import files
     every, expand = files.declarations, files.expand
     files.REPO = files.bp.REPO = files.Ctx.repo = folder
@@ -72,7 +72,7 @@ def main():
     q, opened, errors = json.load(sys.stdin), set(), []
     root = q["view"]
     sys.addaudithook(lambda what, a: opened.add(a[0]) if what == "open" and isinstance(a[0], str) and a[0].startswith(root + "/") else None)
-    sys.path.insert(0, os.path.join(CODE, "port/tools"))
+    sys.path.insert(0, os.path.join(CODE, "runtime/tools"))
     import files
     kits = dict(files.bp.KITS)
     view(root, q["repo"], {**{k.rstrip("/"): d.rstrip("/") for k, d in kits.items()}, **q["over"]})

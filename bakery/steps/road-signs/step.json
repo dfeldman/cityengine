@@ -4,7 +4,7 @@
   "reads": {"fonts": ["source:macos-fonts/drawn/Arial Narrow Bold.ttf", "source:macos-fonts/drawn/DIN Alternate Bold.ttf"]},
   "writes": ["*.png", "*.json"],
   "run": ["node", "main.mjs"],
-  "code": ["imports:main.mjs", "repo:port/tools/road-signs-atlas.mjs"],
+  "code": ["imports:main.mjs", "repo:runtime/tools/road-signs-atlas.mjs"],
   "packages": ["playwright", "esbuild", "signkit"],
   "browser": "chromium-headless-shell"
 }

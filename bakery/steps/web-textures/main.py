@@ -1,5 +1,5 @@
-# The pictures the web game reads through godot/src/tex_compress.h, packed with the game's own encoder (port/engine/tools/tex-pack.cpp).
-# The rules, which folder is read how, are those of port/engine/tools/tex-pack.py.
+# The pictures the web game reads through godot/src/tex_compress.h, packed with the game's own encoder (runtime/engine/tools/tex-pack.cpp).
+# The rules, which folder is read how, are those of runtime/engine/tools/tex-pack.py.
 #
 # A texture's name is the hash of what it is made of: the content of its picture, or of its two, and how they are packed. So one that was made
 # before is taken from there (`reuses` in step.json), and a picture that changed gets another name, also when it is as long as before.
@@ -13,10 +13,10 @@ import declared, job
 
 MAKING = 1       # part of every name: raise it when the same picture gets other blocks
 AT_ONCE = 3      # pictures side by side, of up to 100 MB each
-ROOMS_ACROSS, ROOM_LAYERS = 12, 3   # port/geo/shop_rooms.hpp; the small sheets of the rooms behind shop windows
+ROOMS_ACROSS, ROOM_LAYERS = 12, 3   # runtime/geo/shop_rooms.hpp; the small sheets of the rooms behind shop windows
 HOME = "kits/avatarkit/public/mh/tex/"
 
-with open(os.path.join(declared.CODE, "port/engine/tools/tex-pack.py"), encoding="utf-8") as f:
+with open(os.path.join(declared.CODE, "runtime/engine/tools/tex-pack.py"), encoding="utf-8") as f:
     RULES = eval(re.search(r"RULES = (\[.*?\])\ndef", f.read(), re.S)[1])
 root = declared.join(job.folder("made"), job.folder("rest"))
 wanted, asked = job.params["only"].split(), {"content": False, "asked": True}[job.params["names"]]
@@ -49,12 +49,12 @@ def ways(path):
     for of, turned, kind, halved in RULES + small:
         if of == folder:
             out.append((f"{turned}|{kind}|s{halved}", lambda t=turned, k=kind, h=halved: by_path(path, t, k, "mobile", f"s{h}"), [path], [turned, kind, halved]))
-    if re.fullmatch(r"port/assets/people/p\d+_c\.jpg", path):
+    if re.fullmatch(r"runtime/assets/people/p\d+_c\.jpg", path):
         both = [path] + [p for p in [path[:-5] + "a.jpg"] if p in every]
         out.append(("512|person", lambda: str(fnv(b"".join(map(read, both)) + b"512astc42")), both, ["n", "person", 512]))
     if re.search(r"/skin_\d\d\.webp$", path):
         out.append(("384|car", lambda: str(fnv(read(path) + b"384astc4")), [path], ["n", "car", 384]))
-    if re.fullmatch(r"port/assets/cars/sides-\w+\.webp", path):   # (cars_real.h sides(): not among the rules of tex-pack.py)
+    if re.fullmatch(r"runtime/assets/cars/sides-\w+\.webp", path):   # (cars_real.h sides(): not among the rules of tex-pack.py)
         out.append(("half|sides", lambda: str(fnv(read(path) + b"sidesmastc4")), [path], ["n", "astc4", 1]))
     return out
 

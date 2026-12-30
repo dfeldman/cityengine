@@ -16,7 +16,7 @@ Each number below is a claim; where it disagrees with the photographs, follow th
   `building:colour=#d9b2a4`, `roof:colour=#a3331e`, `height=25`, `ele=82`, `wikidata=Q7587034`,
   `wikimedia_commons=Category:Saint Anne of the Sunset Church, San Francisco`. 45 vertices. Centroid
   **37.76230, -122.47084**; the front wall is at about 37.76212 on Judah.
-- Local OSM extract: `tools/cache/osm/norcal-latest.osm.pbf` (`osmium getid -r … w267102407`). `osmium tags-filter
+- Local OSM extract: `cache/osm/norcal-latest.osm.pbf` (`osmium getid -r … w267102407`). `osmium tags-filter
   nwr/name=…` found nothing for "St. Anne…" / "Saint Anne of the Sunset" — the tag carries the full "… Catholic
   Church" name.
 - Mapillary via `tools/sf-photos.ts`: **0 frames** (the N-Judah corridor is well covered but nothing scored).

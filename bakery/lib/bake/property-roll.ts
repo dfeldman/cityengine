@@ -8,7 +8,7 @@
  *   construction_type — A steel frame, B reinforced concrete, C masonry, D wood frame, S steel.
  *
  * Fetched once through the Socrata API a page at a time (their gateway refuses aggregate and $select queries, so
- * whole rows), compacted to the fields used, and cached in tools/cache/ like the Overpass results. The data is
+ * whole rows), compacted to the fields used, and cached in cache/ like the Overpass results. The data is
  * the City and County of the hills's, under the PDDL (public domain dedication).
  *
  *   node --experimental-strip-types property-roll.ts          fetch (or re-use) the cache and summarise it
@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { ROOT } from './root.ts'
 
-const CACHE = resolve(ROOT, 'tools', 'cache')
+const CACHE = resolve(ROOT, 'cache')
 const DATASET = 'https://data.sf.gov/resource/wv5m-vpq2.json'
 const YEAR = '2025'
 

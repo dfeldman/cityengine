@@ -14,7 +14,7 @@ const id = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2
 const c = cityOf(id)
 const bb = bboxOf(c)
 const top = Number(arg('top', '20'))
-const dir = resolve(import.meta.dirname, 'cache')
+const dir = resolve(import.meta.dirname, '..', 'cache')
 
 type El = { type: string; id: number; tags?: Record<string, string>; geometry?: { lat: number; lon: number }[]; center?: { lat: number; lon: number } }
 const seen = new Map<string, El>()

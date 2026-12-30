@@ -1,6 +1,6 @@
-"""For the steps that still use the modules of port/tools/postbake: points them at the job's inputs. Goes when postbake.py goes.
+"""For the steps that still use the modules of runtime/tools/postbake: points them at the job's inputs. Goes when postbake.py goes.
 
-`data` is the input with the files of port/data; it holds one single city, so nobody has to say which.
+`data` is the input with the files of runtime/data; it holds one single city, so nobody has to say which.
 """
 import os
 import job

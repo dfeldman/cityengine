@@ -156,8 +156,8 @@ contribute here if it sees glass, and the first version did not.
 
 ```bash
 cd tools/lidar && uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
-.venv/bin/python ept.py sf-mini --thin 0.25                     # -> tools/cache/lidar/sf-mini.npz (~3 min)
-.venv/bin/python recon.py sf-mini --debug                       # -> tools/cache/lidar/out/sf-mini/buildings.json
+.venv/bin/python ept.py sf-mini --thin 0.25                     # -> cache/lidar/sf-mini.npz (~3 min)
+.venv/bin/python recon.py sf-mini --debug                       # -> cache/lidar/out/sf-mini/buildings.json
 .venv/bin/python export.py sf-mini --dir ../cache/lidar/out/sf-mini --lod 2 --ground --osm   # GLBs
 .venv/bin/python evaluate.py sf-mini --dir ../cache/lidar/out/sf-mini                         # eval.json
 .venv/bin/python view.py sf-mini --dir ../cache/lidar/out/sf-mini --box=-150,-60,-90,0        # plan PNG
@@ -186,7 +186,7 @@ the loader moves a patch's city-cm origin into the tile (`src/map/patch.ts`). Th
 checker and tests are `src/map/simple.ts` and `tests/simple.test.ts`. **Not written yet: the Babylon
 renderer** that draws those arrays, with facades on the walls.
 
-`patch.py` writes a §8 patch set of these (`tools/cache/lidar/out/<area>/patch-{osm,lidar}.json`, about
+`patch.py` writes a §8 patch set of these (`cache/lidar/out/<area>/patch-{osm,lidar}.json`, about
 1.1–1.4 MB per km²). It is **a proposal file, not the live `public/patches/`**, until the renderer exists.
 Overrides carry `parts: []`, because a building with `building:part`s draws its parts, not its footprint
 (§5.3).

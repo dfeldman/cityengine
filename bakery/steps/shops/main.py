@@ -1,8 +1,8 @@
-# The mapped shops with the public registers of shops added, and nobody's private name (port/tools/poi/build.py): what the game reads.
+# The mapped shops with the public registers of shops added, and nobody's private name (runtime/tools/poi/build.py): what the game reads.
 import os
 import job, shops
 
-build = shops.script("port/tools/poi/build.py")
+build = shops.script("runtime/tools/poi/build.py")
 shops.prepare(build.pb)
 shops.link(os.path.join(job.folder("hand"), "public/landmarks"), os.path.join(shops.ROOT, "public/landmarks"))
 shops.link(os.path.join(job.folder("mapped"), "pois.bin"), os.path.join(shops.folder, "pois.bin"))

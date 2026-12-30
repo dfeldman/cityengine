@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """AcidCity1: an invented city that has every feature once, in about 1 km x 1 km. One description, below; everything else follows from it.
 
-    make.py [CACHE]       CACHE: default tools/cache/acidcity1 (not in git; the folder is deleted and made again)
+    make.py [CACHE]       CACHE: default cache/acidcity1 (not in git; the folder is deleted and made again)
 
 Writes CACHE/tiles (ground, terrarium), CACHE/osm/acidcity1.osm.pbf, pins it as the source osm-area-acidcity1, and the lists of
-places in port/data/cities/acidcity1/places. It takes what we pinned before out of the sources first (unpin.py), so a bake needs the fetch after it. Then:
+places in runtime/data/cities/acidcity1/places. It takes what we pinned before out of the sources first (unpin.py), so a bake needs the fetch after it. Then:
     python3 bakery/tools/downloads.py fetch acidcity1 --local --cache CACHE && python3 bakery/bake acidcity1
-Metres everywhere: x east, y north of the centre. What each feature stands for: port/data/cities/acidcity1/CHECKLIST.md
+Metres everywhere: x east, y north of the centre. What each feature stands for: runtime/data/cities/acidcity1/CHECKLIST.md
 """
 import datetime, json, math, os, shutil, subprocess, sys
 from xml.sax.saxutils import quoteattr
@@ -420,7 +420,7 @@ ZH = ["龍鳳餐廳", "金門書店", "幸福麵包", "東方茶莊", "長城藥
 CHINATOWN = (-256, -216, -104, -154)
 WORLD = ["寿司 海", "ラーメン横丁", "서울 식당", "Чайная Комната", "Ταβέρνα Οξύ", "Café Éther", "Straßenbäckerei", "ร้านอาหารไทย", "مطعم الشام", "Phở Axít"]
 count = {"lot": 0, "shop": 0, "food": 0, "world": 0, "look": 0}
-# Every style of src/city/styles.json by the list hand-looks.json, which takes a building's number: two lots of each, at a height that suits it
+# Every style of runtime/data/buildings/styles.json by the list hand-looks.json, which takes a building's number: two lots of each, at a height that suits it
 STYLES = dict(haussmann=20, brownstone=12, classical=18, brick=16, bauhaus=14, parismodern=24, brutalist=26, skyscraper=70, marais=16, tenement=18, chicago=45, victorian=11, vosges=15, opera=24, operaGlass=24, stucco=9, sfapartment=20,
               chinatown=14, edwardian=12, towerblock=48, presidio=9, presidioBrick=11, presidioStucco=9, capecod=8, wharf=7, shopflats=13, storefront=6, aptclassical=22, aptbrick=22, aptmed=20, aptmodern=24, aptluxe=30, flatsstucco=12, shopflatsstucco=13) | {"skyscraper-banded": 64}
 LOOKS = {}                              # style -> numbers of buildings
@@ -615,7 +615,7 @@ HERDS = [("peacock", 4, 890, -250, 975, -165), ("peacock", 3, 520, -335, 700, -2
 troad = lambda name, kind, pts, **t: street(name, kind, true(*pts), **t)
 troad("Mourning Lane", "residential", [(436, -552), (436, -572), (497, -572), (497, -780), (497, -924)], width=8)
 troad("Requiem Road", "residential", [(497, -780), (292, -780), (200, -780), (46, -780)], width=8)
-# name, style (port/geo/cemeteries.hpp), ring, tags of a second area under it (landuse=cemetery alone gives no ground)
+# name, style (runtime/geo/cemeteries.hpp), ring, tags of a second area under it (landuse=cemetery alone gives no ground)
 CEMETERIES = [("Cimetière du Père-Lachaux", "garden-old", rect(302, -770, 488, -584), None), ("Cimetière du Mont-Acide", "avenue-classic", rect(208, -770, 294, -604), None),
               ("Cimetière Nouveau", "granite-rows", rect(124, -770, 200, -604), None), ("Acid National Cemetery", "military-tablet", rect(302, -920, 488, -790), dict(landuse="grass")),
               ("Acid American Cemetery", "military-cross", rect(208, -920, 294, -790), dict(landuse="grass")), ("Mission Dolorosa Cemetery", "us-old", rect(124, -920, 200, -790), dict(leisure="park")),
@@ -641,7 +641,7 @@ KEEP_OFF = [(x, y, 25 if m == "murDesFederes" else 5) for m, (x, y) in {**TOMBS,
 for k, (x, y) in {"24781731": (334, -722), "156649519": (440, -632), "273493901": (180, -815)}.items():
     m = MARKS[k]; O.ring([(x + a, BACK(y) + b) for a, b in m["ring"]], id=int(k), **m["tags"])
 # golf: OpenStreetMap's own tags, with the ground each needs beside them; hole 1 has the usual landuse=grass, and the game's rule for greens
-# may set a hedge or a fence round each piece of it (port/geo/fences.hpp:26); the others are sports grounds, mown and never fenced; the second green is a kept garden
+# may set a hedge or a fence round each piece of it (runtime/geo/fences.hpp:26); the others are sports grounds, mown and never fenced; the second green is a kept garden
 MOWN = [dict(landuse="grass")] + [dict(leisure="pitch", sport="golf")] * 4
 gx0, gy0, gx1, gy1 = GOLF
 O.ring(true(*rect(*GOLF)), leisure="golf_course", name="Acid Links"); O.ring(true(*rect(*GOLF)), leisure="park", name="Acid Links")
@@ -668,7 +668,7 @@ PINS = [{"flag": f, "pole": 2.4, **dict(zip(("lat", "lon"), ll0(*g)))} for (_, g
 
 # what only a list beside San Francisco's can say (LAID; shoot.py lays it over the game's folder): fountains, falls, sea lions, statues
 MODELS = "yodaFountain leviPlazaFountain auroraFountain vaillancourtFountain asawaMermaidFountain dandelionFountain lottasFountain unPlazaFountain legionFountain tartarugheFountain dancingSpritesFountain hearstFountain stahlyFourSeasons graceLabyrinth".split()
-LAID = os.path.join(REPO, "tools", "cache", CITY + "-laid-over", "public", "landmarks")
+LAID = os.path.join(REPO, "cache", CITY + "-laid-over", "public", "landmarks")
 
 
 def shore_models(real):
@@ -737,7 +737,7 @@ heavy.build(O, street, BACK, LOOKS); levels.WALKS += heavy.WALKS        # round 
 stations.build(O, street, rail, BACK, BRIDGE, LOOKS, coast)        # round 9
 faubourg.build(O, street, LOOKS, STYLES, court)                    # round 10
 
-# every boat the routes know (port/geo/river_traffic.hpp, routeFleet), true places
+# every boat the routes know (runtime/geo/river_traffic.hpp, routeFleet), true places
 ROUTES = [("Prison ferry", ["ferry", "island boat"], [(-460, -98), (-660, -112), (-800, -118)]), ("Harbour round", ["water taxi", "tug", "kayak", "kayak"], [(-690, -190), (-722, -40), (-725, 60), (-690, 118)]),
           ("Bathers", ["swimmer"] * 4, [(-312, -260), (-322, -340), (-318, -440)]), ("Paddlers", ["kayak"] * 3, [(-350, -290), (-365, -400), (-345, -470)]),
           ("Bay sailing", ["sailboat", "speedboat", "sailboat", "motor yacht", "sailboat", "speedboat"], [(-760, -250), (-1000, -420), (-1180, -620), (-900, -660), (-770, -450), (-760, -250)]),
@@ -749,7 +749,7 @@ FAR = {"oakland": (6500, 1500), "emeryville": (6000, 4000), "berkeley": (6500, -
 
 def far_towns():
     """San Francisco's towns across the bay, at new places"""
-    d = json.load(open(os.path.join(REPO, "port/data/cities/san-francisco/places/far-towns.json")))
+    d = json.load(open(os.path.join(REPO, "runtime/data/cities/san-francisco/places/far-towns.json")))
     for k, p in FAR.items(): d[k]["anchor"] = dict(zip(("lat", "lon"), ll(*p)))
     return d
 
@@ -763,7 +763,7 @@ for s in SKYLINE:
 PLACES = {
     "cemeteries": {"keepOff": [{"at": ll0(x, y), "radius": r} for x, y, r in KEEP_OFF]},
     "golf-courses": {"courses": [{"name": "Acid Links", "osm": "invented", "ring": [ll0(*p) for p in rect(*GOLF)]}]},
-    "bridges": {"_about": "How a bridge over water is built, by name (port/geo/places/bridges.hpp): the last of the five has the build of Pont Alexandre III, the first four the plain stone one.", "overWater": "stone",
+    "bridges": {"_about": "How a bridge over water is built, by name (runtime/geo/places/bridges.hpp): the last of the five has the build of Pont Alexandre III, the first four the plain stone one.", "overWater": "stone",
                 "bridges": [{"name": "Pont Royal Acide", "kind": "iron", "arches": 1, "rise": 0.2, "shape": "segment", "parapet": "balustrade", "lamps": "candelabra", "ribs": 9, "iron": [0.42, 0.47, 0.44], "gilt": True, "pylons": {"height": 17, "width": 4.2}}]},
     "stations": {"metro": "Metro", "stations": [*({"name": n, **at(*p)} for n, p in METRO.items()), *({"name": n, "at": ll0(*p)} for n, p in stations.ENTRANCES.items()), {"name": "Acid Wharf", **at(-325, -20), "ferry": True, "to": ["Litmus Island"]}, {"name": "Litmus Island", **at(-822, -70), "ferry": True, "island": True, "to": ["Acid Wharf"]}]},
     "boat-routes": {"routes": [{"name": n, "line": [ll0(*p) for p in l], "fleet": f} for n, f, l in ROUTES]},
@@ -829,7 +829,7 @@ def tiles(folder):
 
 def city_files():
     """what else has the place in it: the city, its map, its profile"""
-    home = os.path.join(REPO, "port/data/cities", CITY)
+    home = os.path.join(REPO, "runtime/data/cities", CITY)
     for path, change in (("city.json", lambda o: (o.update(lat=LAT, lon=LON), o["profile"].update(faubourg.profile()), o["profile"]["furnitureSet"].update(faubourg.FURNITURE), o["profile"]["sound"]["ocean"].update(coast=ll(COAST, 0)[1], south=ll(0, -900)[0], north=ll(0, 900)[0]))),
                          (f"maps/{CITY}.json", lambda o: o.update(centre={"lat": LAT, "lon": LON}, skyline=SKYLINE, box=heavy.BOX, detail=heavy.DETAIL)),
                          ("profile/streets.json", lambda o: o.update(shopDistricts=[{"lang": "zh", "name": n, "ring": [ll0(*p) for p in r]} for n, r in (("Lantern Quarter", [(x, R(y)) for x, y in rect(*CHINATOWN)]), ("Chinatown", [(x, y - heavy.DY) for x, y in rect(*heavy.CHINA)]))], lanternStreets=[{"street": "Dragon Street", "from": ll0(-60, -1000 - heavy.DY), "to": ll0(-60, -1195 - heavy.DY)}]))):
@@ -838,7 +838,7 @@ def city_files():
 
 
 def write_places():
-    places = os.path.join(REPO, "port/data/cities", CITY, "places"); os.makedirs(places, exist_ok=True)
+    places = os.path.join(REPO, "runtime/data/cities", CITY, "places"); os.makedirs(places, exist_ok=True)
     for name, data in PLACES.items():
         with open(os.path.join(places, f"{name}.json"), "w") as f: f.write(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
     levels.write(os.path.dirname(places), ll0)
@@ -849,8 +849,8 @@ def main(cache):
     city_files()
     pbf = os.path.join(cache, "osm", f"{CITY}.osm.pbf"); os.makedirs(os.path.dirname(pbf), exist_ok=True)
     tiles(os.path.join(cache, "tiles")); O.write(pbf)
-    fixes = os.path.join(REPO, "port/data/cities", CITY, "fixes"); os.makedirs(fixes, exist_ok=True)       # Paris's table of what a tag becomes in the street, and stands
-    kinds = json.load(open(os.path.join(REPO, "port/data/cities/paris-centre/fixes/street-furniture.json")))["kinds"]
+    fixes = os.path.join(REPO, "runtime/data/cities", CITY, "fixes"); os.makedirs(fixes, exist_ok=True)       # Paris's table of what a tag becomes in the street, and stands
+    kinds = json.load(open(os.path.join(REPO, "runtime/data/cities/paris-centre/fixes/street-furniture.json")))["kinds"]
     stands = [dict(zip(("lat", "lon"), ll(x, y)), kind=k) for k, x, y in (("crepes", -150, 74), ("glaces", -120, 44), ("souvenirs", -128, 74), ("painter", -150, -54), ("painter", -146, -54), ("crepes", -30, 26), ("glaces", -268, -300), ("souvenirs", -268, -240))]
     with open(os.path.join(fixes, "street-furniture.json"), "w") as f: f.write(json.dumps({"_": "Made by tools/acid/make.py: the kinds are Paris's.", "kinds": kinds, "stands": stands}, ensure_ascii=False, indent=1) + "\n")
     for name, data in (("quays", {"_": "Made by tools/acid/make.py. low: roads on the low quays; banks: streets along the banks (Paris's list says more).", "low": "^(North Quay|South Quay|Voie |Port |Berges )", "banks": "^(North|South) Quay"}),
@@ -883,4 +883,4 @@ def stores_hash(path):
 
 if __name__ == "__main__" and LISTS: laid_over(); write_places()
 elif __name__ == "__main__":
-    main(os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(REPO, "tools", "cache", CITY))
+    main(os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(REPO, "cache", CITY))

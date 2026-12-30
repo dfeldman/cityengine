@@ -1,6 +1,0 @@
-{
-  "_note": "Canada for now: the pictures of the United States without those that speak English or count in miles (road_signs.hpp loadCatalogue). Wanted: port/NEW-CITY.md.",
-  "id": "ca",
-  "from": "us",
-  "without": ["all-way", "one-way-r", "one-way-l", "speed-25", "bike-route", "dead-end", "no-parking"]
-}

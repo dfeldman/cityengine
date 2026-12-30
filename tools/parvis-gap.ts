@@ -3,7 +3,7 @@ import { readPackage, readV2 } from './bake-files.ts'
 import { Terrain } from '../src/city/terrain.ts'
 import { Projection } from '../src/city/geo.ts'
 import { prepareTweaks } from '../src/city/terrain-tweaks.ts'
-import regions from '../src/city/regions.json' with { type: 'json' }
+import regions from '../bakery/lib/city-model/regions.json' with { type: 'json' }
 const city = process.argv[2] ?? 'paris-centre'
 const pkg = readPackage(city), v2 = readV2(city), terrain = new Terrain(pkg.terrain)
 const proj = new Projection(v2.index.origin)

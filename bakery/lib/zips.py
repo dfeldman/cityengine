@@ -29,7 +29,7 @@ class Zip:
         """`packed`: the same data deflated; None stores it as it is"""
         how, body, n = STORED if packed is None else DEFLATED, data if packed is None else packed, name.encode()
         if self.at + len(body) + len(n) + 30 > MOST_BYTES or len(self.rows) >= MOST_FILES:
-            raise SystemExit(f"{self.f.name}: over 4 GB or {MOST_FILES} files (no zip64: port/ASSETS.md)")
+            raise SystemExit(f"{self.f.name}: over 4 GB or {MOST_FILES} files (no zip64: runtime/ASSETS.md)")
         head = struct.pack("<5H3I", 20, UTF8, how, 0, DATE, zlib.crc32(data), len(body), len(data))
         self.f.write(b"PK\3\4" + head + struct.pack("<2H", len(n), 0) + n + body)
         self.rows.append(b"PK\1\2" + struct.pack("<H", 3 << 8 | 20) + head + struct.pack("<5H2I", len(n), 0, 0, 0, 0, 0o100644 << 16, self.at) + n)

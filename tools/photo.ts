@@ -1,7 +1,7 @@
 /**
  * One photograph of one building, found from its position rather than its name.
  *
- * This is the thing the refacing ladder stands on: no photograph, no reface (docs/sf-batches/BRIEF-REFACE.md).
+ * This is the thing the refacing ladder stands on: no photograph, no reface (docs/archive/sf-batches/BRIEF-REFACE.md).
  * Commons alone is not enough — "dozens of these buildings have no picture, or a poor picture, on Commons"
  * (user, 2026-09-22) — because Commons holds what somebody thought worth photographing, and the anonymous
  * 1970s apartment tower nobody loves is exactly the building we need to see.
@@ -120,7 +120,7 @@ export interface Blocker { ring: [number, number][]; height: number }
  * throttle downloads. i don't want to get rate limited or blocked"). The cache key leaves the token out, so a
  * new token still hits the same cache.
  */
-const CACHE = resolve(import.meta.dirname, 'cache', 'mapillary')
+const CACHE = resolve(import.meta.dirname, '..', 'cache', 'mapillary')
 let mlyQueue: Promise<unknown> = Promise.resolve()
 const MLY_GAP = Number(process.env.MAPILLARY_GAP ?? 350)
 

@@ -1,4 +1,4 @@
-# port/engine/tools/metal_libs.py, with the older file (`reuses` in step.json) in place of its folder of compiled texts: each program stands
+# runtime/engine/tools/metal_libs.py, with the older file (`reuses` in step.json) in place of its folder of compiled texts: each program stands
 # there with the hash of its text. The programs name neither a folder nor a time.
 import json, os, struct, subprocess, tempfile
 from concurrent.futures import ThreadPoolExecutor

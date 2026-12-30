@@ -1,4 +1,4 @@
-"""For the two steps that find the real shops of a city with port/tools/poi-bake.py and port/tools/poi/build.py: gives those scripts, unchanged,
+"""For the two steps that find the real shops of a city with runtime/tools/poi-bake.py and runtime/tools/poi/build.py: gives those scripts, unchanged,
 the folders they expect, filled with the inputs of the job. Whatever would come from the network or from another folder is not there.
 """
 import importlib.util, json, os, sys, types
@@ -27,7 +27,7 @@ def prepare(poi_bake):
     """the map's tiles and the cut of OpenStreetMap where poi-bake.py looks for them"""
     osm.on_path()
     link(job.folder("map"), os.path.join(folder, "v3"))
-    link(osm.pbf(), os.path.join(HOME, "tools/cache/osm", "cut.osm.pbf"))
+    link(osm.pbf(), os.path.join(HOME, "cache/osm", "cut.osm.pbf"))
     poi_bake.PBF[city] = "cut.osm.pbf"
 
 

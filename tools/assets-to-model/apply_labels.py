@@ -1,6 +1,6 @@
 """
 Folds the review labels (one per contact-sheet cell) into each folder's meta.json as `review`, moves dropped
-folders to assets_to_model/_dropped/, and writes assets_to_model/INDEX.md and needs-photo.md.
+folders to local/assets_to_model/_dropped/, and writes local/assets_to_model/INDEX.md and needs-photo.md.
 
   python3 -I tools/assets-to-model/apply_labels.py assets_to_model sheets_dir
 Labels: sheets_dir/labels-*.json, cells keyed by sheets_dir/sheets.json.

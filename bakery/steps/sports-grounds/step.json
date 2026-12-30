@@ -4,7 +4,7 @@
   "reads": {
     "package": ["product:package/place.json", "product:package/city.json", "product:package/sports-ways.json"],
     "fixes": "data:cities/{data}/fixes/*.json?",
-    "hand": ["hand:src/city/regions.json#default", "hand:src/city/regions.json#{region}?"]
+    "hand": ["hand:bakery/lib/city-model/regions.json#default", "hand:bakery/lib/city-model/regions.json#{region}?"]
   },
   "writes": ["courts.json"],
   "params": {

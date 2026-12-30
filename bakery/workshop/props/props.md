@@ -1,5 +1,5 @@
 # Park and street parts from FLUX pictures (props): note for the next helper (24 Dec, 00:10 UTC)
-Chain: list.txt -> FLUX picture on white -> cut-out and script test -> Hunyuan 2.1 AND Trellis 2 -> one closed skin -> thinned mesh, sheet. All on ml1 in /scratch/bh/props; the same scripts here in P/build/live/props (not in git). P = port/.
+Chain: list.txt -> FLUX picture on white -> cut-out and script test -> Hunyuan 2.1 AND Trellis 2 -> one closed skin -> thinned mesh, sheet. All on ml1 in /scratch/bh/props; the same scripts here in P/build/live/props (not in git). P = runtime/.
 ## RUNNING NOW, detached on ml1 since 01:00 UTC, 24 Dec (props.sh models). Expected end: about 12:30 to 14:30 UTC (estimate, see times)
 Order: three proof objects with both engines, one painted; then all 30 statues of the queue (fine setting); then the props in list order, 25 at a time, Hunyuan then Trellis; at the end the painting. props.sh itself does `mlmode off` and removes gpu-busy when it ends, also when it fails or is stopped.
 Pictures: 150 objects, 144 have a good one. Dropped by the test, all four seeds "busy ground": log-1, rock-serpentine, basin-tsukubai, statue-owl, statue-pelican, statue-eagle (their pictures are in props/pic; perhaps only a shadow or a base; not looked at).

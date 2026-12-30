@@ -1,5 +1,5 @@
 /**
- * The beach's bands (BUGS.md #200, docs/PARKS.md "Beaches are BANDS").
+ * The beach's bands (BUGS.md #200, docs/archive/PARKS.md "Beaches are BANDS").
  *
  * Written against synthetic geometry on purpose: the package's `sand` areas arrive with a bake, and the
  * banding has to be provable without one. What is asserted is what the design note asks for — a wet band a

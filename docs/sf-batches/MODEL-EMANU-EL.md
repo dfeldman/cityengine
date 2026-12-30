@@ -121,7 +121,7 @@ Not needed: interior, the fountain, carving detail, the 2025 below-grade floors.
 
 ## How (read these first)
 
-- `docs/sf-batches/BRIEF.md` — the general modelling brief (materials, checking, quality bar). Its "Your files"
+- `docs/archive/sf-batches/BRIEF.md` — the general modelling brief (materials, checking, quality bar). Its "Your files"
   section is replaced by the one below.
 - The kit: `src/render/landmarks/church.ts` (`church()`; Temple Sherith Israel, a 1905 domed synagogue, is
   `sherithIsrael` in `src/render/landmarks/sf/kit-churches.ts` — a useful comparison, but Emanu-El is far bigger and

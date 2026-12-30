@@ -10,7 +10,7 @@ as the reference build and for its renders), and then, since the script used not
 (owner: "if the model is simple enough, we can just implement a direct custom renderer"), **the same build ported 1:1
 to a TS builder**: `src/render/landmarks/sf/tea-garden-pagoda.ts`, `teaGardenPagoda`, in-repo, under the landmark
 test's 25,000-triangle ceiling (22,334). The GLB placement was removed from `public/landmarks/san-francisco-statues.json`
-and the assetkit index left as it was (the AI file keeps its name in the uncommitted `incoming_assets/`, the Blender
+and the assetkit index left as it was (the AI file keeps its name in the uncommitted `local/incoming_assets/`, the Blender
 export beside it as `…blender-2026-10-27.glb`). `?model=teaGardenPagoda` shows it alone.
 
 ## Photographs (the owner's four, 2026-10-27; reference only)

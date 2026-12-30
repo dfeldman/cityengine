@@ -81,7 +81,7 @@ export interface DeckDecl {
   /**
    * Reached by stairs and lifts, not ramps (Salesforce Park, 2026-10-02): the ways ON it take its height, and nothing
    * off it is regraded — no chain of structures graded down from it, no cone lifting the streets round it. Without it
-   * the park's 21 m deck pulled 1 266 ways up, ordinary streets blocks away among them (docs/SALESFORCE-PARK.md).
+   * the park's 21 m deck pulled 1 266 ways up, ordinary streets blocks away among them (docs/archive/SALESFORCE-PARK.md).
    */
   vertical?: boolean
   /**

@@ -1,5 +1,5 @@
 """
-The priority tiers for labelling buildings from their photographs (docs/APPEARANCE-RESEARCH.md §10; owner, 2026-10-24:
+The priority tiers for labelling buildings from their photographs (docs/archive/APPEARANCE-RESEARCH.md §10; owner, 2026-10-24:
 "we could aggressively prioritize by size and location"): where people look, and where the photographs are.
 
   1  shopping and main streets: an OSM shop or amenity on it, 3+ within 50 m, within 25 m of a main street, or a

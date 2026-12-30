@@ -13,7 +13,7 @@ rect = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 TRADES = [("shop", "bakery", "Boulangerie du Levain"), ("amenity", "cafe", "Café de l'Éprouvette"), ("shop", "newsagent", "Maison de la Presse"), ("amenity", "pharmacy", "Pharmacie du Faubourg"), ("shop", "florist", "Fleurs d'Oxalis"),
           ("amenity", "restaurant", "Brasserie du Citron"), ("shop", "cheese", "Fromagerie Lactique"), ("shop", "tobacco", "Tabac du Coin"), ("shop", "books", "Librairie du Réactif"), ("shop", "wine", "Cave Tartrique"),
           ("amenity", "bar", "Bar du pH"), ("shop", "clothes", "Mode Acétate"), ("shop", "hairdresser", "Coiffure Peroxyde"), ("shop", "greengrocer", "Primeurs Verjus"), ("shop", "bicycle", "Cycles Vitriol")]
-# kind, APUR's period, word on the front, OpenStreetMap's building=: every kind of the kit (port/geo/landmarks/paris_kit_recipes.hpp), most in two periods; a church's `word` is its faith
+# kind, APUR's period, word on the front, OpenStreetMap's building=: every kind of the kit (runtime/geo/landmarks/paris_kit_recipes.hpp), most in two periods; a church's `word` is its faith
 CIVIC = [("mairie", 3, "MAIRIE DU FAUBOURG", "civic"), ("ecole", 3, "ÉCOLE DE GARÇONS", "school"), ("ecole", 5, "ÉCOLE DE FILLES", "school"), ("eglise", 3, "", "church"), ("tribunal", 2, "TRIBUNAL", "government"), ("poste", 5, "POSTES", "public"),
          ("caserne", 4, "CASERNE", "public"), ("eglise", 1, "", "church"), ("lycee", 3, "LYCÉE LAVOISIER", "school"), ("lycee", 7, "LYCÉE CURIE", "school"), ("hopital", 3, "HÔPITAL DU SEL", "hospital"), ("hopital", 7, "HÔPITAL NEUF", "hospital"),
          ("ministere", 2, "MINISTÈRE DES ACIDES", "government"), ("bibliotheque", 3, "BIBLIOTHÈQUE", "public"), ("bibliotheque", 7, "MÉDIATHÈQUE", "public"), ("eglise", 5, "", "church"),
@@ -28,7 +28,7 @@ FORM = {"Platanus x hispanica": "plane", "Tilia cordata": "deciduous", "Aesculus
 
 
 def painted_ids(first):
-    """numbers of our own whose houses get a mural: in a painted quarter the game paints 5 of 100 fit walls, chosen by the building's number (port/geo/building_ivy.hpp hash01, salt 211)"""
+    """numbers of our own whose houses get a mural: in a painted quarter the game paints 5 of 100 fit walls, chosen by the building's number (runtime/geo/building_ivy.hpp hash01, salt 211)"""
     i32 = lambda v: (v + 2**31) % 2**32 - 2**31; i = first
     while True:
         if (i32(i * 131 + 211) ^ 0x2c1b3c6d) * 0x85ebca6b % 2**32 % 10007 / 10007 < .045: yield i
@@ -146,8 +146,8 @@ DIRTY = [("the dirty quarter", 67, 2125, 90), ("the dirty quarter", 277, 2125, 9
 
 def litter(folder, ll):
     """assets/litter/litter.json with this city's dirt in San Francisco's place (the game asks by the region): laid over by shoot.py, never into the checkout"""
-    o = json.load(open(os.path.join(REPO, "port/assets/litter/litter.json"))); o["places"]["san-francisco"] = o["places"]["acidcity1"] = {"litter": .6, "tags": .45, "leaves": .8, "zones": [{"lat": ll(x, y)[0], "lon": ll(x, y)[1], "r": r, "litter": 1, "tags": 1, "leaves": 1} for _, x, y, r in DIRTY]}
-    d = os.path.join(folder, "port/assets/litter"); os.makedirs(d, exist_ok=True)
+    o = json.load(open(os.path.join(REPO, "runtime/assets/litter/litter.json"))); o["places"]["san-francisco"] = o["places"]["acidcity1"] = {"litter": .6, "tags": .45, "leaves": .8, "zones": [{"lat": ll(x, y)[0], "lon": ll(x, y)[1], "r": r, "litter": 1, "tags": 1, "leaves": 1} for _, x, y, r in DIRTY]}
+    d = os.path.join(folder, "runtime/assets/litter"); os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "litter.json"), "w") as f: json.dump(o, f)
 
 
@@ -157,9 +157,9 @@ BALLOONS = [("faubourg", "Ballon du Faubourg", "net", 380, 2262, .4), ("vasque",
 KIOSKS = [(131, 1990, 1.57), (131, 1880, 1.57), (99, 1770, 1.57), (150, 2164, 0), (200, 2086, 0)]
 
 
-# what is so in the whole city: every key is one the profile reads (port/geo/profile/*.hpp)
+# what is so in the whole city: every key is one the profile reads (runtime/geo/profile/*.hpp)
 def profile():
-    R = {r: json.load(open(os.path.join(REPO, f"port/data/regions/{r}.json"))) for r in ("default", "paris")}; D, P = R["default"]["air"], R["paris"]
+    R = {r: json.load(open(os.path.join(REPO, f"runtime/data/regions/{r}.json"))) for r in ("default", "paris")}; D, P = R["default"]["air"], R["paris"]
     more = [["sedan", 5, "taxi-dark"], ["pickup", 5], ["convertible", 4], ["smart", 4], ["coupe", 4], ["stepvan", 2, "delivery"], ["truckus", 2], ["sedan", 1, "police"], ["suv", 1, "police"], ["boxambulance", 1, "ambulance"], ["postvan", 1, "mail"]]
     return {"people": {"density": 2.2, "cycling": 1.8, "wardrobe": "layers", "warmShare": .45, "helmets": .5, "schoolBags": True, "carry": [0, 12, 9, 8, 6, 7, 6, 5, 6, 6, 0], "tops": P["people"]["tops"] + ["#ff6b35", "#2ec4b6", "#ffd23f", "#9b5de5", "#e71d36", "#ffffff"], "bottoms": P["people"]["bottoms"] + ["#7a4b2a", "#5f6f52", "#a83232"],
                        "buskers": [3, 3, 3], "acts": [2, 2, 2, 2, 2, 2]},

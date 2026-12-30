@@ -6,8 +6,8 @@
  *
  * Every run sees the identical files: chosen once by eye, pinned by title, never searched for at run time (a
  * research step cost 75k–127k tokens a building in the earlier experiment, and would make runs incomparable).
- * Files land in tools/cache/benchmark-photos/<id>/<n>.jpg — a download cache, gitignored like the rest of
- * tools/cache. Attribution stays in buildings.json beside each title.
+ * Files land in cache/benchmark-photos/<id>/<n>.jpg — a download cache, gitignored like the rest of
+ * cache. Attribution stays in buildings.json beside each title.
  */
 import { createRequire } from 'node:module'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -16,7 +16,7 @@ import { HERE, loadBuildings, type Building } from './buildings.ts'
 
 const require = createRequire(import.meta.url)
 const UA = 'streetrunner-bench/1.0 (building-modelling benchmark; https://github.com/)'
-export const PHOTO_DIR = resolve(HERE, '..', '..', 'cache', 'benchmark-photos')
+export const PHOTO_DIR = resolve(HERE, '..', '..', '..', 'cache', 'benchmark-photos')
 const sleep = (ms: number): Promise<void> => new Promise((ok) => setTimeout(ok, ms))
 
 export const photoPath = (b: Building, n: number): string => resolve(PHOTO_DIR, b.id, `${n}.jpg`)

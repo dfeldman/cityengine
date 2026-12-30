@@ -6,6 +6,26 @@ It includes terrain, roads, NPCs, cars, plants, and
 buildings. You will spend most time writing code to 
 render buildings, especially specific unique buildings.
 
+Layout: README.md. runtime/ is the game (C++), bakery/ the
+bake, tools/ one-off tools. All work is on master, in this
+checkout; src/ is the old game, soon deleted. Small config
+files shared by game and bake go to runtime/data. Avatars,
+cars, animals, plants and rocks were once libraries: keep each
+apart in the runtime.
+
+Open work is in todo/, one file per subproject, no central
+list. Move done lines to the same file name in todo/done/.
+todo/IN-PROGRESS.md says what is being worked on and what is
+half done, some of it for weeks. Update your entry when you
+start, pause or finish.
+docs/archive is out of date: do not work from it.
+
+No binaries in Git (pictures, models, sounds, data blobs):
+they are assets (assetmgr, indexes/). Downloads go to cache/.
+
+No git submodules: if another repository is needed, a script
+makes an explicit symlink to it.
+
 Use minimal tokens. Photos are expensive: tinyres to find
 the shot, lowres to take it. Grep first, then read only the
 lines needed; tail long output.

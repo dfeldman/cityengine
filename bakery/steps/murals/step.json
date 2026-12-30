@@ -4,6 +4,6 @@
   "reads": {"pictures": "source:flux-murals/*.png"},
   "writes": ["*.webp"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:scripts.py", "repo:port/tools/murals-pack.py"],
+  "code": ["main.py", "lib:scripts.py", "repo:runtime/tools/murals-pack.py"],
   "python": ["PIL"]
 }

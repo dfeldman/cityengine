@@ -100,6 +100,6 @@ def metres(origin, at):
 
 
 def known(folder, city):
-    """The faults of a city that are known and stay for now: port/data/cities/<city>/known/landmarks.json"""
+    """The faults of a city that are known and stay for now: runtime/data/cities/<city>/known/landmarks.json"""
     path = os.path.join(folder, "cities", city, "known", "landmarks.json")
     return _load(path)["list"] if os.path.exists(path) else []

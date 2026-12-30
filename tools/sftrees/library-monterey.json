@@ -1,5 +1,5 @@
 {
- "about": "Monterey cypress and Monterey pine \u2014 the trees Golden Gate Park and the Presidio were planted with (docs/PARKS.md). Built into public/sftrees beside the street trees; the index merges. One nominal height per species on purpose: a planting is scaled to its own height, so a spread here would only make the shared far tier (collapseFarTiers) pop at the LOD boundary.",
+ "about": "Monterey cypress and Monterey pine \u2014 the trees Golden Gate Park and the Presidio were planted with (docs/archive/PARKS.md). Built into public/sftrees beside the street trees; the index merges. One nominal height per species on purpose: a planting is scaled to its own height, so a spread here would only make the shared far tier (collapseFarTiers) pop at the LOD boundary.",
  "total": 13,
  "trees": [
   {

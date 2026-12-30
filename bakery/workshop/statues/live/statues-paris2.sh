@@ -1,4 +1,4 @@
-cd /Users/OWNER/cityengine/.claude/worktrees/port-traced/port; rm -f build/live/sq.txt
+cd /Users/OWNER/cityengine/runtime; rm -f build/live/sq.txt
 until grep -q "^OPEN\|GAVE" build/live/so.txt; do sleep 4; done
 python3 build/live/statue-shots.py paris-centre build/live/sq1.jpg 48.86585,2.32269,225,8 48.86672,2.32101,190,8 48.86444,2.32166,20,8 48.86476,2.31958,60,8 la-renommee-montee-sur-pegase:0:1 mercure-monte-sur-pegase:0:1 48.8660272,2.3198951,130,7 48.867498,2.363817,170,20 rhinoceros michel-de-l-hospital-le-conciliateur::2.6 monument-de-la-reconnaissance-de-la-belgique-a-la-france statue-de-jose-de-san-martin:90 >> build/live/sq.txt 2>&1
 python3 build/live/statue-shots.py paris-centre build/live/sq2.jpg jean-leclaire l-epopee-de-defense-polonaise lion-au-serpent monument-a-eugene-flachat sainte-germaine l-histoire statue-equestre-du-duc-d-orleans:60 "ll=48.857955,2.341934 bearing=306 dist=13 up=8 aim=8.5" "ll=48.857955,2.341934 bearing=290 dist=45 up=4 aim=6" "ll=48.8538,2.3441 bearing=60 dist=30 up=4 aim=6" enfants-du-monde-01::2 la-grande-ombre-l-ombre statue-de-jean-jaures-courbevoie >> build/live/sq.txt 2>&1

@@ -4,7 +4,7 @@
   "writes": ["*.glsl", "*.json"],
   "params": {"only": {"type": "string", "default": "*", "does": "the shaders whose keys fit one of these patterns, with blanks between: for a trial"}},
   "run": ["python3", "main.py"],
-  "code": ["main.py", "repo:port/engine/tools/bake_shaders.py", "repo:port/engine/shaders/variants/*.gdshader", "repo:port/engine/shaders/*.gdshader*", "repo:port/shaders/*.gdshader*", "repo:port/godot/shaders/*.gdshader*", "repo:port/tune/*.conf"],
+  "code": ["main.py", "repo:runtime/engine/tools/bake_shaders.py", "repo:runtime/engine/shaders/variants/*.gdshader", "repo:runtime/engine/shaders/*.gdshader*", "repo:runtime/shaders/*.gdshader*", "repo:runtime/godot/shaders/*.gdshader*", "repo:runtime/tune/*.conf"],
   "programs": ["clang"],
-  "path": ["port/engine/tools"]
+  "path": ["runtime/engine/tools"]
 }

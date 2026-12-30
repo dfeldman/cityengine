@@ -8,7 +8,7 @@ import { StreetGrade } from '../city-model/ground/grade.ts'
 import { unpackPoints } from '../city-model/package.ts'
 import { lengths, nearest, nearestPoint, type P, type TunnelEdge } from './tunnels.ts'
 
-/** from a tunnel's road to the surface over it: the vault's crown (4.5 m) and the slab and earth on it (COVER in port/geo/tunnels.hpp, 0.8 m) */
+/** from a tunnel's road to the surface over it: the vault's crown (4.5 m) and the slab and earth on it (COVER in runtime/geo/tunnels.hpp, 0.8 m) */
 export const ROOM = 5.3
 /** how fast the road may be lowered along the way, and near a mouth, whose level stays (as BORE_GRADE and BORE_MOUTH_GRADE in tunnels.ts) */
 const GRADE = 0.06, MOUTH_GRADE = 0.12

@@ -1,4 +1,4 @@
-# render.py -- photographs the rooms of rooms.py with Cycles, a layer at a time (port/shaders/shop-interiors.gdshaderinc says how they go together again).
+# render.py -- photographs the rooms of rooms.py with Cycles, a layer at a time (runtime/shaders/shop-interiors.gdshaderinc says how they go together again).
 #   nice -n 19 blender -b --factory-startup -P tools/shop-interiors/render.py -- --out=DIR [--city=french] [--only=cafe0,wine] [--spp=96] [--size=640x432] [--force] [--max=6] [--gpu=optix] [--threads=3]
 # A room gives DIR/<city>/<id>.npz: for each layer its colour (linear, straight alpha), its depth 0..1 and the share of its light that is daylight.
 # The camera stands D / ROOM_K in front of the glass, half way up, and the glass fills its frame: a point (x, y, z) of the box lands at (x, y) / (1 + ROOM_K z).

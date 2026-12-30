@@ -1,6 +1,6 @@
 """For steps that start one of the game's own C++ programs (`includes:...`), which read a city as the game does.
 
-They want a checkout ($ENGINE_REPO) with public/cities/<map>/v3 and post, port/data and so on. The step's own copy of the code is one: what
+They want a checkout ($ENGINE_REPO) with public/cities/<map>/v3 and post, runtime/data and so on. The step's own copy of the code is one: what
 its `code` names with `repo:` lies there already, and `lay` puts its inputs in their places. The programs go on when a file is missing; a
 step must not, so `run` stops for every missing file that the step does not name as one that may be absent.
 """
@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 READ = re.compile(r"^GP_FILE (.*) (\S+) \d+$", re.M)   # datafs.hpp with GP_FILELOG: every path once, and where it came from
 
 ABSENT = [r".*/post/stamp\.json",              # whether the lists are those of this map: the bake knows
-          r"port/assets/upper/.*"]             # a product that later steps make
+          r"runtime/assets/upper/.*"]             # a product that later steps make
 
 
 def without_lists():

@@ -1,6 +1,6 @@
 # The courts the bake of the map leaves out (boules, table tennis, skate parks, baseball), off OpenStreetMap.
 # A row: lat, lon of the middle; length, width (m); heading (rad, east to north, of the length; baseball: from home plate to second base).
-# Copied from port/tools/extra-courts.py, which knew the box of each city; here it is a parameter.
+# Copied from runtime/tools/extra-courts.py, which knew the box of each city; here it is a parameter.
 import math
 import job, osm, places
 
@@ -72,5 +72,5 @@ for q in osm.features(box, ['nwr/sport=' + ','.join(WHAT)], '-a', 'id'):
         seen.add(key); rows.append((lat + y / 111320, lon + x / k, L, W, math.remainder(a, 2 * math.pi), what))
 rows.sort(key=lambda r: (r[5], r[0]))
 courts = [{'what': NAMES[r[5]], 'at': [round(r[0], 6), round(r[1], 6)], 'size': [round(r[2], 1), round(r[3], 1)], 'heading': round(r[4], 2)} for r in rows]
-note = 'Made by port/tools/extra-courts.py from OpenStreetMap (ODbL).'   # (as today, so that the file stays the same)
+note = 'Made by runtime/tools/extra-courts.py from OpenStreetMap (ODbL).'   # (as today, so that the file stays the same)
 job.write('courts.json', places.pretty({'_about': note, 'courts': courts}).encode())

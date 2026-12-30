@@ -6,11 +6,11 @@ as one package (tools/bake-files.ts). Runs nothing of the bake; seconds for a sm
 
 OUT gets package.json (the whole city), index.json, tiles/ and terrain.bin (map format v2), archetypes.csv (every building with the rule
 that gave its style; not from bakes older than that step), and bake.json with the number that stands in
-the index of the game's files. The tools read tools/cache/bake/MAP, and refuse it if that number is not the one in public/cities/MAP/v3: so
-for them it is `package.py MAP tools/cache/bake/MAP` after `bake use MAP`. decks-undo.json is not made: only bake.ts --decks read it back.
+the index of the game's files. The tools read cache/bake/MAP, and refuse it if that number is not the one in public/cities/MAP/v3: so
+for them it is `package.py MAP cache/bake/MAP` after `bake use MAP`. decks-undo.json is not made: only bake.ts --decks read it back.
 
 OUT must be new, empty, or made by this tool before. --replace: it may be the old bake's, which nothing can make again. --through-links: it
-may lie behind a link that leads out of the checkout, as tools/cache of a worktree does, to the files of the main one.
+may lie behind a link that leads out of the checkout, as cache of a worktree does, to the files of the main one.
 """
 import json, os, shutil, subprocess, sys, tempfile
 

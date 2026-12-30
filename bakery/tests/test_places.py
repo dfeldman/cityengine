@@ -1,4 +1,4 @@
-"""Where the maps lie, port/data/cities/<city>/maps/<place>.json: every map has its file, and the old bake's list says the same."""
+"""Where the maps lie, runtime/data/cities/<city>/maps/<place>.json: every map has its file, and the old bake's list says the same."""
 import glob, json, os, subprocess, sys, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -6,7 +6,7 @@ BAKERY, REPO = os.path.dirname(HERE), os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(BAKERY, "runner"))
 import recipes
 
-CITIES = os.path.join(REPO, "port/data/cities")
+CITIES = os.path.join(REPO, "runtime/data/cities")
 
 
 def read(path):

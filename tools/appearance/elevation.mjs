@@ -10,7 +10,7 @@ const OUT = process.argv[2]
 const SCENE = 'weather=overcast&traffic=none&cars=0&without=trees,plants,furniture,crowd,rider,life'
 mkdirSync(OUT, { recursive: true })
 const ids = process.argv[3].split(',')
-const pkg = JSON.parse(readFileSync(ROOT + 'tools/cache/bake/san-francisco/package.json', 'utf8'))
+const pkg = JSON.parse(readFileSync(ROOT + 'cache/bake/san-francisco/package.json', 'utf8'))
 const by = new Map(pkg.buildings.map((b) => [b.id, b]))
 const roads = []
 for (const e of pkg.edges) if (!e.foot) for (let k = 0; k < e.points.length; k += 2) roads.push([e.points[k], e.points[k + 1], e.id])
@@ -49,7 +49,7 @@ for (const id of ids) {
   // the clearest frame's bearing, camera to building (photos.csv)
   let look = null
   try {
-    const rows = readFileSync(`${ROOT}tools/cache/appearance-r2/way-${id}/photos.csv`, 'utf8').trim().split('\n').slice(1).map((l) => l.split(','))
+    const rows = readFileSync(`${ROOT}cache/appearance-r2/way-${id}/photos.csv`, 'utf8').trim().split('\n').slice(1).map((l) => l.split(','))
     const r = rows.find((x) => x[6])
     if (r && Number.isFinite(Number(r[8]))) look = (Number(r[8]) * Math.PI) / 180
   } catch { /* no capture record: the street decides */ }

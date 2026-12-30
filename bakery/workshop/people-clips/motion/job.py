@@ -1,7 +1,7 @@
 import sys,subprocess,os,time
 sys.path.insert(0,'tools'); import lowres
 from PIL import Image
-P='/Users/OWNER/cityengine/.claude/worktrees/port-traced/port'; S='/private/tmp/claude-501/s/604771890556/scratchpad/motion'; N='motion'; os.chdir(P)
+P='/Users/OWNER/cityengine/runtime'; S='/private/tmp/claude-501/s/604771890556/scratchpad/motion'; N='motion'; os.chdir(P)
 def L(*a,t=400):
     try: r=subprocess.run(['python3','tools/ml1-live.py',*a,f'--at={N}'],capture_output=True,text=True,timeout=t); return r.stdout+r.stderr[-900:]
     except subprocess.TimeoutExpired: return 'TIMEOUT'

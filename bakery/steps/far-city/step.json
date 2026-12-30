@@ -3,7 +3,7 @@
   "does": "The whole city as plain blocks and its water, for the views from high up (farmass.bin).",
   "reads": {
     "map": ["product:map/index.json", "product:map/terrain.bin", "product:map/*_*.json"],
-    "hand": ["hand:src/city/regions.json#default", "hand:src/city/regions.json#{region}?", "hand:public/patches/{region}.json?", "hand:public/patches/{place}.json?"]
+    "hand": ["hand:bakery/lib/city-model/regions.json#default", "hand:bakery/lib/city-model/regions.json#{region}?", "hand:public/patches/{region}.json?", "hand:public/patches/{place}.json?"]
   },
   "writes": ["farmass.bin"],
   "params": {

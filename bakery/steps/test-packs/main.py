@@ -72,7 +72,7 @@ more = [f"{id}: {k}" for id in held for k in sorted(held[id] - want[id])]
 check("no pack holds a file that no declaration puts there", not more, few(more))
 
 plain, gone = 0, []   # the simplest declarations, read here without any of the game's own code
-for path in glob.glob(root + "/port/data/files/*.json"):
+for path in glob.glob(root + "/runtime/data/files/*.json"):
     with open(path, encoding="utf-8") as f:
         for e in json.load(f).get("files", []):
             for k in [e["path"]] if isinstance(e.get("path"), str) else e.get("path", []):

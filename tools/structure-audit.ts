@@ -33,7 +33,7 @@ const OUT = resolve(ROOT, 'plans', 'structure-audit', city)
 mkdirSync(resolve(OUT, 'thumbs'), { recursive: true })
 
 type P = { x: number; z: number }
-const pkg = JSON.parse(readFileSync(resolve(ROOT, 'tools', 'cache', 'bake', city, 'package.json'), 'utf8')) as CityPackage
+const pkg = JSON.parse(readFileSync(resolve(ROOT, 'cache', 'bake', city, 'package.json'), 'utf8')) as CityPackage
 const proj = new Projection(pkg.origin)
 const pts = (e: PackedEdge): P[] => { const o: P[] = []; for (let i = 0; i < e.points.length; i += 2) o.push({ x: e.points[i], z: e.points[i + 1] }); return o }
 const edges = pkg.edges.filter((e) => e.heights && e.heights.length * 2 === e.points.length)

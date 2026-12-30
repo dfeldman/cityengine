@@ -1,4 +1,4 @@
-# The sounds of the ride, cut and packed (port/tools/sound-bank.py). The table of who recorded what comes from assetmgr's index, which
+# The sounds of the ride, cut and packed (runtime/tools/sound-bank.py). The table of who recorded what comes from assetmgr's index, which
 # is written from the same list the script reads.
 import json, os, subprocess
 import job, scripts
@@ -33,5 +33,5 @@ def run(command, **more):
 
 
 subprocess.run = run
-scripts.run("port/tools/sound-bank.py")
-scripts.take("port/build/live/sound/bank", "*.bank", but=["test.bank"])
+scripts.run("runtime/tools/sound-bank.py")
+scripts.take("runtime/build/live/sound/bank", "*.bank", but=["test.bank"])

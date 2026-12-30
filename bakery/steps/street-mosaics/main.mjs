@@ -1,4 +1,4 @@
 import { run, take } from '../../lib/drawn.mjs'
 
-await run('port/tools/mosaics-atlas.mjs')
-take('port/assets/mosaics')
+await run('runtime/tools/mosaics-atlas.mjs')
+take('runtime/assets/mosaics')

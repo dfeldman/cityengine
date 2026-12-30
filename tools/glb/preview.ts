@@ -14,7 +14,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=me
 const page = await browser.newPage({ viewport: { width: 800, height: 800 } })
 const tiles: string[] = []
 for (const id of ids) {
-  // (an id with a slash or ending .glb is a site path: a source GLB such as incoming_assets/lone_sailor.glb)
+  // (an id with a slash or ending .glb is a site path: a source GLB such as local/incoming_assets/lone_sailor.glb)
   const file = id.includes('/') || id.endsWith('.glb') ? id : `models/paris/${id}.glb`
   await page.goto(`http://localhost:5200/glb-preview.html?file=${file}`)
   await page.waitForFunction('window.__ready === true', null, { timeout: 60_000 })

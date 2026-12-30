@@ -5,7 +5,7 @@
  * the host (ModeHost.city).
  *
  * THE KITCHENS (owner, 2026-10-01): invented restaurants at fixed places, where jobs start. San Francisco's are in
- * src/city/sf/restaurants.json, Paris's in src/city/paris/restaurants.json; a city without any keeps the old
+ * runtime/data/cities/san-francisco/restaurants.json, Paris's in runtime/data/cities/paris-centre/restaurants.json; a city without any keeps the old
  * building-to-building jobs. The LEVEL sets how far a drop-off may be (500 m at level 1): it rises every three
  * deliveries in this city (kept in the browser), or `?level=` sets it.
  */
@@ -15,8 +15,8 @@ import type { MenuItem } from '../ui/menu.ts'
 import { ATE_LINES, PARIS_ATE_LINES, DEFAULTS as DELIVERY_DEFAULTS, Delivery, rate, type DeliveryEvent, type Job, type Source, type Stop } from './delivery.ts'
 import { DeliveryCard } from '../ui/delivery-card.ts'
 import { BAY_CROSSINGS } from '../city/sf/bridges.ts'
-import SF_KITCHENS from '../city/sf/restaurants.json'
-import PARIS_KITCHENS from '../city/paris/restaurants.json'
+import SF_KITCHENS from '../../runtime/data/cities/san-francisco/restaurants.json'
+import PARIS_KITCHENS from '../../runtime/data/cities/paris-centre/restaurants.json'
 
 /** a steady rider's pace, m/s before the world's speedup: what the customer's stars and the "very late" mark judge by */
 const PACE = 6.5

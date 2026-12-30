@@ -1,5 +1,5 @@
 /**
- * Batch 4's gardens (2026-10-31; docs/landmarks/PARIS-BATCHES.md; owner, 2026-10-30: "A special focus should be park gardens, since in a cycling game they are very obvious"). Traced from IGN's aerial
+ * Batch 4's gardens (2026-10-31; docs/archive/landmarks/PARIS-BATCHES.md; owner, 2026-10-30: "A special focus should be park gardens, since in a cycling game they are very obvious"). Traced from IGN's aerial
  * (tools/ortho.ts) read off the photograph's own pixels, as Batch 3's: each plan names the frame it read, its centre and metres a pixel, and `pix` turns [x, y] on that picture into lat/lon. North is up on all of them.
  *
  * The Bois are woods, and a plan's `ring` keeps the scatter off everything inside it: so these rings are small, only the paved or planted ground round a thing, and the woods stay as they are. The Parc Floral (x 7800) and the

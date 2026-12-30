@@ -10,7 +10,7 @@
     "type": "3d",
     "subtype": "sculpture",
     "generator": {
-      "script": "port/tools/ktx2webp.mjs",
+      "script": "runtime/tools/ktx2webp.mjs",
       "hash": "f42ba9bf2a0b5a01c268f45b571bd9715014cbfc552a572066952f17da2eb819"
     }
   },

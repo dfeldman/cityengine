@@ -1,4 +1,4 @@
-P=/Users/OWNER/cityengine/.claude/worktrees/port-traced/port; B=$P/build/live/clothes-tools
+P=/Users/OWNER/cityengine/runtime; B=$P/build/live/clothes-tools
 for f in a.jpg new.bin r_before.tsv r_new.tsv mend.log; do scp -q ml1.internal:/scratch/ce/cloth/$f $B/; done
 python3 -I - $B <<'Y'
 import sys,csv; B=sys.argv[1]

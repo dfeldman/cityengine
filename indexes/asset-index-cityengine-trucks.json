@@ -13,15 +13,15 @@
       "name": "Delivery truck sides, San Francisco",
       "folder": "cars",
       "license": "LicenseRef-CityEngine",
-      "notes": "Pictures drawn by FLUX (port/tools/flux.py), lettered and packed by the script.",
+      "notes": "Pictures drawn by FLUX (runtime/tools/flux.py), lettered and packed by the script.",
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/truck-sides.py",
+        "script": "runtime/tools/truck-sides.py",
         "hash": "35f18c13dff886938d04af4694c3cde627398cb4e2c1c24a6a9de8f38a20e3a0",
         "params": {
-          "list": "port/tools/truck-sides.txt",
-          "wishes": "port/tools/flux-wishes.txt"
+          "list": "runtime/tools/truck-sides.txt",
+          "wishes": "runtime/tools/flux-wishes.txt"
         }
       },
       "assetKeywords": [
@@ -41,7 +41,7 @@
       ],
       "extra": {
         "cityengine": {
-          "path": "port/assets/cars/sides-en.webp"
+          "path": "runtime/assets/cars/sides-en.webp"
         }
       }
     },
@@ -50,15 +50,15 @@
       "name": "Delivery truck sides, Paris",
       "folder": "cars",
       "license": "LicenseRef-CityEngine",
-      "notes": "Pictures drawn by FLUX (port/tools/flux.py), lettered and packed by the script.",
+      "notes": "Pictures drawn by FLUX (runtime/tools/flux.py), lettered and packed by the script.",
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/truck-sides.py",
+        "script": "runtime/tools/truck-sides.py",
         "hash": "35f18c13dff886938d04af4694c3cde627398cb4e2c1c24a6a9de8f38a20e3a0",
         "params": {
-          "list": "port/tools/truck-sides.txt",
-          "wishes": "port/tools/flux-wishes.txt"
+          "list": "runtime/tools/truck-sides.txt",
+          "wishes": "runtime/tools/flux-wishes.txt"
         }
       },
       "assetKeywords": [
@@ -78,7 +78,7 @@
       ],
       "extra": {
         "cityengine": {
-          "path": "port/assets/cars/sides-fr.webp"
+          "path": "runtime/assets/cars/sides-fr.webp"
         }
       }
     }

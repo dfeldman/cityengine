@@ -92,7 +92,7 @@ export interface Street { id: number; a: number; b: number; points: number[]; he
 export interface Near { id: number; ring: number[]; minHeight?: number; height?: number; name?: string }
 
 function extract(dir: string): void {
-  const tiles = resolve(ROOT, 'tools/cache/bake/paris-centre/tiles')
+  const tiles = resolve(ROOT, 'cache/bake/paris-centre/tiles')
   const rails = new Map<number, PackedRail>()
   const edges = new Map<number, Street>()
   const buildings: Near[] = []
@@ -129,7 +129,7 @@ function extract(dir: string): void {
   const nearLine = (pts: number[]): boolean => { for (let i = 0; i < pts.length; i += 2) if (near.has(`${Math.floor(pts[i] / CELL)},${Math.floor(pts[i + 1] / CELL)}`)) return true; return false }
   const keptEdges = [...edges.values()].filter((e) => nearLine(e.points))
   const keptBuildings = buildings.filter((b) => nearLine(b.ring))
-  const index = JSON.parse(readFileSync(resolve(ROOT, 'tools/cache/bake/paris-centre/index.json'), 'utf8')) as { terrain: { x0: number; z0: number; step: number; cols: number; rows: number } ; tile: number }
+  const index = JSON.parse(readFileSync(resolve(ROOT, 'cache/bake/paris-centre/index.json'), 'utf8')) as { terrain: { x0: number; z0: number; step: number; cols: number; rows: number } ; tile: number }
   writeFileSync(resolve(dir, 'net.json'), JSON.stringify({ tile: index.tile, coarse: index.terrain, blocks, rails: [...rails.values()], edges: keptEdges, allEdges: edges.size, buildings: keptBuildings }))
   writeFileSync(resolve(dir, 'ground.bin'), Buffer.from(Int16Array.from(dm).buffer))
   console.log(`${files.length} tiles: ${rails.size} rails, ${keptEdges.length} of ${edges.size} edges and ${keptBuildings.length} of ${buildings.length} buildings near them, ${blocks.length} ground blocks (${dm.length} samples)`)
@@ -570,7 +570,7 @@ export async function dry(net: Net, osm: OsmRail[], dir: string): Promise<{ net:
     const r = fine(x, z), g = grade.at(x, z)
     return g === null ? r : Math.max(r, g)
   }
-  const regionStations = (JSON.parse(readFileSync(resolve(ROOT, 'src/city/regions.json'), 'utf8')) as Record<string, { viaductStations?: { lat: number; lon: number }[] }>).paris?.viaductStations ?? []
+  const regionStations = (JSON.parse(readFileSync(resolve(ROOT, 'bakery/lib/city-model/regions.json'), 'utf8')) as Record<string, { viaductStations?: { lat: number; lon: number }[] }>).paris?.viaductStations ?? []
   const shells = stationShells(net.buildings, got.rails, regionStations.map((q) => ({ x: X(q.lon), z: Z(q.lat) })))
   const dryNet: Net = { tile: net.tile, rails: got.rails, edges: streets, buildings: net.buildings.filter((b) => !shells.has(b.id)), raw: fine, grade, drawn }
   // what is under something: the tunnels, the roofed ways, and whatever of the rest was left undrawn

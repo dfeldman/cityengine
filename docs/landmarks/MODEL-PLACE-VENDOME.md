@@ -7,7 +7,7 @@ gabriel-palaces.ts).
 
 ## Sources
 
-1. **OSM**, read off tools/cache/osm/ile-de-france-latest.osm.pbf with osmium (a `-s smart` extract, so relations whose members stray out
+1. **OSM**, read off cache/osm/ile-de-france-latest.osm.pbf with osmium (a `-s smart` extract, so relations whose members stray out
    of the box, like the Hôtel d'Évreux, keep their rings). Rays from the column found the square to be an octagon turned 57° to the grid:
    in (u, v) (u along the Rue de la Paix) it is 139.3 × 124.5 m, corners cut by 21 m legs. `OCT` holds its eight corners; every edge within
    1.7 m of a side and facing the square is a front (`SNAP`). Streets (Rue de la Paix v −14…+8, Rue de Castiglione v −13…+9) fall out of the

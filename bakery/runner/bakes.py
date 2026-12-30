@@ -39,7 +39,7 @@ def finish(engine):
     before = makings(s, id)[-1] if os.path.exists(log) else None
     if not before or (before["steps"], before.get("origins")) != (steps, origins):
         made = {"at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "commit": git(engine.repo, "rev-parse", "HEAD"),
-                "uncommitted": bool(git(engine.repo, "status", "--porcelain", "--", "bakery", "port/data", "port/tools/postbake")), "origins": origins, "steps": steps}
+                "uncommitted": bool(git(engine.repo, "status", "--porcelain", "--", "bakery", "runtime/data", "runtime/tools/postbake")), "origins": origins, "steps": steps}
         with open(log, "a", encoding="utf-8") as f:
             f.write(json.dumps(made, ensure_ascii=False) + "\n")
     s.write(id, "current", engine.map)
@@ -129,7 +129,7 @@ def clean(store, everything=False, do=False):
         needed |= {m["origins"] for m in made if m.get("origins")}
         for s in (s for m in made for s in m["steps"].values()):
             needed |= {s["code"], s["files"], *s["inputs"].values(), *store.tree(s["code"]).values()}
-        needed |= {h for p, h in store.read("bakes", id + ".json")["inputs"].items() if p.startswith("port/data/")}
+        needed |= {h for p, h in store.read("bakes", id + ".json")["inputs"].items() if p.startswith("runtime/data/")}
         if id in current:
             needed |= set(store.read("bakes", id + ".json")["files"].values())
             keys |= {s["key"] for s in made[-1]["steps"].values()}

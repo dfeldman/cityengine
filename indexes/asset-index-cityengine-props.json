@@ -7261,10 +7261,10 @@
       "id": "prop-riprap-1",
       "name": "riprap 1",
       "creationDate": "2026-12-24",
-      "notes": "Added by port/tools/stones.py.",
+      "notes": "Added by runtime/tools/stones.py.",
       "height": 0.602,
       "generator": {
-        "script": "port/tools/stones.py",
+        "script": "runtime/tools/stones.py",
         "hash": "3481d281b043f21234e57f4f40bc1fbc9c98c307227911decb2fd501454a4f8f"
       },
       "assetFiles": [
@@ -7289,10 +7289,10 @@
       "id": "prop-riprap-2",
       "name": "riprap 2",
       "creationDate": "2026-12-24",
-      "notes": "Added by port/tools/stones.py.",
+      "notes": "Added by runtime/tools/stones.py.",
       "height": 0.728,
       "generator": {
-        "script": "port/tools/stones.py",
+        "script": "runtime/tools/stones.py",
         "hash": "3481d281b043f21234e57f4f40bc1fbc9c98c307227911decb2fd501454a4f8f"
       },
       "assetFiles": [
@@ -7317,10 +7317,10 @@
       "id": "prop-riprap-3",
       "name": "riprap 3",
       "creationDate": "2026-12-24",
-      "notes": "Added by port/tools/stones.py.",
+      "notes": "Added by runtime/tools/stones.py.",
       "height": 0.654,
       "generator": {
-        "script": "port/tools/stones.py",
+        "script": "runtime/tools/stones.py",
         "hash": "3481d281b043f21234e57f4f40bc1fbc9c98c307227911decb2fd501454a4f8f"
       },
       "assetFiles": [
@@ -7345,10 +7345,10 @@
       "id": "prop-riprap-4",
       "name": "riprap 4",
       "creationDate": "2026-12-24",
-      "notes": "Added by port/tools/stones.py.",
+      "notes": "Added by runtime/tools/stones.py.",
       "height": 0.796,
       "generator": {
-        "script": "port/tools/stones.py",
+        "script": "runtime/tools/stones.py",
         "hash": "3481d281b043f21234e57f4f40bc1fbc9c98c307227911decb2fd501454a4f8f"
       },
       "assetFiles": [
@@ -7373,10 +7373,10 @@
       "id": "prop-riprap-5",
       "name": "riprap 5",
       "creationDate": "2026-12-24",
-      "notes": "Added by port/tools/stones.py.",
+      "notes": "Added by runtime/tools/stones.py.",
       "height": 0.645,
       "generator": {
-        "script": "port/tools/stones.py",
+        "script": "runtime/tools/stones.py",
         "hash": "3481d281b043f21234e57f4f40bc1fbc9c98c307227911decb2fd501454a4f8f"
       },
       "assetFiles": [
@@ -7401,10 +7401,10 @@
       "id": "prop-chertbed-1",
       "name": "chertbed 1",
       "creationDate": "2026-12-24",
-      "notes": "Added by port/tools/stones.py.",
+      "notes": "Added by runtime/tools/stones.py.",
       "height": 1.137,
       "generator": {
-        "script": "port/tools/stones.py",
+        "script": "runtime/tools/stones.py",
         "hash": "3481d281b043f21234e57f4f40bc1fbc9c98c307227911decb2fd501454a4f8f"
       },
       "assetFiles": [
@@ -7429,10 +7429,10 @@
       "id": "prop-chertbed-2",
       "name": "chertbed 2",
       "creationDate": "2026-12-24",
-      "notes": "Added by port/tools/stones.py.",
+      "notes": "Added by runtime/tools/stones.py.",
       "height": 1.35,
       "generator": {
-        "script": "port/tools/stones.py",
+        "script": "runtime/tools/stones.py",
         "hash": "3481d281b043f21234e57f4f40bc1fbc9c98c307227911decb2fd501454a4f8f"
       },
       "assetFiles": [
@@ -7457,10 +7457,10 @@
       "id": "prop-chertbed-3",
       "name": "chertbed 3",
       "creationDate": "2026-12-24",
-      "notes": "Added by port/tools/stones.py.",
+      "notes": "Added by runtime/tools/stones.py.",
       "height": 1.259,
       "generator": {
-        "script": "port/tools/stones.py",
+        "script": "runtime/tools/stones.py",
         "hash": "3481d281b043f21234e57f4f40bc1fbc9c98c307227911decb2fd501454a4f8f"
       },
       "assetFiles": [
@@ -7485,11 +7485,11 @@
       "id": "stones-pictures",
       "name": "Pictures of the stones",
       "creationDate": "2026-12-24",
-      "notes": "Computed by port/tools/stones.py; no picture behind them.",
+      "notes": "Computed by runtime/tools/stones.py; no picture behind them.",
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/stones.py"
+        "script": "runtime/tools/stones.py"
       },
       "assetFiles": [
         {

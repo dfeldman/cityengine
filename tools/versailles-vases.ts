@@ -2,7 +2,7 @@
  * VERSAILLES VASES: the park's `artwork_type=ornamental_vase` nodes as public/landmarks/versailles-vases.json, drawn at runtime
  * by src/render/vases.ts (no bake reads them: parisStreetKind has no vase kind).
  *
- *   osmium extract -b 2.075,48.79,2.1474,48.8287 tools/cache/osm/ile-de-france-latest.osm.pbf -o box.pbf
+ *   osmium extract -b 2.075,48.79,2.1474,48.8287 cache/osm/ile-de-france-latest.osm.pbf -o box.pbf
  *   osmium tags-filter box.pbf n/artwork_type=ornamental_vase -o vases.osm.pbf
  *   osmium export vases.osm.pbf -f geojsonseq --add-unique-id=type_id -o vases.geojsonl
  *   node --experimental-strip-types tools/versailles-vases.ts vases.geojsonl

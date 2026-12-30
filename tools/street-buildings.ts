@@ -27,7 +27,7 @@ const uz = end.z / len
 type G = { lat: number; lon: number }
 type El = { type: string; id: number; tags?: Record<string, string>; geometry?: G[]; members?: { role: string; geometry?: G[] }[] }
 const els = new Map<string, El>()
-const dir = resolve(import.meta.dirname, 'cache')
+const dir = resolve(import.meta.dirname, '..', 'cache')
 for (const f of readdirSync(dir)) {
   if (!f.startsWith('overpass-')) continue
   let d: { elements?: El[] }

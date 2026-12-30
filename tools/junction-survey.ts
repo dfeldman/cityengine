@@ -2,7 +2,7 @@
  * JUNCTION SURVEY (owner, 2026-10-24: "the single biggest issue for real players is not buildings, it's intersections that
  * should be perpendicular but due to bad OSM data have crazy angles … many appear to have a perpendicular intersection
  * that is not centered in the center of the quad (so creating 4 extra sharp turns on the 4 streets feeding in) … we should
- * try to make sure there are no sharp turns within N meters of an intersection"). docs/INTERSECTIONS.md.
+ * try to make sure there are no sharp turns within N meters of an intersection"). docs/archive/INTERSECTIONS.md.
  *
  * Builds the ride graph exactly as the game does (the "paths" overlay, J, is this graph) and, at EVERY node where three
  * or more ways meet — footways, five-way junctions and short links included, which tools/junctions.ts and

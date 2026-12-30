@@ -5,7 +5,7 @@
   "writes": ["kiosk*.webp"],
   "params": {"green": {"type": "string", "default": "", "does": "the source of the pictures for the green kiosks"}, "round": {"type": "string", "default": "", "does": "the same for the round ones"}},
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "repo:port/tools/kiosk/*.py", "repo:port/tools/kiosk/*.txt"],
+  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "repo:runtime/tools/kiosk/*.py", "repo:runtime/tools/kiosk/*.txt"],
   "programs": ["fribidi"],
   "python": ["PIL"]
 }

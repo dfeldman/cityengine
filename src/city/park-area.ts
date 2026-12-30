@@ -29,7 +29,7 @@
  */
 import type { PackedArea, PackedEdge } from './package.ts'
 import type { ParkStyle } from './region.ts'
-import PARK_ROADS from './park-roads.json' with { type: 'json' }
+import PARK_ROADS from '../../runtime/data/roads/park-roads.json' with { type: 'json' }
 
 /**
  * Which baked area kinds count as open country.

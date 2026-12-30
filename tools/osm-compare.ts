@@ -3,7 +3,7 @@
  *
  *   node --experimental-strip-types tools/osm-compare.ts [south west north east]
  *
- * Both sides bypass `tools/cache/` entirely, so this is a real comparison and not two readings of the same
+ * Both sides bypass `cache/` entirely, so this is a real comparison and not two readings of the same
  * file. Mismatches are classified: an id only one side has is usually the two sources' different vintage (the
  * extract is a snapshot, Overpass is live), while the SAME id with different content is the thing to worry
  * about — that would mean the local pipeline drops or mangles data.

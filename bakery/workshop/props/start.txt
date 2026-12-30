@@ -1,48 +1,48 @@
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:48:50: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:48:72: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:52:167: error: no matching function for call to 'laneSquares'
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:57:60: error: no matching function for call to 'laneSquares'
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:48:50: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:48:72: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:52:167: error: no matching function for call to 'laneSquares'
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:57:60: error: no matching function for call to 'laneSquares'
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:48:50: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:48:72: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:52:167: error: no matching function for call to 'laneSquares'
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:57:60: error: no matching function for call to 'laneSquares'
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:48:50: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:48:72: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:52:167: error: no matching function for call to 'laneSquares'
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:57:60: error: no matching function for call to 'laneSquares'
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:48:50: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:48:72: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:52:167: error: no matching function for call to 'laneSquares'
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:57:60: error: no matching function for call to 'laneSquares'
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:48:50: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:48:72: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:52:167: error: no matching function for call to 'laneSquares'
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:57:60: error: no matching function for call to 'laneSquares'
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:48:50: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:48:72: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:52:167: error: no matching function for call to 'laneSquares'
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:57:60: error: no matching function for call to 'laneSquares'
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:48:50: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:48:72: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:52:167: error: no matching function for call to 'laneSquares'
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:57:60: error: no matching function for call to 'laneSquares'
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:48:50: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:48:72: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:52:167: error: no matching function for call to 'laneSquares'
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:57:60: error: no matching function for call to 'laneSquares'
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:48:50: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:48:72: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:52:167: error: no matching function for call to 'laneSquares'
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:57:60: error: no matching function for call to 'laneSquares'
 4 errors generated.
-make[2]: *** [CMakeFiles/cityride.dir/build.make:854: CMakeFiles/cityride.dir/scratch/ce/game/props/port/godot/src/houses_port.cpp.o] Error 1
+make[2]: *** [CMakeFiles/cityride.dir/build.make:854: CMakeFiles/cityride.dir/scratch/ce/game/props/runtime/godot/src/houses_port.cpp.o] Error 1
 4 errors generated.
-make[2]: *** [CMakeFiles/cityride.dir/build.make:784: CMakeFiles/cityride.dir/scratch/ce/game/props/port/godot/src/extras_port.cpp.o] Error 1
+make[2]: *** [CMakeFiles/cityride.dir/build.make:784: CMakeFiles/cityride.dir/scratch/ce/game/props/runtime/godot/src/extras_port.cpp.o] Error 1
 4 errors generated.
-make[2]: *** [CMakeFiles/cityride.dir/build.make:630: CMakeFiles/cityride.dir/scratch/ce/game/props/port/godot/src/boats_port.cpp.o] Error 1
+make[2]: *** [CMakeFiles/cityride.dir/build.make:630: CMakeFiles/cityride.dir/scratch/ce/game/props/runtime/godot/src/boats_port.cpp.o] Error 1
 4 errors generated.
-make[2]: *** [CMakeFiles/cityride.dir/build.make:700: CMakeFiles/cityride.dir/scratch/ce/game/props/port/godot/src/city_port.cpp.o] Error 1
+make[2]: *** [CMakeFiles/cityride.dir/build.make:700: CMakeFiles/cityride.dir/scratch/ce/game/props/runtime/godot/src/city_port.cpp.o] Error 1
 4 errors generated.
-make[2]: *** [CMakeFiles/cityride.dir/build.make:770: CMakeFiles/cityride.dir/scratch/ce/game/props/port/godot/src/entertainers_port.cpp.o] Error 1
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:48:50: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:48:72: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:52:167: error: no matching function for call to 'laneSquares'
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:57:60: error: no matching function for call to 'laneSquares'
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:48:50: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:48:72: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:52:167: error: no matching function for call to 'laneSquares'
-/scratch/ce/game/props/port/engine/../geo/green_feet.hpp:57:60: error: no matching function for call to 'laneSquares'
+make[2]: *** [CMakeFiles/cityride.dir/build.make:770: CMakeFiles/cityride.dir/scratch/ce/game/props/runtime/godot/src/entertainers_port.cpp.o] Error 1
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:48:50: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:48:72: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:52:167: error: no matching function for call to 'laneSquares'
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:57:60: error: no matching function for call to 'laneSquares'
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:48:50: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:48:72: error: no type named 'Point' in namespace 'geo::ride'; did you mean simply 'Point'?
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:52:167: error: no matching function for call to 'laneSquares'
+/scratch/ce/game/props/runtime/engine/../geo/green_feet.hpp:57:60: error: no matching function for call to 'laneSquares'
 4 errors generated.
-make[2]: *** [CMakeFiles/cityride.dir/build.make:910: CMakeFiles/cityride.dir/scratch/ce/game/props/port/godot/src/mosaics_port.cpp.o] Error 1
+make[2]: *** [CMakeFiles/cityride.dir/build.make:910: CMakeFiles/cityride.dir/scratch/ce/game/props/runtime/godot/src/mosaics_port.cpp.o] Error 1
 baked 664 shaders, 0 failed
 not yours and broken just now, taken from the last good build: engine/../geo/green_feet.hpp
-/scratch/ce/game/props/port/godot/src/night_lights_port.h:53:274: error: no matching member function for call to 'in'
+/scratch/ce/game/props/runtime/godot/src/night_lights_port.h:53:274: error: no matching member function for call to 'in'
 1 error generated.
-make[2]: *** [CMakeFiles/cityride.dir/build.make:952: CMakeFiles/cityride.dir/scratch/ce/game/props/port/godot/src/ride_port.cpp.o] Error 1
+make[2]: *** [CMakeFiles/cityride.dir/build.make:952: CMakeFiles/cityride.dir/scratch/ce/game/props/runtime/godot/src/ride_port.cpp.o] Error 1
 make[2]: Target 'CMakeFiles/cityride.dir/build' not remade because of errors.
 make[1]: *** [CMakeFiles/Makefile2:122: CMakeFiles/cityride.dir/all] Error 2
 make[1]: Target 'all' not remade because of errors.

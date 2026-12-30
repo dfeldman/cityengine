@@ -5,7 +5,7 @@
  * Brisbane box, New Zealand Christmas trees and Victorian box of the side streets, each where it stands and at its
  * size.
  *
- * Fetched through the Socrata API a page at a time, compacted, cached in tools/cache/ (like the parcels). The data is
+ * Fetched through the Socrata API a page at a time, compacted, cached in cache/ (like the parcels). The data is
  * the City and County of the hills's, under the PDDL.
  *
  *   node --experimental-strip-types tree-register.ts          fetch (or re-use) and list the commonest species
@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { ROOT } from './root.ts'
 
-const CACHE = resolve(ROOT, 'tools', 'cache')
+const CACHE = resolve(ROOT, 'cache')
 const DATASET = 'https://data.sfgov.org/resource/tkzw-k3nq.json'
 
 /** One tree: [lon, lat, species (the Latin name), trunk diameter in inches (0 unknown)] */

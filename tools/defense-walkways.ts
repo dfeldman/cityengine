@@ -26,9 +26,9 @@ const WALK_LOW = 3               // a walkway whose deck is under this over the 
 const FOOT = /^(footway|path|pedestrian|steps|cycleway|corridor)$/
 
 const ROOT = resolve(import.meta.dirname, '..')
-const PBF = resolve(ROOT, 'tools/cache/osm/ile-de-france-latest.osm.pbf')
+const PBF = resolve(ROOT, 'cache/osm/ile-de-france-latest.osm.pbf')
 const OUT = resolve(ROOT, 'data/defense-walkways.json')
-const TMP = resolve(ROOT, 'tools/cache/defense-walkways')
+const TMP = resolve(ROOT, 'cache/defense-walkways')
 
 export type WalkStyle = 'slab' | 'steel' | 'glazed' | 'timber'
 export interface WalkWay { id: number; name?: string; layer?: number; nodes: [number, number, number][] } // [lat, lon, NGF deck top]

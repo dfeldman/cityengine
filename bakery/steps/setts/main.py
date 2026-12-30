@@ -1,5 +1,5 @@
 # Which squares and courts are laid in setts, off OpenStreetMap: the bake of the map keeps them only as "paved".
-# The kinds: port/shaders/setts.gdshaderinc. Copied from port/tools/setts-data.py; the box and the squares known by name are parameters.
+# The kinds: runtime/shaders/setts.gdshaderinc. Copied from runtime/tools/setts-data.py; the box and the squares known by name are parameters.
 import math, zlib
 import job, osm, places
 

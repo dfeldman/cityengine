@@ -1,7 +1,7 @@
 """How the files of the game are baked, as one page (diagram.html): `bake diagram`. Three pictures, each a closer look at the one before:
 the bakes and which needs which; the steps of one bake; the passes of one step, with what they make and use.
 
-All of it comes from the recipes, the steps' step.json, the declarations of the game (port/data/files) and, for the passes, the tables and
+All of it comes from the recipes, the steps' step.json, the declarations of the game (runtime/data/files) and, for the passes, the tables and
 the notes on top of the files in bakery/lib/bake. Nothing is run and nothing of a bake is needed. A box is a product with the steps that
 make it. Boxes stand in columns: each is to the right of all it reads. An arrow that says nothing new, because a longer way through other
 boxes leads there too, is not drawn; the details name every input. Boxes without any arrow stand in rows below. An input that a map may
@@ -53,7 +53,7 @@ def there(engine, kind, rest):
     if kind == "hand":
         return bool(engine.inputs._hand(kind, rest.rstrip("?"), {})[1])
     if kind == "data":
-        return bool(glob.glob(os.path.join(engine.repo, "port", "data", rest.rstrip("?")), recursive=True))
+        return bool(glob.glob(os.path.join(engine.repo, "runtime", "data", rest.rstrip("?")), recursive=True))
     return True
 
 
@@ -130,7 +130,7 @@ def boxes_of(engine):
 
 def declared(repo):
     """[(path, pack)] of all files the game declares"""
-    for f in glob.glob(os.path.join(repo, "port", "data", "files", "*.json")):
+    for f in glob.glob(os.path.join(repo, "runtime", "data", "files", "*.json")):
         for d in recipe_files.load(f).get("files", []):
             for k in ("path", "first"):
                 yield from ((p, d.get("pack")) for p in listed(d.get(k, [])) if isinstance(p, str))

@@ -1,5 +1,5 @@
 /**
- * Detail regions (bakery/lib/bake/detail-regions.ts, docs/VERSAILLES.md): where Paris is modelled on the way to Versailles, and the
+ * Detail regions (bakery/lib/bake/detail-regions.ts, docs/archive/VERSAILLES.md): where Paris is modelled on the way to Versailles, and the
  * filter that cuts a region's fetch down to it. Every number a Paris bake depends on is pinned here, because the
  * bake takes hours and a wrong one would only show at its end.
  */

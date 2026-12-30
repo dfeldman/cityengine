@@ -1,4 +1,4 @@
-"""The four parts of Python's old module audioop that port/tools/sound-bank.py uses, for samples of 16 bits, with the same results to the bit.
+"""The four parts of Python's old module audioop that runtime/tools/sound-bank.py uses, for samples of 16 bits, with the same results to the bit.
 Python 3.13 has the module no more.
 """
 import numpy as np

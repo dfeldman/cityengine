@@ -34,7 +34,7 @@ interface RingIndex {
   h: number
   rows: Int32Array[]
   /** the cell grid (see `cellOf`): origin, cell size, columns, rows, and each cell's class (0 unknown, 1 in, 2 out, 3 an edge crosses it),
-   *  two bits a cell, four cells a byte (a byte a cell was ~10 MB over Paris's water — docs/MAP-MEMORY.md) */
+   *  two bits a cell, four cells a byte (a byte a cell was ~10 MB over Paris's water — docs/archive/MAP-MEMORY.md) */
   cx0: number
   cz0: number
   cs: number

@@ -1,5 +1,5 @@
 /**
- * City Dash on Cloudflare: serves the R2 bucket `dash` as dash.dfeldman.org. The bucket is filled by port/tools/web-upload.sh, which stores
+ * City Dash on Cloudflare: serves the R2 bucket `dash` as dash.dfeldman.org. The bucket is filled by runtime/tools/web-upload.sh, which stores
  * every file packed (Content-Encoding) and with its own type. `/`, and any path without a file extension, is index.html.
  *
  *   cd worker && npx wrangler deploy     (CLOUDFLARE_API_TOKEN from ../.env: `set -a && . ../.env && set +a` first)

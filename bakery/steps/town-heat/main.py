@@ -1,6 +1,6 @@
 # Floor area over ground area of each tile, a tile and its eight neighbours together, from the map's own buildings.
 # {"x0", "z0": the first tile, "rows": one text for each row of tiles from z0 on, a letter for each tile from x0 on: its code less that of "0" = tenths}
-# Copied from port/tools/town-heat.py, which knew one city by name and wrote a C++ header.
+# Copied from runtime/tools/town-heat.py, which knew one city by name and wrote a C++ header.
 import os, re
 import job
 

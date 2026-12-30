@@ -11,10 +11,10 @@ import glob
 import json
 import sys
 
-pkg = json.load(open('tools/cache/bake/san-francisco/package.json'))
+pkg = json.load(open('cache/bake/san-francisco/package.json'))
 ids = {b['id'] for b in pkg['buildings']}
 out = {}
-for p in sorted(glob.glob('tools/cache/overpass-*.json')):
+for p in sorted(glob.glob('cache/overpass-*.json')):
     try:
         d = json.load(open(p))
     except (json.JSONDecodeError, UnicodeDecodeError):

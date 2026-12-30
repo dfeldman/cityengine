@@ -3,7 +3,7 @@
 OpenStreetMap, with their real way ids, into levels.json: once; make.py sets them down. Metres from the anchor, clipped to the box.    cut-levels.py [norcal.osm.pbf] [tmp folder]"""
 import json, math, os, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
-HERE = os.path.dirname(os.path.realpath(__file__)); PBF = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "../cache/osm/norcal-latest.osm.pbf"); TMP = sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp()
+HERE = os.path.dirname(os.path.realpath(__file__)); PBF = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "../../cache/osm/norcal-latest.osm.pbf"); TMP = sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp()
 GROUPS = {"embarcadero": (37.795245788, -122.398358674, (-230, -140, 250, 120)), "yerba": (37.7845, -122.4019, (-240, -141, 240, 144))}
 KEEP = ("highway", "building", "building:part", "building:levels", "height", "min_height", "building:min_level", "roof:shape", "name", "layer", "bridge", "tunnel", "level", "oneway", "lanes", "width", "surface", "bicycle", "foot", "footway", "area", "leisure", "landuse", "natural", "man_made", "place", "cycleway", "incline", "covered", "indoor", "location")
 FOOT = ("footway", "pedestrian", "steps", "path", "cycleway")

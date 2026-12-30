@@ -47,7 +47,7 @@ export interface LevelInference {
 
 /**
  * What a way looks like inside open country — a big park, a forest, a nature reserve — where the city's
- * defaults are not merely turned down but INVERTED (city/park-area.ts, docs/PARKS.md). Selected by AREA and
+ * defaults are not merely turned down but INVERTED (city/park-area.ts, docs/archive/PARKS.md). Selected by AREA and
  * not by city, so it serves Golden Gate Park, the Presidio, Central Park and the Bois de Boulogne alike.
  */
 export interface ParkStyle {
@@ -278,10 +278,10 @@ export interface Region {
 type Raw = Omit<Partial<Region>, 'id' | 'levelInference'> & { note?: string; levelInference?: Partial<LevelInference> }
 
 const read = new Map<string, Raw | undefined>()
-/** a region's entry of src/city/regions.json: the step has the default and that of the map's own region as files. Any other is an error, not the default. */
+/** a region's entry of bakery/lib/city-model/regions.json: the step has the default and that of the map's own region as files. Any other is an error, not the default. */
 function entryOf(id: string): Raw | undefined {
   if (!read.has(id)) {
-    const dir = hand('src/city/regions'), file = `${id}.json`, there = existsSync(resolve(dir, file))
+    const dir = hand('bakery/lib/city-model/regions'), file = `${id}.json`, there = existsSync(resolve(dir, file))
     const others = readdirSync(dir).filter((f) => f !== 'default.json')
     if (!there && others.length) throw new Error(`the region ${id} is no input of this step, which has ${others.join(', ')}`)
     read.set(id, there ? JSON.parse(readFileSync(resolve(dir, file), 'utf8')) as Raw : undefined)

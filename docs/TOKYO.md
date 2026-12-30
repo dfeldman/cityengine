@@ -245,7 +245,7 @@ less than San Francisco's did.
 ## 6. Streets
 
 - **Drive on the left.** `laneOf` puts traffic right of centre in `src/sim/traffic.ts`, `src/sim/traffic-head.ts` and
-  `port/geo/sim/traffic.hpp`. Turning priority, overtaking, the rider's own offset, bus stops, parking, signal and sign placement, and
+  `runtime/geo/sim/traffic.hpp`. Turning priority, overtaking, the rider's own offset, bus stops, parking, signal and sign placement, and
   car models (driver's seat) all need checking. Make it one region setting, and test it by mirroring an existing mini.
 - **Back streets have no pavements.** They are 3–6 m wide, shared, with a painted white line and a green edge strip. OSM gives almost no
   widths (175 streets in a larger box), so take them from PLATEAU road outlines.

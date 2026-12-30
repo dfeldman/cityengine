@@ -1,5 +1,5 @@
 /**
- * La Défense's raised decks from BD TOPO (docs/DEFENSE-WALKWAYS.md). The `footBridgeLayers` cap (one storey) left the real decks
+ * La Défense's raised decks from BD TOPO (docs/archive/DEFENSE-WALKWAYS.md). The `footBridgeLayers` cap (one storey) left the real decks
  * 3–9 m low: BD TOPO `troncon_de_route` has La Jetée at NGF 65.6–66.7 and the Passerelle des Reflets at 58.2, 12–14 m over what
  * they cross. Inside a cap zone, a foot bridge's vertices matched to a BD TOPO line above ground (sol 1) take its z, in the
  * package's datum; the offset NGF → package is measured in the zone itself, from at-grade roads matched to sol 0 lines.

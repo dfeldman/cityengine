@@ -1,6 +1,6 @@
 {
   "name": "flux-murals",
-  "what": "The 100 wall paintings as FLUX drew them; prompts in port/tools/murals-gen.py.",
+  "what": "The 100 wall paintings as FLUX drew them; prompts in runtime/tools/murals-gen.py.",
   "maker": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
   "license": "LicenseRef-CityEngine",
   "url": "https://github.com/dfeldman/cityengine",

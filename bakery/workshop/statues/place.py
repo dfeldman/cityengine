@@ -8,7 +8,7 @@ def dist(a,b): return math.hypot((a[0]-b[0])*KN,(a[1]-b[1])*KE)
 for k in (1,2,3,4):
     d=[i for i in old if i.endswith(f'{k}d')][0]; u=[i for i in old if i.endswith(f'{k}u')][0]; print(k,round(dist(P(d),P(u)),2),old[d]['y'])
 e,c,r=P('bh-electricite'),P('bh-commerce'),P('bh-coutan-right'); mid=((e[0]+c[0])/2,(e[1]+c[1])/2); print('sep',dist(e,c),'mid',mid,'to right', dist(mid,r))
-W='/Users/OWNER/cityengine/.claude/worktrees/port-traced'
+W='/Users/OWNER/cityengine'
 C=off(mid,B,3.94); FACE=4.5; AL=4.95; HW=27.66/2-.12+.0
 IRON='Painted cast iron group on the iron web over the river pier, facing the water; places from render/bridge-structures.ts wetSpans (piers 50.65, 90.35, 170.6, 201.4 m along the outline). Four of each group (fr.wikipedia); piers 1 and 2 downstream from the photographs\' GPS, the others follow by alternation (not verified). '
 STONE='High relief in the spandrel of the viaduct\'s stone arch over the Île aux Cygnes (bridge_structures.hpp MA_*). '
@@ -29,6 +29,6 @@ import re
 f=W+'/public/landmarks/paris-statues.json'; s=open(f).read(); j=json.loads(s); keep=[e for e in j if not re.match('bh2?-',e['id'])]
 n=keep+rows; open(f,'w').write(json.dumps(n,ensure_ascii=False,indent=2)); print(len(j),'->',len(n))
 # the C++ game's model index (tools/statue-index.py writes the same rows from the asset index)
-H={'bh2-france':6.02,'bh2-forgerons':5.05,'bh2-nautes':5.05}; f=W+'/port/assets/statue-models-paris.json'; d=json.load(open(f))
+H={'bh2-france':6.02,'bh2-forgerons':5.05,'bh2-nautes':5.05}; f=W+'/runtime/assets/statue-models-paris.json'; d=json.load(open(f))
 for r in {r['asset'] for r in rows}: d['models'][r]={'front':'+z','axis':'y','metres':H.get(r,3.85),'material':'textured','lods':2,'path':f'public/img2glb/guided/{r}/{r}.lod{{lod}}.glb'}
 json.dump(d,open(f,'w'),separators=(',',':')); print(len(rows),'rows')

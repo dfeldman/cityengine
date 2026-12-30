@@ -1,5 +1,5 @@
 /**
- * Paints a set of street ads (src/city/affiches/<set>.json) into its atlas page, public/affiches/<set>.webp, cell by
+ * Paints a set of street ads (runtime/data/posters/<set>.json) into its atlas page, public/affiches/<set>.webp, cell by
  * cell where bakery/steps/posters/layout.ts puts them: each ad an HTML card — real type in the Mac's own faces,
  * gradients, the pictograms of tools/affiches/art.ts — laid out by one of twenty templates, photographed once by
  * headless Chromium. The game only ever samples the picture.
@@ -79,7 +79,7 @@ const burst = (n: number, inner: number): string => Array.from({ length: n * 2 }
   return `${(50 + Math.sin(a) * 50 * rr).toFixed(1)}% ${(50 - Math.cos(a) * 50 * rr).toFixed(1)}%`
 }).join(',')
 /**
- * The painted pictures (FLUX on ml1, port/tools/flux-wishes.txt): AFFICHE_PHOTOS names a folder with ad_<id>_0.png. An ad with
+ * The painted pictures (FLUX on ml1, runtime/tools/flux-wishes.txt): AFFICHE_PHOTOS names a folder with ad_<id>_0.png. An ad with
  * one is laid out by photoCard (a flyer keeps its template, the picture in the pictogram's place); one without stays as it was.
  * Where the picture is plain — and so where the words go — is read out of its wish.
  */
@@ -126,7 +126,7 @@ const lumOf = (r: number, g: number, b: number): number => 0.299 * r + 0.587 * g
 async function loadPhotos(entries: Entry[]): Promise<void> {
   PHOTOS.clear()
   if (!PHOTO_DIR) return
-  const wishes = new Map(readFileSync('port/tools/flux-wishes.txt', 'utf8').split('\n').filter((l) => l.startsWith('w ad_'))
+  const wishes = new Map(readFileSync('runtime/tools/flux-wishes.txt', 'utf8').split('\n').filter((l) => l.startsWith('w ad_'))
     .map((l) => { const c = l.split('|').map((x) => x.trim()); return [c[0].slice(5), c[3]] as [string, string] }))
   for (const e of entries) {
     const file = resolve(PHOTO_DIR, `${e.photo ?? `ad_${e.id}_0`}.png`)
@@ -488,7 +488,7 @@ for (const set of sets.length ? sets : ['paris', 'sf']) {
   // (a .json path paints a trial set beside itself: AFFICHE_LANG=paris|sf picks its quotation marks)
   const trial = set.endsWith('.json')
   LANG = trial ? (process.env.AFFICHE_LANG ?? 'paris') : set
-  const entries = JSON.parse(readFileSync(trial ? resolve(set) : resolve(`src/city/affiches/${set}.json`), 'utf8')) as Entry[]
+  const entries = JSON.parse(readFileSync(trial ? resolve(set) : resolve(`runtime/data/posters/${set}.json`), 'utf8')) as Entry[]
   const counts = Object.fromEntries(FAMILIES.map((f) => [f, entries.filter((e) => e.family === f).length])) as Record<AfficheFamily, number>
   const { rects, height } = packAffiches(counts)
   await loadPhotos(entries)

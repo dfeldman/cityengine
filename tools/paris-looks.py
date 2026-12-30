@@ -1,9 +1,9 @@
 """Label tall/modern Paris generics from Panoramax photos with Haiku, directly (no Claude Code loop): the Paris cousin of
-tools/appearance/batch_api.py (plans/paris-restyle-panoramax.md).
+tools/appearance/batch_api.py (docs/archive/plans/paris-restyle-panoramax.md).
 
-  python3 -I tools/paris-looks.py photos <targets.json> [--n 10]   fetch and mark photos (no key), tools/cache/paris-looks/
+  python3 -I tools/paris-looks.py photos <targets.json> [--n 10]   fetch and mark photos (no key), cache/paris-looks/
   python3 -I tools/paris-looks.py label  <targets.json> [--n 10]   ask Haiku per building (Anthropic API; ANTHROPIC_API_KEY or the repo's .env), merge results
-                                                                   into src/city/paris-looks.json
+                                                                   into bakery/lib/city-model/buildings/paris-looks.json
 
 Targets come from tools/paris-restyle-list.ts (plans/restyle/<name>.json), which already drops every way a landmark or a
 hand look claims: a label never reaches a custom renderer. Each photo is a 360 cut to the building's angular span (its
@@ -15,8 +15,8 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CACHE = os.path.join(ROOT, 'tools/cache/paris-looks')
-OUT = os.path.join(ROOT, 'src/city/paris-looks.json')
+CACHE = os.path.join(ROOT, 'cache/paris-looks')
+OUT = os.path.join(ROOT, 'bakery/lib/city-model/buildings/paris-looks.json')
 BRIEF = os.path.join(ROOT, 'tools/paris-looks-brief.md')
 # ---- tunables ----
 N_PHOTOS = int(os.environ.get('PL_N', 3))

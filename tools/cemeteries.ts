@@ -36,7 +36,7 @@ const spec = city(id)
 const region = spec.region ?? id
 const b = detailBboxOf(spec)
 const tmp = mkdtempSync(join(tmpdir(), 'cem-'))
-const src = join('tools/cache/osm', PBF[region])
+const src = join('cache/osm', PBF[region])
 // (-s smart: the default strategy dropped outlines crossing the box's edge — the Batignolles cemetery on the north edge,
 //  2026-12-12 — and a multipolygon with a member way partly outside)
 execFileSync('osmium', ['extract', '-s', 'smart', '-b', `${b.west},${b.south},${b.east},${b.north}`, src, '-o', join(tmp, 'box.pbf'), '--overwrite'])

@@ -1,7 +1,7 @@
 /**
  * Paris's children's carousels (owner, 2026-11-03: "around 15 small children's carousels… interesting street texture"): every
  * `attraction=carousel` OSM maps in the box, as a turning `parisManege` entry (render/landmarks/paris/carousels.ts) in
- * public/landmarks/paris/carousels.json. Reads the local extract with osmium (tools/cache/osm/ile-de-france-latest.osm.pbf),
+ * public/landmarks/paris/carousels.json. Reads the local extract with osmium (cache/osm/ile-de-france-latest.osm.pbf),
  * writes nothing else.
  *
  * - an outline (a way) is placed at its centre and sized by its own breadth; a point, which says nothing of size, takes 7 m;
@@ -17,7 +17,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 const ROOT = resolve(import.meta.dirname, '..')
-const PBF = join(ROOT, 'tools/cache/osm/ile-de-france-latest.osm.pbf')
+const PBF = join(ROOT, 'cache/osm/ile-de-france-latest.osm.pbf')
 const OUT = join(ROOT, 'public/landmarks/paris/carousels.json')
 // the paris-centre box, a little inside the bake's own (tools/cities.ts)
 const BOX = { s: 48.815, n: 48.905, w: 2.25, e: 2.42 }

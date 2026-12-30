@@ -1,7 +1,7 @@
 /**
- * Paris's DETAIL REGIONS beyond its box: the ride to Versailles (docs/VERSAILLES.md). Each is modelled like the city
+ * Paris's DETAIL REGIONS beyond its box: the ride to Versailles (docs/archive/VERSAILLES.md). Each is modelled like the city
  * (buildings, streets, furniture) inside its rings or along its line, plus `margin` metres; nothing between them is,
- * except the fringe's massing and the ground. Generated from docs/versailles/regions-draft.json; tune by hand here.
+ * except the fringe's massing and the ground. Generated from docs/archive/versailles/regions-draft.json; tune by hand here.
  */
 import type { DetailRegion } from '../cities.ts'
 

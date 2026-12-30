@@ -1,5 +1,5 @@
 # Statues, zoo, Saint-Michel fountain: note for the next helper (23 Dec, 23:00 UTC)
-Goal: every known statue near a ride has a real model; until then a stone or bronze stand-in. P = port/. R = P/build/statues-recipe (not in git).
+Goal: every known statue near a ride has a real model; until then a stone or bronze stand-in. P = runtime/. R = P/build/statues-recipe (not in git).
 
 ## Batch of 42 photo models: DONE (23 Dec, 23:00 UTC)
 Fitted (28, all Trellis's front at y180; rows in public/landmarks/paris-statues.json, 12,000 + 4,000 triangles, about 400 + 140 KB, own pedestal, credit in docs/credits/paris-img2glb-statues.md):

@@ -236,7 +236,7 @@
       "type": "movie",
       "subtype": "movie",
       "generator": {
-        "script": "port/tools/trailer.mjs"
+        "script": "runtime/tools/trailer.mjs"
       },
       "assetFiles": [
         {

@@ -1,4 +1,4 @@
-cd /Users/OWNER/cityengine/.claude/worktrees/port-traced/port || exit 1
+cd /Users/OWNER/cityengine/runtime || exit 1
 SS=1 bash build/live/kiosk2/count.sh > build/live/kiosk2/count.txt 2>&1 &
 G="python3 tools/ml1-live.py"; F="--mine=geo/kiosk_racks.hpp,geo/kiosk_spots.hpp,geo/furniture_fine2.hpp,geo/city_clutter.hpp,geo/city_state.hpp"; D="up=-.3 aim=-.4"
 $G start san-francisco --at=kiosk2 --on=rent $F GP_TIME=day || exit 1; sleep 70

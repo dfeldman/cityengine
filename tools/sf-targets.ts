@@ -11,7 +11,7 @@ import { resolve } from 'node:path'
 import { bboxOf, city } from './cities.ts'
 
 const bb = bboxOf(city('san-francisco'))
-const dir = resolve(import.meta.dirname, 'cache')
+const dir = resolve(import.meta.dirname, '..', 'cache')
 type El = { type: string; id: number; tags?: Record<string, string>; geometry?: { lat: number; lon: number }[]; center?: { lat: number; lon: number }; members?: { geometry?: { lat: number; lon: number }[] }[] }
 const seen = new Map<string, El>()
 for (const f of readdirSync(dir)) {

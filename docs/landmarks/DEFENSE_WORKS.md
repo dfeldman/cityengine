@@ -2,14 +2,14 @@
 
 Every outdoor sculpture, installation and memorial on and around the dalle (box 2.220–2.260 E, 48.882–48.899 N) that the
 game doesn't draw yet (owner, 2026-11-24: "check every monument/sculpture/statue/etc in La Défense … find any that are
-not and do them"). Sources: OSM's artwork/memorial/fountain/statue features in that box (tools/cache/osm, osmium), checked
+not and do them"). Sources: OSM's artwork/memorial/fountain/statue features in that box (cache/osm, osmium), checked
 against every landmark entry by OSM ref, name and distance; plus sections E and F of PARIS-STATUES.md. Already drawn:
 Calder's Araignée Rouge, César's Pouce, Agam's fountain, the Bassin Takis, Moretti's tower, Barrias's La Défense de Paris,
 the Cheminée végétale, Les Trois arbres, Vive le Vent, Les Bancs et la Pyramide noire, Arc déplacé, the Temple de l'Amour
 (Neuilly). Left out: murals, paintings and mosaics (flat), Patrick Blanc's green wall, Wallace fountains (drawn by the
 street-furniture pass), plaques, the dozens of unnamed jet nodes and pools of the dalle's water features.
 
-Method: docs/landmarks/MINOR-MONUMENT-BRIEF.md (procedural for the abstract and architectural parts, img2glb guided for
+Method: docs/archive/landmarks/MINOR-MONUMENT-BRIEF.md (procedural for the abstract and architectural parts, img2glb guided for
 figures). Shots with CITY=paris-centre; x = (lon − 2.332)·73270, z = (lat − 48.8605)·111200.
 
 ## Groups

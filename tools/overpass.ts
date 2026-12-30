@@ -3,7 +3,7 @@
  *
  * The caching is the important part. Overpass is a shared public service run on donated hardware, and a baker
  * that re-queries it on every run while someone iterates on the geometry is abusing it. Responses are cached
- * under `tools/cache/` by query hash, so a bake re-runs offline until the query itself changes.
+ * under `cache/` by query hash, so a bake re-runs offline until the query itself changes.
  *
  * Adapted from `trailtrainer/tools/overpass.ts`, which asks the same service a different question: that one
  * wants the ways between two points to find a route through them, this one wants everything in a box to build
@@ -25,7 +25,7 @@ const ENDPOINTS = process.env.OVERPASS_URL ? [process.env.OVERPASS_URL] : [
 ]
 // Overpass turns away requests with no User-Agent, and asks that one identify the tool.
 const UA = 'streetrunner/0.1 (Dandyhorse exergame city baker; https://openstreetmap.org/copyright)'
-const CACHE = resolve(import.meta.dirname, 'cache')
+const CACHE = resolve(import.meta.dirname, '..', 'cache')
 
 export interface LatLon { lat: number; lon: number }
 
@@ -289,7 +289,7 @@ out geom qt;`
 }
 
 /**
- * THE SEAWALL, for the beach's first band (docs/PARKS.md "Beaches are BANDS", BUGS.md #200).
+ * THE SEAWALL, for the beach's first band (docs/archive/PARKS.md "Beaches are BANDS", BUGS.md #200).
  *
  * The rip-rap at the top of Ocean Beach is not natural ground and OSM does not tag it as any: counted in the
  * Ocean Beach strip (37.758-37.780, -122.516 to -122.506) there is NO `natural=shingle` and NO

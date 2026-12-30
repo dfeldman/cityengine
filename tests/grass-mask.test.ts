@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { rasterTile, GRASS_LAWN, GRASS_MANICURED, GRASS_MEADOW, GRASS_NONE } from '../src/render/grass-mask.ts'
 
-describe('the grass mask (docs/GRASS-PLAN.md)', () => {
+describe('the grass mask (docs/archive/GRASS-PLAN.md)', () => {
   const rect = { x0: 0, z0: 0, x1: 200, z1: 200 }
   const at = (m: Uint8Array, x: number, z: number): number => m[Math.floor(z) * 200 + Math.floor(x)]
   const park = { kind: 'park', ring: [10, 10, 190, 10, 190, 190, 10, 190], of: 0 }

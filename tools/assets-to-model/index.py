@@ -1,5 +1,5 @@
 """
-assets_to_model/INDEX.md (one row per folder with a picked photo) and needs-photo.md (candidates the pick found no
+local/assets_to_model/INDEX.md (one row per folder with a picked photo) and needs-photo.md (candidates the pick found no
 usable photo for, and any folder left from the first pass that the pick never saw — those move to _nophoto/).
 
   python3 -I tools/assets-to-model/index.py assets_to_model candidates.json[,more.json] [suffix]

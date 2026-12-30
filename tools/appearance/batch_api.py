@@ -3,11 +3,11 @@
 Label buildings through the Anthropic Message Batches API, one request per building (appearance research, 2026-10-24;
 owner: "Labelling directly… Focus on tier 1 buildings"). The Claude Code subagents spend ~15k tokens a building
 (their own reading and writing); a direct request is the brief (cached), the photographs and the answer — about
-$0.0003 a building at batch prices (docs/APPEARANCE-RESEARCH.md §10).
+$0.0003 a building at batch prices (docs/archive/APPEARANCE-RESEARCH.md §10).
 
   - the brief: data/appearance/research/BRIEF-HAIKU-v11-api.md (v11's questions word for word; the menus inline, the
     photographs attached, one JSON line back), with the menus, as a cached system prompt;
-  - the photographs: tools/cache/appearance-r2/way-<n>/*.jpg, each scaled to 1024 px on its long side (≈1,000 tokens
+  - the photographs: cache/appearance-r2/way-<n>/*.jpg, each scaled to 1024 px on its long side (≈1,000 tokens
     rather than ≈1,500 at the API's own limit);
   - claude-haiku-5-5, thinking off (the agents' labels had none either), a few hundred tokens out.
 
@@ -37,7 +37,7 @@ import random
 import time
 
 D = 'data/appearance/dataset'
-PHOTOS = 'tools/cache/appearance-r2'
+PHOTOS = 'cache/appearance-r2'
 MODEL = 'claude-haiku-5-5'
 # per million tokens, Claude Haiku 5.5 (prompts of 100k tokens or fewer); the Batch API halves every rate
 PRICE = {'input': 0.10, 'output': 0.50, 'cache_read': 0.01, 'cache_write': 0.125}
@@ -48,7 +48,7 @@ ap.add_argument('step', choices=['plan', 'submit', 'collect', 'openrouter', 'lab
 ap.add_argument('--workers', type=int, default=4)
 # `label`: the population's buildings of --tier that capture has photographed, through OpenRouter, until done or the money
 # runs out; --follow keeps picking up what capture brings in until capture has finished the tier
-ap.add_argument('--population', default='tools/cache/appearance-population.jsonl')
+ap.add_argument('--population', default='cache/appearance-population.jsonl')
 ap.add_argument('--follow', action='store_true')
 ap.add_argument('--reserve', type=float, default=0.15)
 ap.add_argument('--run', default='h55-v11-api')
@@ -70,7 +70,7 @@ sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()[:16]
 
 
 def tier(b):
-    """the priority tiers (docs/APPEARANCE-RESEARCH.md §10): where people look, and where the photographs are"""
+    """the priority tiers (docs/archive/APPEARANCE-RESEARCH.md §10): where people look, and where the photographs are"""
     if b.get('district') in ('marin', 'angel', 'treasure'):
         return '5'
     if (b.get('geo_setback_m') or 99) >= 15 or (b.get('footprint_m2') or 0) < 60:

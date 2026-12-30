@@ -4,10 +4,10 @@
   "reads": {"scans": ["declared:checkout/web/public/traced/**/*.jpg", "declared:checkout/web/public/traced/lib/layers.txt"]},
   "writes": ["astc/*.tex", "bc/*.tex"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "includes:repo:port/engine/tools/surf-pack.cpp"],
+  "code": ["main.py", "includes:repo:runtime/engine/tools/surf-pack.cpp"],
   "c++": {
-    "headers": ["repo:port/engine/src", "repo:port/engine/third_party/stb", "repo:port/engine/third_party/sokol", "repo:port/engine/third_party/astc-encoder/include",
-      "repo:port/engine/third_party/astc-encoder/source"],
-    "sources": ["repo:port/engine/third_party/astc-encoder/source/astcenc_*.cpp"]
+    "headers": ["repo:runtime/engine/src", "repo:runtime/engine/third_party/stb", "repo:runtime/engine/third_party/sokol", "repo:runtime/engine/third_party/astc-encoder/include",
+      "repo:runtime/engine/third_party/astc-encoder/source"],
+    "sources": ["repo:runtime/engine/third_party/astc-encoder/source/astcenc_*.cpp"]
   }
 }

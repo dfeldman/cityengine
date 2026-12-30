@@ -20,7 +20,7 @@ and two barks, graded from the platanus photograph (its normal and ARM maps are 
 - `plane`   the London plane's camouflage: olive, cream and grey plates
 - `gum`     the eucalyptus: smooth, pale, cream to grey with a flush of pink
 
-    python3 tools/sftrees/pages.py       (system python + Pillow) -> tools/cache/sftrees/
+    python3 tools/sftrees/pages.py       (system python + Pillow) -> cache/sftrees/
 """
 import math
 import random
@@ -37,7 +37,7 @@ sys.path.insert(0, str(TT))
 import pages as tt  # noqa: E402  (Trail Trainer's compositor: components, cluster, graded, regrade)
 
 SRC = TT.parent / 'cache' / 'deciduousgen'
-CACHE = HERE.parent / 'cache' / 'sftrees'
+CACHE = HERE.parents[1] / 'cache' / 'sftrees'
 SIZE = 1024
 CELLS = 2
 

@@ -25,21 +25,21 @@ Kept up to date after every commit of weight. The plan: PLAN.md. How the old bak
 ## The shared bakes against today's files, 30 December 2026
 - Pictures: 73 of the changed files have the same pixels; others are kiosk covers, truck sides and litter (the owner chose the new ones), fr.png of the road signs (one step of colour here and there, 12 at most) and the list of the statues.
 - Textures (the bc half was compared): by their old names all equal but 31 small ones of people's clothes, skin and hair; each new one is as near to its picture as the old or nearer. The 480 shop rooms are all new: their sheets were remade on 29 December, after the packing. 240 MB less, as nothing lies there twice and nothing old is left. In the browser the game takes them by index.txt (47 and 111 textures in two short rides; one, 52fff24ef6007f79, was in no list: the eyes of avatarkit, nine pictures; added, shared-textures-2-23e5327b).
-- Shaders: 247 of 263 files equal. Five car shaders differ (2fae8060883a7ab4, 42e9a12401c25d11, 7033fbdeb59e5acc, 7b1d8968c2a11c6d, cb77c5635008adda), and in the web's a sixth, d9545f3517c8669d, not looked into. In port/build/shaders at least cb77c5635008adda is old: the game sets `grey_dust`, the compiled one still has `wear_paris`. The iOS list there lacks 20 shaders.
+- Shaders: 247 of 263 files equal. Five car shaders differ (2fae8060883a7ab4, 42e9a12401c25d11, 7033fbdeb59e5acc, 7b1d8968c2a11c6d, cb77c5635008adda), and in the web's a sixth, d9545f3517c8669d, not looked into. In runtime/build/shaders at least cb77c5635008adda is old: the game sets `grey_dust`, the compiled one still has `wear_paris`. The iOS list there lacks 20 shaders.
 - Sounds: all 115 clips decode to the same samples; the new shared.bank has 8 more (car.pass, car.away, horn: the change of 25 December), which public/sound lacks.
 
 ## Old or new, chosen by the owner from side-by-side sheets, 29 December 2026
 - New: the 24 statues whose picture differs (the old ones have shade baked in as spots), litter tags, truck sides, kiosk covers.
 - Old: the 9 statues that were trimmed by hand or made anew (Mercure, duc d'Orléans, Bordeaux, Chèvre et Enfants, Rhinocéros, Pierre de Wissant ...): the step `statues-webp` must take the corrected models as its input before it is used. Posters stay old until their fonts agree.
 - San Francisco, 33 statues: 30 get their own colours, three (The Ball Player, The Doughboy, Dancing Sprites) the material bronze. To do together with putting `statues-webp` in use: take `shader` out of the 30 in public/landmarks/san-francisco-statues.json, set it to `bronze` in the three. (Agreed by the owner.)
-- Broken statues: docs/landmarks/STATUES-TODO.md.
+- Broken statues: todo/STATUES-BROKEN.md.
 - Shop interiors, as rendered, stay made assets.
 
 ## What stays in a checkout after the binaries (198 MB)
 The owner keeps `data/appearance/dataset` (46 MB) and `plans/restyle` (21 MB) as they are: they will likely be used. `public/appearance` (8.5 MB) goes with the old browser game. The rest is code, data of cities, indexes, expected results of tests and notes.
 
 ## With the runtime session
-Agreed with the runtime session: it changes `town.hpp` to read post/town-heat.json; foot-low.json moves to post/places at the switch (tell it the commit); `port/tools/upper` is deleted (29 December 2026; the step `upper` replaces it). foot-low, checked: no row was ever corrected by hand; San Francisco takes the new table (the test is no worse); Paris keeps the old one until `RISE` in `port/tests/foot_low_make.cpp` lets a group of 11 ways pass that would rise 0.31 m (limit 0.30).
+Agreed with the runtime session: it changes `town.hpp` to read post/town-heat.json; foot-low.json moves to post/places at the switch (tell it the commit); `runtime/tools/upper` is deleted (29 December 2026; the step `upper` replaces it). foot-low, checked: no row was ever corrected by hand; San Francisco takes the new table (the test is no worse); Paris keeps the old one until `RISE` in `runtime/tests/foot_low_make.cpp` lets a group of 11 ways pass that would rise 0.31 m (limit 0.30).
 
 ## Answered by the owner, 29 December 2026
 - Tripo: a paid account with full rights. Lettering from macOS fonts is fine for signs. Packs are fetched from dash.dfeldman.org.

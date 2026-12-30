@@ -1,6 +1,6 @@
 {
   "name": "web",
-  "does": "The files a browser asks for, cleaned and packed as port/tools/web-pack.py does it, each named by its content; and which game path is which.",
+  "does": "The files a browser asks for, cleaned and packed as runtime/tools/web-pack.py does it, each named by its content; and which game path is which.",
   "reads": {
     "lists": "product:web-lists",
     "rest": "declared:checkout/web",
@@ -8,6 +8,6 @@
   },
   "writes": ["files/*", "manifest.json"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "repo:port/tools/web-pack.py", "repo:port/tools/files.py", "repo:port/tools/files_rules.py", "repo:port/tools/build-packs.py", "repo:port/tools/not-free-models.json"],
-  "path": ["port/tools"]
+  "code": ["main.py", "repo:runtime/tools/web-pack.py", "repo:runtime/tools/files.py", "repo:runtime/tools/files_rules.py", "repo:runtime/tools/build-packs.py", "repo:runtime/tools/not-free-models.json"],
+  "path": ["runtime/tools"]
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { alignDeckEnds, bridgeRise, chains, closedFootBridge } from '../tools/bridges.ts'
 
-// La Défense (docs/DEFENSE-WALKWAYS.md): a named foot deck runs on through a junction where a side footway joins
+// La Défense (docs/archive/DEFENSE-WALKWAYS.md): a named foot deck runs on through a junction where a side footway joins
 const e = (id: number, a: number, b: number, name?: string, layer = 4): any => ({ id, a, b, points: [a, 0, b, 0], bridge: true, foot: true, kind: 'pedestrian', name, layer, width: 6 })
 
 describe('chains through a named foot deck', () => {

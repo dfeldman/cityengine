@@ -39,7 +39,7 @@ export const metresToRing = (p: [number, number], ring: [number, number][]): num
 
 /** one object at a time from OSM's own API — no rate limit worth the name, and it carries the tags too */
 async function fromOsmApi(ids: string[], out: Map<string, Shape>): Promise<void> {
-  const cacheDir = resolve(ROOT, 'tools', 'cache', 'osm-api')
+  const cacheDir = resolve(ROOT, 'cache', 'osm-api')
   mkdirSync(cacheDir, { recursive: true })
   for (const i of ids) {
     const [kind, num] = i.split('/')
@@ -77,7 +77,7 @@ export async function resolveOsm(ids: string[]): Promise<Map<string, Shape>> {
   const out = new Map<string, Shape>()
   const want = Array.from(new Set(ids))
   if (want.length === 0) return out
-  const cacheDir = resolve(ROOT, 'tools', 'cache')
+  const cacheDir = resolve(ROOT, 'cache')
   mkdirSync(cacheDir, { recursive: true })
   const file = resolve(cacheDir, `shape-${createHash('sha1').update(want.join(',')).digest('hex')}.json`)
   let body: { elements?: { type: string; id: number; tags?: Record<string, string>; geometry?: { lat: number; lon: number }[]; members?: { role?: string; geometry?: { lat: number; lon: number }[] }[] }[] }

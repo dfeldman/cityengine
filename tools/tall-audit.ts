@@ -56,9 +56,9 @@ const rows: Row[] = []
 const seen = new Set<string>()
 const re = /n\d+x(-?[\d.]+)y(-?[\d.]+)/g
 
-for (const f of readdirSync(resolve(ROOT, 'tools/cache/osm/cuts'))) {
+for (const f of readdirSync(resolve(ROOT, 'cache/osm/cuts'))) {
   if (!f.endsWith('.opl')) continue
-  for (const line of readFileSync(resolve(ROOT, 'tools/cache/osm/cuts', f), 'utf8').split('\n')) {
+  for (const line of readFileSync(resolve(ROOT, 'cache/osm/cuts', f), 'utf8').split('\n')) {
     if (line[0] !== 'w') continue
     const id = line.slice(1, line.indexOf(' '))
     if (seen.has(id)) continue

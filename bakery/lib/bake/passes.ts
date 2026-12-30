@@ -11,7 +11,7 @@
  * name, and the small map keeps all its city has. A child that writes "1-city" itself puts its own list in place of the city's.
  *
  * No pass asks which city it is in. What only some cities need is a pass of its own that a recipe adds, a parameter (step.json), or
- * data (port/data/cities/<city>/fixes). What such a pass fills is there from the start, empty (`startState`), and counts as taken.
+ * data (runtime/data/cities/<city>/fixes). What such a pass fills is there from the start, empty (`startState`), and counts as taken.
  * In the comments "the river city" and "the bay city" are the two in which the rules were learnt.
  *
  * A new pass is a file in the folder of its step with one function `pass`, and an entry in the table there. `tests/split.ts` compares `takes` and `leaves`

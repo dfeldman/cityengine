@@ -6,7 +6,7 @@ import json
 o=json.load(open('/scratch/rooms-more/all/sf.json')); n=json.load(open('/scratch/rooms-sf/out/sf.json')); h={r[0] for r in o}; add=[r for r in n if r[0] not in h]
 print(len(o),len(n),'added',len(add)); json.dump(o+add,open('/scratch/rooms-sf/all/sf.json','w'))
 P
-cp -f si/*.py pk/tools/shop-interiors/; mkdir -p old; cp -n pk/public/shop-interiors/*.webp pk/port/geo/shop_room*.hpp old/
+cp -f si/*.py pk/tools/shop-interiors/; mkdir -p old; cp -n pk/public/shop-interiors/*.webp pk/runtime/geo/shop_room*.hpp old/
 PYTHONPATH=$PP nice python3 pk/tools/shop-interiors/pack.py /scratch/rooms-sf/all 2>&1 | grep -v Deprec | cut -c1-160 | tail -12
 nice $B pk/tools/shop-interiors/look.py /scratch/rooms-sf/all 2>&1 | tail -3 | cut -c1-200
 echo PKDONE

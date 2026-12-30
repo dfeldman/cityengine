@@ -1,0 +1,9 @@
+{
+ "_": "Cars, vans and trucks.",
+ "files": [
+  {"name": "models", "path": "runtime/assets/cars/cars.bin", "pack": "shared", "by": ["cars_real.h"]},
+  {"name": "sizes", "path": "runtime/assets/cars/sizes.json", "pack": "shared", "when": "start", "by": ["cars_real.h"]},
+  {"name": "paint", "path": "runtime/assets/cars/skin_*.webp", "pack": "shared", "by": ["cars_real.h"]},
+  {"name": "truck-sides", "path": "runtime/assets/cars/sides-{words:pictures.vans}.webp", "pack": "city", "when": "start", "by": ["cars_real.h"]}
+ ]
+}

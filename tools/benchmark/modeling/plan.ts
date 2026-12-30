@@ -80,10 +80,10 @@ const area = (p: XZ[]): number => p.reduce((s, a, i) => { const b = p[(i + 1) % 
 
 /**
  * The OSM geometry, from our own copy once fetched: osm-shape.ts asks Overpass first every time, and Overpass
- * answering 429 cost minutes a run. A download cache under tools/cache, keyed by the building and its ids.
+ * answering 429 cost minutes a run. A download cache under cache, keyed by the building and its ids.
  */
 async function shapesFor(b: Building): Promise<Map<string, Shape>> {
-  const dir = resolve(import.meta.dirname, '..', '..', 'cache', 'benchmark-osm')
+  const dir = resolve(import.meta.dirname, '..', '..', '..', 'cache', 'benchmark-osm')
   const file = resolve(dir, `${b.id}.json`)
   if (existsSync(file)) {
     const saved = JSON.parse(readFileSync(file, 'utf8')) as { ids: string[]; shapes: Shape[] }

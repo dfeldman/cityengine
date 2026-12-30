@@ -1,5 +1,5 @@
 /**
- * The user's statue models, repacked for the game: from `incoming_models/` (never modified) to
+ * The user's statue models, repacked for the game: from `local/incoming_models/` (never modified) to
  * `public/models/<region>/<id>.glb` (gitignored, like the originals). Per model:
  *
  * - geometry welded and de-duplicated; vertex data QUANTIZED (KHR_mesh_quantization, which Babylon reads with

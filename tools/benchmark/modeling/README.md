@@ -2,7 +2,7 @@
 
 **The question:** can a *very* cheap model (Haiku class, an OpenRouter budget model, or the local Qwen on ml1) model a distinctive building well enough to be recognised, given photographs, a footprint and a height? **Haiku is the control.**
 
-The earlier experiment ([MODELING_IMPROVEMENT_1.md](../../../MODELING_IMPROVEMENT_1.md)) asked a similar question with Haiku and Sonnet writing TypeScript against the kit. Its findings shaped this benchmark:
+The earlier experiment ([MODELING_IMPROVEMENT_1.md](../../../docs/archive/root/MODELING_IMPROVEMENT_1.md)) asked a similar question with Haiku and Sonnet writing TypeScript against the kit. Its findings shaped this benchmark:
 
 | Finding there | What this benchmark does |
 |---|---|
@@ -56,7 +56,7 @@ cd tools/benchmark/modeling && npm install
 
 That installs the Anthropic SDK into this folder only, for the Haiku control and the judge. The game's dependencies are untouched.
 
-Fetch the photographs: each building's chosen Commons files, into `tools/cache/benchmark-photos/` (gitignored):
+Fetch the photographs: each building's chosen Commons files, into `cache/benchmark-photos/` (gitignored):
 
 ```bash
 node --experimental-strip-types tools/benchmark/modeling/photos.ts

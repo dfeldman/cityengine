@@ -142,7 +142,7 @@ Every building in the core (axis Arche→Neptune, ±380 m; 426 OSM outlines, doc
 - Named Tier A/B: defense2/ rewritten from photos + BD TOPO heights (Nuages kit, Damiers kit with the Passage de Seine / Voie de l'Ancre passages open).
 - Everything else: defense3/ (kit.ts + cluster1–6, small1–2, tierc), defense3.json; looks from one Panoramax frame each where one existed.
 - Generic La Défense curtain walls are pale (src/city/hand-looks.ts AREAS "La Défense (generic towers)" + facade-material GLASS_PALE_GAIN).
-- Raised walkways: docs/DEFENSE-WALKWAYS.md (BD TOPO deck heights, dalle ground, stairs at deck ends, closed decks off the bike graph; shipped in the 2026-11-16 bakes).
+- Raised walkways: docs/archive/DEFENSE-WALKWAYS.md (BD TOPO deck heights, dalle ground, stairs at deck ends, closed decks off the bike graph; shipped in the 2026-11-16 bakes).
 - Checking a model in-city: scratchpad frame.sh / tools/shoot-landmark.sh with ONLY=<entry name> (draws only that landmark) and AIMH.
 
 

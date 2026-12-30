@@ -1,4 +1,4 @@
-# The second half of port/engine/tools/bake_shaders.py: LANGUAGE/HASH.json is what sokol-shdc makes of the text with that hash. A text that
+# The second half of runtime/engine/tools/bake_shaders.py: LANGUAGE/HASH.json is what sokol-shdc makes of the text with that hash. A text that
 # another shader or an earlier bake had is not compiled again (`reuses` in step.json).
 import hashlib, os, subprocess, tempfile
 from concurrent.futures import ThreadPoolExecutor

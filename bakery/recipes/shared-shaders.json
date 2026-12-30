@@ -7,7 +7,7 @@
     "metal-libs": ["metal-libs"]
   },
   "game": {
-    "shaders": "port/build/shaders",
-    "metal-libs": "port/build/shaders"
+    "shaders": "runtime/build/shaders",
+    "metal-libs": "runtime/build/shaders"
   }
 }

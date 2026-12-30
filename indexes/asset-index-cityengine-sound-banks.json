@@ -18,7 +18,7 @@
       "name": "Sound bank, shared",
       "creationDate": "2026-12-24",
       "generator": {
-        "script": "port/tools/sound-bank.py",
+        "script": "runtime/tools/sound-bank.py",
         "hash": "2578b08e9d8e0c599640baab2b8137cc4fb3e5535077b3dd4f44c28bf2f95a79"
       },
       "assetFiles": [
@@ -44,7 +44,7 @@
       "name": "Sound bank, paris",
       "creationDate": "2026-12-24",
       "generator": {
-        "script": "port/tools/sound-bank.py",
+        "script": "runtime/tools/sound-bank.py",
         "hash": "2578b08e9d8e0c599640baab2b8137cc4fb3e5535077b3dd4f44c28bf2f95a79"
       },
       "assetFiles": [
@@ -70,7 +70,7 @@
       "name": "Sound bank, sf",
       "creationDate": "2026-12-24",
       "generator": {
-        "script": "port/tools/sound-bank.py",
+        "script": "runtime/tools/sound-bank.py",
         "hash": "2578b08e9d8e0c599640baab2b8137cc4fb3e5535077b3dd4f44c28bf2f95a79"
       },
       "assetFiles": [

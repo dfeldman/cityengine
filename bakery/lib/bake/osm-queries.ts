@@ -223,7 +223,7 @@ out geom qt;`
 }
 
 /**
- * THE SEAWALL, for the beach's first band (docs/PARKS.md "Beaches are BANDS", BUGS.md #200).
+ * THE SEAWALL, for the beach's first band (docs/archive/PARKS.md "Beaches are BANDS", BUGS.md #200).
  *
  * The rip-rap at the top of Ocean Beach is not natural ground and OSM does not tag it as any: counted in the
  * Ocean Beach strip (37.758-37.780, -122.516 to -122.506) there is NO `natural=shingle` and NO

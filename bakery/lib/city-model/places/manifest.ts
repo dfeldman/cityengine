@@ -5,7 +5,7 @@
  * the tools (disk), which each pass their own way of reading a file.
  *
  * A file's includes are read all at once, not one after another: San Francisco's manifest is 106 files, and read
- * in turn they were 13 s of a 20 s load at 80 ms round trips (docs/PERFORMANCE.md). Entries keep their order.
+ * in turn they were 13 s of a 20 s load at 80 ms round trips (docs/archive/PERFORMANCE.md). Entries keep their order.
  */
 export async function expandIncludes<E>(entries: (E | { include: string })[], read: (path: string) => Promise<unknown[] | null>,
                                         seen = new Set<string>()): Promise<E[]> {

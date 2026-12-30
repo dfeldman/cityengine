@@ -209,7 +209,7 @@ async function main() {
 
   // ---- the zoo's and the parks' animals (render/zoo.ts, render/dog-walks.ts): the owner's Tripo models, packed by
   // tools/animals/pack.ts into public/models/common/ — decimated, turned, WebP textures, and for most a procedural rig
-  // and clips from tools/animals/<id>-clips.py baked in. The Tripo sources (animal_experiments/) are not uploaded.
+  // and clips from tools/animals/<id>-clips.py baked in. The Tripo sources (local/animal_experiments/) are not uploaded.
   let animals = 0
   const common = join(PUB, 'models', 'common')
   for (const name of existsSync(common) ? (await readdir(common)).filter((n) => n.endsWith('.glb')).sort() : []) {

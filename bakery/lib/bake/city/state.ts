@@ -38,7 +38,7 @@ export type Given = {
   less: <T>(source: string, e: unknown, instead?: T) => T
   /** the parameters of the step (step.json says what they mean) */
   params: Params
-  /** the single places of this city: port/data/cities/<city>/fixes/<name>.json, its `list` or whole; undefined where the city has none */
+  /** the single places of this city: runtime/data/cities/<city>/fixes/<name>.json, its `list` or whole; undefined where the city has none */
   fixes: <T>(name: string) => T | undefined
 }
 export type Params = {

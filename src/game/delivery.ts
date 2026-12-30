@@ -37,7 +37,7 @@ export interface Item { name: string; emoji: string; blurb: string; fragile?: bo
 
 /**
  * Where a job starts (owner, 2026-10-01): a kitchen at a fixed place — invented names, plausible places (dim sum in
- * Chinatown, steak downtown; src/city/sf/restaurants.json) — and what it sends out.
+ * Chinatown, steak downtown; runtime/data/cities/san-francisco/restaurants.json) — and what it sends out.
  */
 export interface Source { id: string; name: string; kind: string; blurb: string; x: number; z: number; items: Item[] }
 

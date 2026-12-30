@@ -618,7 +618,7 @@
       "license": "Apache-2.0",
       "attribution": "permanentmarker, a font of Google Fonts, Apache-2.0",
       "sourceUrl": "https://fonts.google.com",
-      "artist": "Google Fonts; the makers of each stand in its licence file and in port/assets/credits/credits.html",
+      "artist": "Google Fonts; the makers of each stand in its licence file and in runtime/assets/credits/credits.html",
       "type": "2d",
       "subtype": "2dsign",
       "assetKeywords": [
@@ -919,7 +919,7 @@
       "license": "Apache-2.0",
       "attribution": "yellowtail, a font of Google Fonts, Apache-2.0",
       "sourceUrl": "https://fonts.google.com",
-      "artist": "Google Fonts; the makers of each stand in its licence file and in port/assets/credits/credits.html",
+      "artist": "Google Fonts; the makers of each stand in its licence file and in runtime/assets/credits/credits.html",
       "type": "2d",
       "subtype": "2dsign",
       "assetKeywords": [

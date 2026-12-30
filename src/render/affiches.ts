@@ -1,7 +1,7 @@
 /**
  * THE STREET ADS (owner, 2026-11-26: "both paris and SF have many, many billboards posters and other small
  * advertisements… a library of these, NOT real… funny and interesting — out of the corner of your eye"). The library
- * is src/city/affiches/<set>.json, painted once into public/affiches/<set>.webp by tools/affiches/render.ts; here
+ * is runtime/data/posters/<set>.json, painted once into public/affiches/<set>.webp by tools/affiches/render.ts; here
  * its cells are pasted onto the furniture that carries them.
  *
  * A model asks for an ad the way it asks for a sign: `affiche()` records a face — its centre, the way it looks, its
@@ -17,8 +17,8 @@ import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
 import type { Scene } from '@babylonjs/core/scene'
-import paris from '../city/affiches/paris.json' with { type: 'json' }
-import sf from '../city/affiches/sf.json' with { type: 'json' }
+import paris from '../../runtime/data/posters/paris.json' with { type: 'json' }
+import sf from '../../runtime/data/posters/sf.json' with { type: 'json' }
 import { NIGHT } from './facade-material.ts'
 import { FAMILIES, PAGE_W, afficheSet, packAffiches, type AfficheFamily, type AfficheRect } from './affiches-layout.ts'
 

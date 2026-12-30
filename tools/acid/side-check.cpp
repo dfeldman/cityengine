@@ -2,7 +2,7 @@
 #define main other_main
 #include "free_rider_test.cpp"
 #undef main
-int main() { std::string r = ENGINE_REPO; tune::load(r + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream t; t << f.rdbuf(); o = t.str(); return true; });
+int main() { std::string r = ENGINE_REPO; tune::load(r + "/runtime/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream t; t << f.rdbuf(); o = t.str(); return true; });
   Town c("acidcity1", 3); std::map<std::string, std::array<long, 6>> by; std::map<double, long> narrow; std::map<std::string, long> wrong;
   for (auto& e : c.rides.edgeList) { c.nav->placeAt({e.id, e.length / 2, false}); const auto m = c.nav->at(); if (!(m.x > 1000 && m.x < 1490 && m.z > -900 && m.z < -180) || (e.id % 3)) continue; c.nav->placeAt({e.id, 1.0, false}); c.frame->clearRoute(); c.stream(c.nav->at()); c.rider->place();
     for (int k = 0; k < 20 * 25; k++) { c.step(); if (k % 20) continue; for (auto& v : c.traffic->all()) { if (!(v->at.x > 1000 && v->at.x < 1490 && v->at.z > -900 && v->at.z < -180)) continue; const auto* g = c.map.findEdge(v->edgeId)   /* (cars drive the map's own ways, not the ride graph's) */; if (!g) continue; double best = 1e9, side = 0;

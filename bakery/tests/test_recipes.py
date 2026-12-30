@@ -57,7 +57,7 @@ class Places(unittest.TestCase):
             pathlib.Path(work, path).write_text(json.dumps(o))
         os.makedirs(work + "/out")
         pathlib.Path(work, "job.json").write_text(json.dumps({"in": {n: f"{work}/{n}" for n in ("data", "made")}, "params": {"from-steps": [], "later": [], **params}, "out": work + "/out"}))
-        env = {**os.environ, "JOB": work + "/job.json", "PYTHONPATH": f"{BAKERY}/lib:{REPO}/port/tools/postbake", "PYTHONDONTWRITEBYTECODE": "1"}
+        env = {**os.environ, "JOB": work + "/job.json", "PYTHONPATH": f"{BAKERY}/lib:{REPO}/runtime/tools/postbake", "PYTHONDONTWRITEBYTECODE": "1"}
         done = subprocess.run([sys.executable, "main.py"], cwd=BAKERY + "/steps/places", env=env, capture_output=True, text=True)
         return {p.stem: json.loads(p.read_text())["by"] for p in pathlib.Path(work, "out").iterdir()} if not done.returncode else done.stderr
 
@@ -65,7 +65,7 @@ class Places(unittest.TestCase):
         self.assertEqual(self.places({"from-steps": ["courts"], "later": ["low"]}), {"courts": "step", "stairs": "hand"})
 
     def test_from_both_and_nothing_said(self):
-        self.assertIn("courts: a step makes it and port/data has it", self.places({}))
+        self.assertIn("courts: a step makes it and runtime/data has it", self.places({}))
 
     def test_named_but_not_made(self):
         self.assertIn('"from-steps" names low', self.places({"from-steps": ["courts", "low"]}))
@@ -76,7 +76,7 @@ class Statues(unittest.TestCase):
         """the step statues-webp, on two files that have no picture"""
         dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, dir)
-        with open(REPO + "/port/tools/not-free-models.json") as f:
+        with open(REPO + "/runtime/tools/not-free-models.json") as f:
             blocked = sorted(json.load(f)["blocked"])
         for id in [*blocked, "free"]:
             os.makedirs(f"{dir}/models/{id}")

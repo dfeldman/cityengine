@@ -32,7 +32,7 @@ KX, KY = math.pi / 180 * R * math.cos(math.radians(LAT0)), math.pi / 180 * R
 loc = lambda lon, lat: ((lon - LON0) * KX, (lat - LAT0) * KY)
 latlon = lambda x, z: (round(LAT0 + z / KY, 7), round(LON0 + x / KX, 7))
 
-G = np.load(ROOT / 'tools/cache/lidar/sf-teagarden-grid.npz')
+G = np.load(ROOT / 'cache/lidar/sf-teagarden-grid.npz')
 GX0, GY0, ZG = float(G['x0']), float(G['y0']), G['z']
 def ground(x, z):
     return float(ZG[int(np.clip(round(z - GY0), 0, ZG.shape[0] - 1)), int(np.clip(round(x - GX0), 0, ZG.shape[1] - 1))])

@@ -1,5 +1,5 @@
 /**
- * A top-down diagnostic of a baked city's levels (docs/SEINE-MULTILEVEL.md, 2026-11-15):
+ * A top-down diagnostic of a baked city's levels (docs/archive/SEINE-MULTILEVEL.md, 2026-11-15):
  *   background = shipped ground − IGN lidar MNT (blue: ground under the lidar, red: over it, white ±0.5 m; grey hatch = water/no MNT)
  *   ways       = how each segment sits on the ground it is draped on:
  *                black at grade (|way − ground| < LM_TOL), orange RAISED (not a bridge), magenta BURIED (not a tunnel/cut),

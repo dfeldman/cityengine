@@ -1,6 +1,6 @@
 {
   "name": "flux-posters",
-  "what": "All 278 pictures of the poster runs; prompts in port/tools/flux-wishes.txt. tools/affiches/render.ts reads them (AFFICHE_PHOTOS).",
+  "what": "All 278 pictures of the poster runs; prompts in runtime/tools/flux-wishes.txt. tools/affiches/render.ts reads them (AFFICHE_PHOTOS).",
   "maker": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
   "license": "LicenseRef-CityEngine",
   "url": "https://github.com/dfeldman/cityengine",

@@ -43,7 +43,7 @@ export function decksOf(region: string, origin: { lat: number; lon: number }): B
 /**
  * Each region's authored ways, by the model whose frame they are drawn in (any manifest of the region may place it),
  * and the freeway ramps it rides. The Bay Bridge Bikeway; since 2026-10-02 Salesforce Park's gondola
- * (docs/SALESFORCE-PARK.md); since 2026-10-17 the Pier 39 Bikeway (src/city/sf/pier39-route.ts), on the deck; since
+ * (docs/archive/SALESFORCE-PARK.md); since 2026-10-17 the Pier 39 Bikeway (src/city/sf/pier39-route.ts), on the deck; since
  * 2026-10-27 the Tea Garden Loop (src/city/sf/tea-garden-loop.ts), on the ground.
  */
 const REGION_WAYS: Record<string, { models: { model: string | null; ways: AuthoredWay[] }[]; ridden: [number, number][] }> = {

@@ -1,8 +1,8 @@
 node_modules/
 dist/
 .DS_Store
-incoming_models/
-assets_to_model/
+local/incoming_models/
+local/assets_to_model/
 api_key
 api_token
 
@@ -21,7 +21,7 @@ docs/shots/
 # What IS committed is what is applied on top of it: public/patches/ (MAP-FORMAT section 8) and
 # the landmark manifests in public/landmarks/ - hand-made, small, and not reproducible by a tool.
 public/cities/
-# the bake's per-building audit trail as the old bake wrote it; now it is tools/cache/bake/<city>/archetypes.csv
+# the bake's per-building audit trail as the old bake wrote it; now it is cache/bake/<city>/archetypes.csv
 docs/*-archetypes.csv
 # generated GLBs, signgen's included (npm run signs)
 public/models/
@@ -31,7 +31,9 @@ public/plants/
 public/trees/*.glb
 scratchpad/
 # OSM extracts, Overpass chunks, Mapillary tiles and photos
-tools/cache/
+/cache/
+# what lies only on this machine: pictures and models sent in, recordings, research
+/local/
 # reference photographs gathered for hand modelling
 statues_to_model/
 # the automated render-review pages (tools/review-page.ts): Mapillary references, renders,
@@ -69,7 +71,8 @@ public/og.jpg
 gondola-ride.png
 platform/screenshot.jpg
 
-# never symlinks into sibling repos: local-assets mode reads them through /@fs/ (src/assets.ts, vite.config.ts)
+# links or copies of files from the kits' repositories (no submodules: a script makes an explicit link where one is needed). The old browser game must not have
+# links here: its local-assets mode reads them through /@fs/ (src/assets.ts, vite.config.ts)
 public/mh
 public/env
 public/trees
@@ -79,7 +82,7 @@ public/plants
 .tsconfig.typecheck.json
 .gamekit-absent.d.ts
 
-incoming_assets/
+local/incoming_assets/
 
 # credentials: never committed
 .env
@@ -87,7 +90,7 @@ incoming_assets/
 *.token
 !.env.example
 public/devmaps/
-animal_experiments/
+local/animal_experiments/
 # rendered films (tools/tour-movie, tools/route-movie): never committed
 tools/tour-movie/out/
 *.mp4
@@ -102,10 +105,10 @@ tools/tour-movie/out/
 
 # ---- the game's binaries, in the shared bucket (indexes/asset-index-cityengine-*.json), put back by `assetmgr restore`
 # plans/bake-refactor/BINARIES.md. Text beside them (.json, .txt, .csv) stays in Git
-/port/assets/**/*.bin
-/port/assets/**/*.jpg
-/port/assets/**/*.png
-/port/assets/**/*.webp
+/runtime/assets/**/*.bin
+/runtime/assets/**/*.jpg
+/runtime/assets/**/*.png
+/runtime/assets/**/*.webp
 /public/affiches/
 /public/fonts/
 /public/food/*.glb

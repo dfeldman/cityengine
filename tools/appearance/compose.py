@@ -14,7 +14,7 @@ for i in ids:
     base, look, imp, gat = (f'{elev}/{i}-{t}.png' for t in ('base', 'look', 'imputed', 'gated'))
     if not (os.path.exists(base) and any(os.path.exists(p) for p in (look, imp, gat))):
         continue
-    d = f'/Users/dfeldman/cityengine/tools/cache/appearance-r2/way-{i}/'
+    d = f'/Users/dfeldman/cityengine/cache/appearance-r2/way-{i}/'
     best = gold.get(i, {}).get('best')
     pics = sorted(f for f in os.listdir(d) if f.endswith('.jpg'))
     photo = d + (best if best in pics else (best + '.jpg' if best and best + '.jpg' in pics else pics[0]))

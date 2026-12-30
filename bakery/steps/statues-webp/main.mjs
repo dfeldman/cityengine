@@ -1,6 +1,6 @@
 // The GLB files of the asset kit hold their pictures as KTX2 (Basis), which the game does not read. This writes the same file with one WebP picture,
 // the colour, and no maps for metal, bumps and shade: the game's shader treats bronze as a painted surface, and the maps for shade are speckled where
-// a model has a double skin. The shape is not touched. (Until December 2026: port/tools/ktx2webp.mjs.)
+// a model has a double skin. The shape is not touched. (Until December 2026: runtime/tools/ktx2webp.mjs.)
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import sharp from 'sharp'
@@ -82,7 +82,7 @@ async function convert(glb) {
 const { models, corrected } = job.in, own = new Set(readdirSync(corrected)), all = readdirSync(models).sort()
 const lost = [...own].filter((id) => !all.includes(id))
 if (lost.length) throw new Error(`corrected, but not among the statues of the kit: ${lost.join(', ')}`)
-const { blocked } = JSON.parse(readFileSync(new URL('../../../port/tools/not-free-models.json', import.meta.url), 'utf8'))   // made from photographs that are not free
+const { blocked } = JSON.parse(readFileSync(new URL('../../../runtime/tools/not-free-models.json', import.meta.url), 'utf8'))   // made from photographs that are not free
 let made = 0
 for (const id of all) {
   if (blocked[id]) { console.log('left out, not free:', id); continue }

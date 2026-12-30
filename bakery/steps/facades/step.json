@@ -4,7 +4,7 @@
   "reads": {"fonts": "source:macos-fonts/*"},
   "writes": ["atlas.png", "atlas.json", "walls/*.png"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "repo:tools/facadegen/paint.py", "repo:tools/facadegen/draw.py", "repo:src/city/styles.json"],
+  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "repo:tools/facadegen/paint.py", "repo:tools/facadegen/draw.py", "repo:runtime/data/buildings/styles.json"],
   "programs": ["fribidi"],
   "python": ["PIL"]
 }

@@ -1,0 +1,14 @@
+{
+  "id": "pont-national-mini",
+  "name": "Pont National test area (bridgehead decks)",
+  "note": "A test area: the Pont National and its quais (docs/archive/plans/bridgeheads/NOTES.md).",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.8285, "lon": 2.388},
+  "radius": 400,
+  "wide": false,
+  "ground": "grass",
+  "datum": 32.94,
+  "styles": [{"id": "haussmann", "weight": 1}]
+}

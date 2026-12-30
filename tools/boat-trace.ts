@@ -9,7 +9,7 @@
  * A trace is tools/boat-traces/<name>.txt, a line per boat: `x1 y1 x2 y2 width kind` in the grid image's pixels — the two
  * ends of the boat's long axis and its width across. `--up` is the river's upstream bearing there (degrees clockwise from
  * north): each boat's bow is put at whichever end lies upstream (a line ending `flip` points the other way).
- * Images go to tools/cache/boat-trace/.
+ * Images go to cache/boat-trace/.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -17,7 +17,7 @@ import { resolve } from 'node:path'
 import sharp from 'sharp'
 
 const ROOT = resolve(import.meta.dirname, '..')
-const CACHE = resolve(ROOT, 'tools', 'cache')
+const CACHE = resolve(ROOT, 'cache')
 const OUT = resolve(CACHE, 'boat-trace')
 const TRACES = resolve(ROOT, 'tools', 'boat-traces')
 const JSON_OUT = resolve(ROOT, 'src', 'render', 'paris', 'hand-boats.json')

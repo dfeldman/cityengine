@@ -1,5 +1,5 @@
 /**
- * `facade()` — the slot API (docs/KIT-DESIGN.md). What these pin is not "it runs" but the properties the design
+ * `facade()` — the slot API (docs/archive/KIT-DESIGN.md). What these pin is not "it runs" but the properties the design
  * exists for: that a slot omitted is a COMPILE error, that a temple with no shaft works, that a recessed or
  * framed wall actually stands back, and — the one that matters most — that an arcade draws ARCHES (BUGS.md
  * #96), because a `ground: { kind: 'arcade' }` that renders a picket fence makes the whole API worthless.

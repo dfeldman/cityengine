@@ -8,7 +8,7 @@
  * no usable reference. That cost ~97 000 tokens to discover, and every one of those rejections was decidable
  * from the tags before an agent was ever dispatched.
  *
- * `docs/sf-batches/FREE-IDS.txt` had the right filters in its header all along — no builder, no reface, not
+ * `docs/archive/sf-batches/FREE-IDS.txt` had the right filters in its header all along — no builder, no reface, not
  * infrastructure, not a `building:part`, carries a building tag, not `building=construction`, present in the
  * cut — but they lived in a comment and in whatever shell pipeline produced that file, so the next list built
  * by hand silently skipped them. Filters that are not code do not run.
@@ -61,7 +61,7 @@ const out = process.argv.find((a) => a.startsWith('--out='))?.slice(6)
 
 // tags, from the bake's own OSM cut (OPL) — the same geometry the bake modelled from
 const tags = new Map<string, Record<string, string>>()
-const cuts = resolve(ROOT, 'tools', 'cache', 'osm', 'cuts')
+const cuts = resolve(ROOT, 'cache', 'osm', 'cuts')
 /** OPL escapes %XX inside tag text; keys and values are separated by = and pairs by , */
 const unesc = (v: string): string => v.replace(/%([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
 for (const f of readdirSync(cuts)) {

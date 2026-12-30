@@ -60,7 +60,7 @@ awnings dark/black; roof flat, grey.
 
 ## How
 
-- Read `docs/sf-batches/BRIEF.md` (general modelling brief; its "Your files" section is replaced below),
+- Read `docs/archive/sf-batches/BRIEF.md` (general modelling brief; its "Your files" section is replaced below),
   `src/render/landmarks/tower.ts` (the tower grammar: base, tiers, faces, cornices — it can raise the white block
   from `fit.ring`), `src/render/landmarks/parts.ts` and `src/render/models.ts` (columns: `prism`; boxes), and an
   existing classical model with columns for comparison — e.g. grep `Ionic\|colonnade\|portico` in

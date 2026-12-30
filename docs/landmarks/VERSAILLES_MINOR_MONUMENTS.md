@@ -2,7 +2,7 @@
 
 The basins, fountains, bosquet architecture and garden pavilions of the Parc de Versailles, the Trianons and the old town
 that the game doesn't draw yet (owner, 2026-11-24: "next let's do the minor monuments in Versailles"). Same method as
-PARIS_MINOR_MONUMENTS.md and docs/landmarks/MINOR-MONUMENT-BRIEF.md (its "Versailles" section): procedural architecture,
+PARIS_MINOR_MONUMENTS.md and docs/archive/landmarks/MINOR-MONUMENT-BRIEF.md (its "Versailles" section): procedural architecture,
 Modly (img2glb guided) for the sculpture.
 
 Already drawn (src/render/landmarks/paris/versailles/): the château and communs, the Orangerie and its parterre, the Cent

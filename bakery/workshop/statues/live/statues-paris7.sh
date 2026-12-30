@@ -1,4 +1,4 @@
-cd /Users/OWNER/cityengine/.claude/worktrees/port-traced/port
+cd /Users/OWNER/cityengine/runtime
 D() { python3 -c "
 import sys; sys.argv=['x','status','--at=statues']
 g={'__file__':'$PWD/tools/ml1-live.py','__name__':'x'}; src=open('tools/ml1-live.py').read().split('if a[0] == ')[0]; exec(compile(src,'l','exec'),g); g['data']('$1')"; }

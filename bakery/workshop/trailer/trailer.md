@@ -13,7 +13,7 @@ The draft's old takes (hd, v, pic) are still on ml1 beside the new ones: may be 
 Files: build/live/trailer/out (videos, splash/, og.jpg), sheet.jpg. Shots shots.txt, order and captions cut.txt.
 FAULT that kept out the best shots (seen in every take, in the game's own chase view too, so not the trailer's camera): the Golden Gate's towers are cross beams hanging in the air, no legs (37.8130,-122.4776); the Eiffel Tower does not show from the Champ de Mars (48.8541,2.3006 and 48.8553,2.2990), only small pieces in the sky. Cause not looked for. Mac or ml1 not compared: it may be only this frozen copy.
 Left out: Golden Gate, Eiffel, Ocean Beach (empty tarmac), Powell (no cable car came by, a tree in the lens), Chinatown rain at night (walls burnt out), rue Saint-Dominique (real shop names), canal, Champs from above (bare grey ground).
-## Again after the repairs (all from port/)
+## Again after the repairs (all from runtime/)
 1. python3 -I build/live/trailer/patch.py engine/app/film.cpp build/live/trailer/film.cpp     (adds --film-cam to a COPY of film.cpp)
 2. python3 tools/ml1-live.py start paris-centre --at=trailer --on=rent --mine=none; … stop --at=trailer; python3 build/live/trailer/freeze.py     (fresh program; from here on no more `start`, that would unfreeze it)
 3. zsh build/live/trailer/go.sh still 640x360 4 all; zsh build/live/trailer/look.sh still s.jpg 1 3 1100     (one or some shots: names,with,commas instead of all)

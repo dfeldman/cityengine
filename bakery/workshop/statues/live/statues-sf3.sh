@@ -1,4 +1,4 @@
-cd /Users/OWNER/cityengine/.claude/worktrees/port-traced/port
+cd /Users/OWNER/cityengine/runtime
 zsh build/live/statues-go.sh san-francisco > build/live/so.txt 2>&1
 S() { python3 build/live/statue-shots.py san-francisco "$@"; }
 S build/live/f1.jpg "ll=37.7731029,-122.4414836 bearing=90 dist=22 up=1.7 aim=5" "ll=37.788,-122.40751 bearing=200 dist=45 up=2 aim=16" sf-thinker sf-el-cid sf-jeanne-darc

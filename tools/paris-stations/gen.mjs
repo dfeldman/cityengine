@@ -2,7 +2,7 @@
  * Generates src/render/landmarks/paris/stations/data.ts: every station's OSM footprints and platforms in its manifest
  * entry's own frame (by the stations agent, 2026-10-29). Inputs beside this file: stations.json (the entries' frames), and
  * bld.geojson / rail.geojson, the station buildings and the rails round them cut from the local extract with osmium —
- *   osmium extract -b 2.218,48.820,2.410,48.898 tools/cache/osm/ile-de-france-latest.osm.pbf -o box.pbf
+ *   osmium extract -b 2.218,48.820,2.410,48.898 cache/osm/ile-de-france-latest.osm.pbf -o box.pbf
  *   osmium tags-filter box.pbf w/building w/railway -o st.pbf && osmium export st.pbf -o bld.geojson (and the rails)
  * then: node tools/paris-stations/gen.mjs
  */
@@ -143,7 +143,7 @@ function platformsFromRails(cx, cz, rot, x0, x1, z0, z1, o = {}) {
 const STATIONS = JSON.parse(fs.readFileSync(new URL('./stations.json', import.meta.url), 'utf8'))
 const preview = {}
 let ts = `/**
- * GENERATED from the OSM extract (tools/cache/osm/ile-de-france-latest.osm.pbf, 2026-10-29) — the termini's footprints
+ * GENERATED from the OSM extract (cache/osm/ile-de-france-latest.osm.pbf, 2026-10-29) — the termini's footprints
  * and platforms, each in its manifest entry's own frame (public/landmarks/paris/stations.json): the entry's lat/lon is
  * the frame's origin and its \`front\` the bearing local −z faces (the city's projection, origin 48.8605, 2.332,
  * R = 6378137). Metres, [x, z] pairs, anticlockwise. Checked against the paris-centre package of 2026-10-29: every

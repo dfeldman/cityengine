@@ -39,7 +39,7 @@ def main(args):
     name, folder = args
     recipe = Recipes().recipe(name)
     place, city = recipe.get("place", name), recipe["data"]
-    b = box(load(os.path.join(REPO, "port/data/cities", city, "maps", f"{place}.json")), margin)
+    b = box(load(os.path.join(REPO, "runtime/data/cities", city, "maps", f"{place}.json")), margin)
     to = os.path.join(folder, "osm", f"{place}.osm.pbf")
     os.makedirs(os.path.dirname(to), exist_ok=True)
     # (ways and areas whole, also where they leave the box; of borders and routes only that they are there)

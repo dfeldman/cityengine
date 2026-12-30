@@ -2,7 +2,7 @@
 # Axes: x along the shopfront, y into the room (0 = the glass), z up; metres. A prop stands with its back at y = 0 and faces -y (the street).
 import bpy, math, os, numpy as np
 TAU = math.tau
-MATS = os.environ.get('SHOP_SCANS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../public/traced')  # m0..m7: ambientCG scans, CC0 (port/ASSETS.md)
+MATS = os.environ.get('SHOP_SCANS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../public/traced')  # m0..m7: ambientCG scans, CC0 (runtime/ASSETS.md)
 TEX_PX = 1024
 
 # ------------------------------------------------------------------ drawn textures (numpy)

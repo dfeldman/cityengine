@@ -400,7 +400,7 @@ for (const id of AUDITED) describe.skipIf(!baked(id))(`nonbuildings — ${id}`, 
   /*
    * FIRST, and before any finding is believed: the checks had their inputs. A city whose manifest or bake
    * cannot be found returns an empty issue list, which reads exactly like a clean run — failure J in
-   * docs/PIPELINE.md, and how Paris went unchecked for months.
+   * docs/archive/PIPELINE.md, and how Paris went unchecked for months.
    */
   it('resolved its manifest, its bake and some nonbuildings', () => {
     expect(c.manifest).not.toBe(null)

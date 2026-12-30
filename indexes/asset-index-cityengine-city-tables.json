@@ -18,9 +18,9 @@
       "license": "ODbL-1.0",
       "attribution": "© OpenStreetMap contributors; Overture Maps Foundation, overturemaps.org; BDCOM 2023, Apur, Ville de Paris, CCI Paris Île-de-France (ODbL)",
       "sourceUrl": "https://www.openstreetmap.org/copyright",
-      "notes": "An ODbL database. Rows and their licences: port/ASSETS.md, Real shops.",
+      "notes": "An ODbL database. Rows and their licences: runtime/ASSETS.md, Real shops.",
       "generator": {
-        "script": "port/tools/poi/build.py"
+        "script": "runtime/tools/poi/build.py"
       },
       "assetFiles": [
         {
@@ -30,7 +30,7 @@
           "fileFormat": "bin",
           "extension": "bin",
           "isProd": true,
-          "localPath": "port/assets/poi/paris-centre.bin"
+          "localPath": "runtime/assets/poi/paris-centre.bin"
         },
         {
           "filename": "asset-5bf27ae88e-shops-paris-centre-use.bin",
@@ -39,7 +39,7 @@
           "fileFormat": "bin",
           "extension": "bin",
           "isProd": true,
-          "localPath": "port/assets/poi/paris-centre-use.bin"
+          "localPath": "runtime/assets/poi/paris-centre-use.bin"
         }
       ]
     },
@@ -50,9 +50,9 @@
       "license": "ODbL-1.0",
       "attribution": "© OpenStreetMap contributors; Overture Maps Foundation, overturemaps.org; DataSF (PDDL)",
       "sourceUrl": "https://www.openstreetmap.org/copyright",
-      "notes": "An ODbL database. Rows and their licences: port/ASSETS.md, Real shops. No names of owners.",
+      "notes": "An ODbL database. Rows and their licences: runtime/ASSETS.md, Real shops. No names of owners.",
       "generator": {
-        "script": "port/tools/poi/build.py"
+        "script": "runtime/tools/poi/build.py"
       },
       "assetFiles": [
         {
@@ -62,7 +62,7 @@
           "fileFormat": "bin",
           "extension": "bin",
           "isProd": true,
-          "localPath": "port/assets/poi/san-francisco.bin"
+          "localPath": "runtime/assets/poi/san-francisco.bin"
         },
         {
           "filename": "asset-f98d0e8f43-shops-san-francisco-use.bin",
@@ -71,7 +71,7 @@
           "fileFormat": "bin",
           "extension": "bin",
           "isProd": true,
-          "localPath": "port/assets/poi/san-francisco-use.bin"
+          "localPath": "runtime/assets/poi/san-francisco-use.bin"
         }
       ]
     },
@@ -93,7 +93,7 @@
           "fileFormat": "bin",
           "extension": "bin",
           "isProd": true,
-          "localPath": "port/assets/ad-plan-paris-centre.bin"
+          "localPath": "runtime/assets/ad-plan-paris-centre.bin"
         }
       ]
     },
@@ -115,7 +115,7 @@
           "fileFormat": "bin",
           "extension": "bin",
           "isProd": true,
-          "localPath": "port/assets/ad-plan-san-francisco.bin"
+          "localPath": "runtime/assets/ad-plan-san-francisco.bin"
         }
       ]
     },
@@ -137,7 +137,7 @@
           "fileFormat": "bin",
           "extension": "bin",
           "isProd": true,
-          "localPath": "port/assets/upper/paris-centre.bin"
+          "localPath": "runtime/assets/upper/paris-centre.bin"
         }
       ]
     }

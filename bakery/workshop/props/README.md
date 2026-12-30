@@ -7,7 +7,7 @@ Order:
 2. A person or a model judged them; the choice stands in `set.txt`, `set2.txt`: name, engine (`huny` / `trel`), yaw, triangles.
 3. Mac: `fitall.sh` runs `fit.py --dry` (one-material parts, colours from its table MAT) and `painted.py` in Blender on ml1 (coloured parts). `mk/`: what `fit.py` gave the bake of each.
 4. `pack.py` writes the library: `python3 -I build/live/props/pack.py`. Its input is `out/`, kept as source `cityengine-props-fitted`.
-5. `port/tools/stones.py` (in git) adds the eight stones afterwards.
+5. `runtime/tools/stones.py` (in git) adds the eight stones afterwards.
 
 `edit*.py` changed the game's code, not the models. `redo.txt`, `redo.sh`, `list-later.txt`: never run.
 

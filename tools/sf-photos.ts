@@ -270,7 +270,7 @@ if (list) {
   const pkg = readPackage('san-francisco') as unknown as { buildings: { id: number; style?: string; archetype?: string }[] }
   const byId = new Map(pkg.buildings.map((b) => [b.id, b]))
   const md = [`# ${list}: ${want.length} buildings, up to ${each} photographs each\n`,
-    'Follow docs/sf-batches/BRIEF-REFACE.md exactly. The photographs are in the directory named below; open',
+    'Follow docs/archive/sf-batches/BRIEF-REFACE.md exactly. The photographs are in the directory named below; open',
     'ALL of each row\'s files, in order — `-01` is the best-scoring frame. They are taken from viewpoints at',
     'least 15 m apart, the first ones from the same side of the building and the later ones from other',
     'elevations, so where one is spoiled by a tree or a lorry the others usually are not. **Some frames will',

@@ -1,4 +1,4 @@
-cd /Users/OWNER/cityengine/.claude/worktrees/port-traced/port || exit 1
+cd /Users/OWNER/cityengine/runtime || exit 1
 one() { python3 tools/ml1-live.py start paris-centre --at=kiosk --on=rent --no-build --view=1 $2; zsh build/live/kiosk/shots.sh 9 >/dev/null; sleep 60; zsh build/live/kiosk/shots.sh $1; python3 tools/ml1-live.py log --at=kiosk 2>/dev/null | grep -a "FURNCLOSE" | tail -4; python3 tools/ml1-live.py stop --at=kiosk; }
 one 3 GP_TIME=day; one 4 GP_TIME=night
 python3 -I - <<'P'

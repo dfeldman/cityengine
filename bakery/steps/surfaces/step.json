@@ -1,6 +1,6 @@
 {
   "name": "surfaces",
-  "does": "Plazas, holes, decks and tunnels in one list (port/SURFACES.md).",
+  "does": "Plazas, holes, decks and tunnels in one list (runtime/SURFACES.md).",
   "reads": {
     "map": ["product:map/index.json", "product:map/*_*.json"],
     "profile": "product:profile",
@@ -8,6 +8,6 @@
   },
   "writes": ["surfaces.bin", "surfaces-report.json"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "repo:port/tools/postbake/surfaces.py", "repo:port/tools/postbake/surf/*.py", "repo:port/tools/postbake/stamp.py"],
-  "path": ["port/tools/postbake"]
+  "code": ["main.py", "repo:runtime/tools/postbake/surfaces.py", "repo:runtime/tools/postbake/surf/*.py", "repo:runtime/tools/postbake/stamp.py"],
+  "path": ["runtime/tools/postbake"]
 }

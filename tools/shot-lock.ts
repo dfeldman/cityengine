@@ -1,14 +1,14 @@
 // One shot at a time on this machine: two headless browsers rendering the city at once crash each other, and several
-// agents shoot at once. shotLock() waits for tools/cache/shot.lock (holds the pid; a dead holder's lock is taken over)
+// agents shoot at once. shotLock() waits for cache/shot.lock (holds the pid; a dead holder's lock is taken over)
 // and releases it when the process exits. SHOT_LOCK=0 skips it.
 //
-// Waiters queue first-come-first-served: each takes a ticket in tools/cache/shot-queue/ and only tries the lock when its
+// Waiters queue first-come-first-served: each takes a ticket in cache/shot-queue/ and only tries the lock when its
 // ticket is the oldest live one. (A bare 2 s poll let a fresh process take the lock while older waiters slept.)
-// Every hold is logged to tools/cache/shot-lock.log: start time, pid, seconds waited, seconds held, argv.
+// Every hold is logged to cache/shot-lock.log: start time, pid, seconds waited, seconds held, argv.
 import { appendFileSync, mkdirSync, openSync, readFileSync, readdirSync, unlinkSync, writeSync, closeSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const DIR = resolve(import.meta.dirname, 'cache')
+const DIR = resolve(import.meta.dirname, '..', 'cache')
 const LOCK = resolve(DIR, 'shot.lock')
 const QUEUE = resolve(DIR, 'shot-queue')
 const LOG = resolve(DIR, 'shot-lock.log')

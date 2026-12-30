@@ -4470,7 +4470,7 @@
       "attribution": "Photographs by Paris Musees (CC0)",
       "aiModel": "Trellis 2 or Hunyuan3D 2.1",
       "generator": {
-        "script": "port/tools/masks-bin.py",
+        "script": "runtime/tools/masks-bin.py",
         "hash": "97238a19486ff09ef1b944c0dea1a23294f960bf5e2ba3f87aaf4214e4998156"
       },
       "assetFiles": [
@@ -4481,7 +4481,7 @@
           "fileFormat": "bin",
           "extension": "bin",
           "isProd": true,
-          "localPath": "port/assets/bridges/masks.bin"
+          "localPath": "runtime/assets/bridges/masks.bin"
         }
       ],
       "extra": {

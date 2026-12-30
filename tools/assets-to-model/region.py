@@ -3,7 +3,7 @@ select.py for a region outside Paris, from the local pbf instead of Overpass: ca
 with select.py's tag filter and dedup, the building-footprint test done against the extract's own buildings, and
 each candidate's commune recorded (`commune`). Ids already in assets_to_model are skipped.
 
-  osmium extract -b 2.04,48.77,2.28,48.875 tools/cache/osm/ile-de-france-latest.osm.pbf -o west.pbf -s smart
+  osmium extract -b 2.04,48.77,2.28,48.875 cache/osm/ile-de-france-latest.osm.pbf -o west.pbf -s smart
   osmium tags-filter west.pbf nwr/tourism=artwork nwr/historic=memorial,monument,statue nwr/amenity=fountain -o art.pbf
   osmium export art.pbf -f geojsonseq -o art.geojsonseq -a type,id
   osmium tags-filter west.pbf r/admin_level=8 -o adm.pbf && osmium export adm.pbf -f geojsonseq -o adm.geojsonseq

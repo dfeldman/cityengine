@@ -12,7 +12,7 @@ NUMBERED = re.compile(r'"(\w+)" ?\+ ?std::to_string')              # "beachTownh
 DRESS = {"finish.hpp", "fountain_dress.hpp", "floodlights.hpp"}
 
 names = set()
-for path in [os.path.join(ROOT, "port/godot/src/landmarks_port.cpp"), *glob.glob(os.path.join(ROOT, "port/geo/landmarks/*.hpp"))]:
+for path in [os.path.join(ROOT, "runtime/godot/src/landmarks_port.cpp"), *glob.glob(os.path.join(ROOT, "runtime/geo/landmarks/*.hpp"))]:
     if os.path.basename(path) in DRESS:
         continue
     with open(path, encoding="utf-8") as f:

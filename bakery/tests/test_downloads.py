@@ -16,7 +16,7 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { layDownloads, less } from './downloads.ts'
 layDownloads({ osm: process.argv[2] }, 'x', JSON.parse(process.argv[3]))
-const cache = resolve(import.meta.dirname, '../../../tools/cache')
+const cache = resolve(import.meta.dirname, '../../../cache')
 async function get(name) { if (existsSync(resolve(cache, name))) return 'there'; return (await fetch('https://asked.example', { method: 'POST', body: 'way(1)' })).text() }
 const quiet = await get(process.argv[4]).catch(() => 'swallowed')
 console.log(quiet === 'swallowed' ? less('osm', new Error('gone'), 'none') : quiet)

@@ -1,6 +1,6 @@
 #!/bin/zsh
 # sizes, form, loudness and the contact sheet
-cd /Users/OWNER/cityengine/.claude/worktrees/port-traced/port/build/live/trailer
+cd /Users/OWNER/cityengine/runtime/build/live/trailer
 for f in out/*.mp4; do echo $f $(stat -f %z $f) $(ffprobe -v error -show_entries stream=codec_name,width,height,pix_fmt,r_frame_rate,duration -of csv=p=0 $f) $(ffmpeg -hide_banner -i $f -af ebur128=peak=true -f null - 2>&1 | grep -E "^ +(I|Peak):" | tail -2); done
 python3 - <<'P'
 import subprocess, glob

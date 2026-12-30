@@ -155,7 +155,7 @@ const write = (buf: Buffer): Promise<void> => new Promise((r) => { if (!ff.stdin
  * A PERSISTENT PROFILE, so the asset bucket's downloads are cached between runs the way a player's browser caches
  * them. A fresh Playwright profile fetches ~550 files from the bucket at once on every run, and some of the avatar
  * textures never arrive (2026-11-27: the rider rode as a bare bike, the strangers as boxes — their materials never
- * became ready). Delete tools/cache/tour-movie-profile to start cold.
+ * became ready). Delete cache/tour-movie-profile to start cold.
  */
 const profile = resolve(here, '..', 'cache', 'tour-movie-profile')
 const browser = await chromium.launchPersistentContext(profile, {

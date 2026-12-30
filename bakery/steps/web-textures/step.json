@@ -12,13 +12,13 @@
     "names": {"type": "string", "default": "content", "does": "content: each texture is named by the content of its picture, and index.txt says which is which; asked: by path and size, as the game asks for them until it reads index.txt"}
   },
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:declared.py", "includes:repo:port/engine/tools/tex-pack.cpp", "repo:port/engine/tools/tex-pack.py"],
+  "code": ["main.py", "lib:declared.py", "includes:repo:runtime/engine/tools/tex-pack.cpp", "repo:runtime/engine/tools/tex-pack.py"],
   "c++": {
-    "headers": ["repo:port/engine/include", "repo:port/engine/src", "repo:port/engine/app", "repo:port/base", "repo:port/geo", "repo:port/godot/src",
-      "repo:port/engine/third_party/stb", "repo:port/engine/third_party/sokol", "repo:port/engine/third_party/libwebp", "repo:port/engine/third_party/libwebp/src",
-      "repo:port/engine/third_party/astc-encoder/include", "repo:port/engine/third_party/astc-encoder/source"],
-    "sources": ["repo:port/engine/src/image.cpp", "repo:port/engine/third_party/astc-encoder/source/astcenc_*.cpp",
-      "repo:port/engine/third_party/libwebp/src/dec/*.c", "repo:port/engine/third_party/libwebp/src/dsp/*.c", "repo:port/engine/third_party/libwebp/src/utils/*.c"],
+    "headers": ["repo:runtime/engine/include", "repo:runtime/engine/src", "repo:runtime/engine/app", "repo:runtime/base", "repo:runtime/geo", "repo:runtime/godot/src",
+      "repo:runtime/engine/third_party/stb", "repo:runtime/engine/third_party/sokol", "repo:runtime/engine/third_party/libwebp", "repo:runtime/engine/third_party/libwebp/src",
+      "repo:runtime/engine/third_party/astc-encoder/include", "repo:runtime/engine/third_party/astc-encoder/source"],
+    "sources": ["repo:runtime/engine/src/image.cpp", "repo:runtime/engine/third_party/astc-encoder/source/astcenc_*.cpp",
+      "repo:runtime/engine/third_party/libwebp/src/dec/*.c", "repo:runtime/engine/third_party/libwebp/src/dsp/*.c", "repo:runtime/engine/third_party/libwebp/src/utils/*.c"],
     "libraries": ["z"]
   },
   "python": ["PIL"]

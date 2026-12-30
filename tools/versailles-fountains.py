@@ -10,7 +10,7 @@ can be re-run. OSM has the points; their heights are the tunables in JET, from t
 import json, math, os, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PBF = os.path.join(ROOT, 'tools', 'cache', 'osm', 'ile-de-france-latest.osm.pbf')
+PBF = os.path.join(ROOT, 'cache', 'osm', 'ile-de-france-latest.osm.pbf')
 OUT = os.path.join(ROOT, 'public', 'landmarks', 'paris-fountains.json')
 SOURCE = 'tools/versailles-fountains.py'
 # the gardens, the park and the Trianons (lon0, lat0, lon1, lat1)

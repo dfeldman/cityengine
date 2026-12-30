@@ -20,7 +20,7 @@
       "sourceUrl": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
       "notes": "Changed: lettering left out, repainted, resized, simplified.",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -31,7 +31,7 @@
           "fileFormat": "bin",
           "extension": "bin",
           "isProd": true,
-          "localPath": "port/assets/cars/cars.bin"
+          "localPath": "runtime/assets/cars/cars.bin"
         }
       ],
       "extra": {
@@ -52,7 +52,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -63,7 +63,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_00.webp"
+          "localPath": "runtime/assets/cars/skin_00.webp"
         }
       ],
       "extra": {
@@ -84,7 +84,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -95,7 +95,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_01.webp"
+          "localPath": "runtime/assets/cars/skin_01.webp"
         }
       ],
       "extra": {
@@ -116,7 +116,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -127,7 +127,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_02.webp"
+          "localPath": "runtime/assets/cars/skin_02.webp"
         }
       ],
       "extra": {
@@ -148,7 +148,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -159,7 +159,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_03.webp"
+          "localPath": "runtime/assets/cars/skin_03.webp"
         }
       ],
       "extra": {
@@ -180,7 +180,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -191,7 +191,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_04.webp"
+          "localPath": "runtime/assets/cars/skin_04.webp"
         }
       ],
       "extra": {
@@ -212,7 +212,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -223,7 +223,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_05.webp"
+          "localPath": "runtime/assets/cars/skin_05.webp"
         }
       ],
       "extra": {
@@ -244,7 +244,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -255,7 +255,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_06.webp"
+          "localPath": "runtime/assets/cars/skin_06.webp"
         }
       ],
       "extra": {
@@ -276,7 +276,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -287,7 +287,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_07.webp"
+          "localPath": "runtime/assets/cars/skin_07.webp"
         }
       ],
       "extra": {
@@ -308,7 +308,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -319,7 +319,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_08.webp"
+          "localPath": "runtime/assets/cars/skin_08.webp"
         }
       ],
       "extra": {
@@ -340,7 +340,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -351,7 +351,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_09.webp"
+          "localPath": "runtime/assets/cars/skin_09.webp"
         }
       ],
       "extra": {
@@ -372,7 +372,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -383,7 +383,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_10.webp"
+          "localPath": "runtime/assets/cars/skin_10.webp"
         }
       ],
       "extra": {
@@ -404,7 +404,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -415,7 +415,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_11.webp"
+          "localPath": "runtime/assets/cars/skin_11.webp"
         }
       ],
       "extra": {
@@ -436,7 +436,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -447,7 +447,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_12.webp"
+          "localPath": "runtime/assets/cars/skin_12.webp"
         }
       ],
       "extra": {
@@ -468,7 +468,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -479,7 +479,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_13.webp"
+          "localPath": "runtime/assets/cars/skin_13.webp"
         }
       ],
       "extra": {
@@ -500,7 +500,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -511,7 +511,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_14.webp"
+          "localPath": "runtime/assets/cars/skin_14.webp"
         }
       ],
       "extra": {
@@ -532,7 +532,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -543,7 +543,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_15.webp"
+          "localPath": "runtime/assets/cars/skin_15.webp"
         }
       ],
       "extra": {
@@ -564,7 +564,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -575,7 +575,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_16.webp"
+          "localPath": "runtime/assets/cars/skin_16.webp"
         }
       ],
       "extra": {
@@ -596,7 +596,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -607,7 +607,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_17.webp"
+          "localPath": "runtime/assets/cars/skin_17.webp"
         }
       ],
       "extra": {
@@ -628,7 +628,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -639,7 +639,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_18.webp"
+          "localPath": "runtime/assets/cars/skin_18.webp"
         }
       ],
       "extra": {
@@ -660,7 +660,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -671,7 +671,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_19.webp"
+          "localPath": "runtime/assets/cars/skin_19.webp"
         }
       ],
       "extra": {
@@ -692,7 +692,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -703,7 +703,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_20.webp"
+          "localPath": "runtime/assets/cars/skin_20.webp"
         }
       ],
       "extra": {
@@ -724,7 +724,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -735,7 +735,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_21.webp"
+          "localPath": "runtime/assets/cars/skin_21.webp"
         }
       ],
       "extra": {
@@ -756,7 +756,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -767,7 +767,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_22.webp"
+          "localPath": "runtime/assets/cars/skin_22.webp"
         }
       ],
       "extra": {
@@ -788,7 +788,7 @@
       "type": "2d",
       "subtype": "texture",
       "generator": {
-        "script": "port/tools/cars/pack.py",
+        "script": "runtime/tools/cars/pack.py",
         "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
       },
       "assetFiles": [
@@ -799,7 +799,7 @@
           "fileFormat": "webp",
           "extension": "webp",
           "isProd": true,
-          "localPath": "port/assets/cars/skin_23.webp"
+          "localPath": "runtime/assets/cars/skin_23.webp"
         }
       ],
       "extra": {

@@ -4,7 +4,7 @@
     downloads.py pin MAP      with what lies in the caches already; a file that is in none of them is an error
     downloads.py fetch MAP    what is in none of them is fetched: the ONE place of the new bake that may use the network
 
-  --cache FOLDER     where downloads lie already, may be given more than once (else tools/cache of the checkout); only read
+  --cache FOLDER     where downloads lie already, may be given more than once (else cache of the checkout); only read
   --snapshot NAME    the snapshot to add to (else the one in use, else this month, 2026-12)
   --local            with fetch: only what osmium can cut from the map extracts in the caches; the network stays closed
   --keep FOLDER      leaves the files the steps made there, FOLDER/<step>, to compare
@@ -92,7 +92,7 @@ def run(engine, step, needs, made, gathered, caches, work, fetch, local):
     code = os.path.join(work, "code")
     engine.store.lay_out(engine.code(step), code)
     engine.packages.lay_out(step.get("packages", []), code)
-    cache, out = os.path.join(code, "tools", "cache"), os.path.join(work, "out")
+    cache, out = os.path.join(code, "cache"), os.path.join(work, "out")
     for d in (cache, out, os.path.join(work, "tmp")):
         os.makedirs(d)
     if fetch:   # the map extracts, which osmium cuts
@@ -135,7 +135,7 @@ def by_source(cache, map_name, table, to):
             path = os.path.relpath(os.path.join(d, n), cache)
             source = next((s for s, starts in table.items() if any(path.startswith(x) for x in starts)), None)
             if not source:
-                raise SystemExit(f"tools/cache/{path} belongs to no source of {os.path.relpath(TABLE, REPO)}")
+                raise SystemExit(f"cache/{path} belongs to no source of {os.path.relpath(TABLE, REPO)}")
             newest[source] = max(newest.get(source, 0), os.path.getmtime(os.path.join(d, n)))
             os.makedirs(os.path.dirname(os.path.join(to, source, map_name, path)), exist_ok=True)
             os.rename(os.path.join(d, n), os.path.join(to, source, map_name, path))
@@ -151,7 +151,7 @@ def main(args):
     fetch, map_name = args[0] == "fetch", args[1]
     if local and not fetch:
         raise SystemExit("--local goes with fetch")
-    caches = [os.path.realpath(c) if os.path.isdir(c) else sys.exit(f"{c} is no folder") for c in caches or [os.path.join(REPO, "tools", "cache")]]
+    caches = [os.path.realpath(c) if os.path.isdir(c) else sys.exit(f"{c} is no folder") for c in caches or [os.path.join(REPO, "cache")]]
     recipes, store = Recipes(), stores.Store()
     engine = Engine(recipes, store, map_name, dry=True)
     engine.inputs.take = True   # (its steps do run here: a file the store has not seen yet is taken in, not only counted)

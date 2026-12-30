@@ -1,0 +1,9 @@
+{
+ "_": "The page round the browser game: the splash, its scripts and pictures, the credits. Pack `page`: tools/web-pack.py puts them beside ride.html (without the folder runtime/web-site/ or public/); the game reads none of them.",
+ "files": [
+  {"name": "page", "path": ["runtime/web-site/index.html", "runtime/web-site/CREDITS.html", "runtime/web-site/splash.js", "runtime/web-site/cities.js", "runtime/web-site/trainer.js", "runtime/web-site/ride-sw.js"], "pack": "page", "by": []},
+  {"name": "splash-pictures", "path": "public/splash/*.jpg", "pack": "page", "by": [], "why": "splash.js: <city.json shot>-<time>.jpg"},
+  {"name": "share-card", "path": "public/og.jpg", "pack": "page", "by": []},
+  {"name": "trailer", "path": "public/trailer.mp4", "pack": "page", "by": [], "why": "splash.js TRAILER_URL"}
+ ]
+}

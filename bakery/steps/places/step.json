@@ -6,11 +6,11 @@
     "made": {"from": ["product:courts", "product:setts", "product:building-labels", "product:zoo-herds"], "optional": true}
   },
   "params": {
-    "from-steps": {"type": "list", "default": [], "does": "lists that are taken from the steps that make them, also where port/data has one of that name; one that comes from both and is not named here is an error"},
-    "later": {"type": "list", "default": [], "does": "lists that a step makes which reads this one's: they are not taken from port/data"}
+    "from-steps": {"type": "list", "default": [], "does": "lists that are taken from the steps that make them, also where runtime/data has one of that name; one that comes from both and is not named here is an error"},
+    "later": {"type": "list", "default": [], "does": "lists that a step makes which reads this one's: they are not taken from runtime/data"}
   },
   "writes": ["*.json?"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:postbake.py", "repo:port/tools/postbake/places.py", "repo:port/tools/postbake/city_profile.py", "repo:port/tools/postbake/stamp.py"],
-  "path": ["port/tools/postbake"]
+  "code": ["main.py", "lib:postbake.py", "repo:runtime/tools/postbake/places.py", "repo:runtime/tools/postbake/city_profile.py", "repo:runtime/tools/postbake/stamp.py"],
+  "path": ["runtime/tools/postbake"]
 }

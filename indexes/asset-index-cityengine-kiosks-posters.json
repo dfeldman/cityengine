@@ -20,7 +20,7 @@
       "creationDate": "2026-12-24",
       "aiTool": "FLUX.2 klein pictures, invented titles set by the script in free fonts (source google-sign-fonts)",
       "generator": {
-        "script": "port/tools/kiosk/covers.py",
+        "script": "runtime/tools/kiosk/covers.py",
         "hash": "28bca040ad6b2d7ac0b374374abfa4a1f36c1b516c251eebe5ab6c81b59ea3eb"
       },
       "assetFiles": [
@@ -60,7 +60,7 @@
       "creationDate": "2026-12-29",
       "aiTool": "FLUX.2 klein pictures, invented titles set by the script in free fonts (source google-sign-fonts)",
       "generator": {
-        "script": "port/tools/kiosk/covers_sf.py",
+        "script": "runtime/tools/kiosk/covers_sf.py",
         "hash": "5a0bfa81454b5951b161049f7a909b590e053e8b6046946f7b030d9fefdea6d4"
       },
       "assetFiles": [

@@ -4,7 +4,7 @@
  * Haiku places one bold element well and fails at assembling many (runs/compare-2026-11-02.md): a court comes out
  * as a solid block, an open rotunda as a closed drum, a Beaux-Arts front as an office block under a grey lid. These
  * macros turn each arrangement into one part with a handful of fields, the way the game's `facade()` turns a
- * building into slots (docs/KIT.md). Because they expand to box/colonnade/arcade/roof/dome/cylinder parts, the
+ * building into slots (docs/archive/KIT.md). Because they expand to box/colonnade/arcade/roof/dome/cylinder parts, the
  * renderer is unchanged and the scorer's feature checks (a dome, columns, arches) see what they always saw.
  *
  * No imports, like dsl.ts: it runs in node and in the browser.

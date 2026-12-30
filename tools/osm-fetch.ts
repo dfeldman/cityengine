@@ -5,7 +5,7 @@
  *   node --experimental-strip-types tools/osm-fetch.ts norcal       # fetch a known region
  *   node --experimental-strip-types tools/osm-fetch.ts <url>        # anything on download.geofabrik.de
  *
- * The files live in `tools/cache/osm/` (gitignored, like the rest of the cache) beside a `.source.json`
+ * The files live in `cache/osm/` (gitignored, like the rest of the cache) beside a `.source.json`
  * saying where each came from and when it was fetched. A file is re-downloaded only when asked for again:
  * OSM data goes stale slowly, and a bake of a two-week-old extract is a bake of a two-week-old city, which is
  * almost always what you want. See docs/OSM-DATA.md.

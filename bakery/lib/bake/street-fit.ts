@@ -108,7 +108,7 @@ const MAIN_PAIR_GAP = 0.6
 const MAIN_PAIR_LOOK = 25, MAIN_PAIR_COS = 0.85
 
 /**
- * FIT THE WIDENED MAIN ROADS (`mainCarriageway`, docs/ROAD-WIDTHS-PENDING.md). A lane count kept whole can be more
+ * FIT THE WIDENED MAIN ROADS (`mainCarriageway`, docs/archive/ROAD-WIDTHS-PENDING.md). A lane count kept whole can be more
  * than the street has room for:
  *   - a DUAL CARRIAGEWAY's two one-way ways (Pont de Sèvres, Versailles's Avenue du Général de Gaulle, Sèvres's Rue
  *     Troyon) sit closer than their widened halves, and overlapped each other; a contre-allée beside its avenue

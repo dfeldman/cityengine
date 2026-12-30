@@ -10,7 +10,7 @@
  *
  * Nothing here knows about San Francisco. The city is an argument and every path comes from it:
  *   public/landmarks/<city>.json   the manifests, in precedence order (FIRST ENTRY WINS, §7)
- *   tools/cache/bake/<city>/archetypes.csv   lat/lon/height for every building in the bake (bakery/tools/package.py)
+ *   cache/bake/<city>/archetypes.csv   lat/lon/height for every building in the bake (bakery/tools/package.py)
  *   docs/<city>-queue.csv          priority, where a queue exists (else height is the proxy)
  *   docs/shots/refs/**             photographs, --refs= adds more directories
  *

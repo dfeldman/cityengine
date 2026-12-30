@@ -1,6 +1,6 @@
 """Rounds 13 and 14: forests, groves, street trees, rows and clumps of AcidCity1. Used by make.py. True places, metres.
 
-Two ways of planting (port/data/cities/acidcity1/CHECKLIST.md, round 14):
+Two ways of planting (runtime/data/cities/acidcity1/CHECKLIST.md, round 14):
 - by ZONE, as San Francisco is: ZONES below goes into data/zones/<city>.json, and the bake plants every wood, park, lawn and (where a zone has a `street` rule) street by itself.
   A zone sees areas and ways alone, never the lists of the game: where animals, tombs, fountains or garden pieces stand, its density is 0.
 - by HAND, in data/trees/<city>.json, what no zone can say: a grove of each form, rows and avenues, an orchard, trees between things in a list, street trees of one kind a street.

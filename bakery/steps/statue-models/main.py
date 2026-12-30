@@ -26,6 +26,6 @@ for id in os.listdir(webp):
     for f in os.listdir(os.path.join(webp, id)):
         show(f"public/img2glb/webp/{id}/{f}", os.path.join(webp, id, f))
 
-scripts.make("port/assets")
-scripts.run("port/tools/statue-index.py", "assetkit=" + KIT)
-scripts.take("port/assets", "statue-models-*.json")
+scripts.make("runtime/assets")
+scripts.run("runtime/tools/statue-index.py", "assetkit=" + KIT)
+scripts.take("runtime/assets", "statue-models-*.json")

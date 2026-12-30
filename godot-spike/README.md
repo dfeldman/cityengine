@@ -1,7 +1,7 @@
 # Godot 4 + C++ performance spike
 
 A research spike, not a port. It answers one question: what frame cost does the game have as native C++ on Godot?
-Findings and the porting estimate are in `docs/GODOT-SPIKE.md`.
+Findings and the porting estimate are in `docs/archive/GODOT-SPIKE.md`.
 
 ## What it is
 
@@ -118,7 +118,7 @@ nodes are built on the main thread in `--tile-budget-ms` (4) slices per frame; m
 ## Caveats
 
 - vsync is enforced by the macOS display driver, so fps reads 60. Compare the per-frame milliseconds.
-- Without `--realshaders=1` materials are stand-ins. With it, the ported shaders take fixed looks (see docs/GODOT-SPIKE.md).
+- Without `--realshaders=1` materials are stand-ins. With it, the ported shaders take fixed looks (see docs/archive/GODOT-SPIKE.md).
 - Traffic and crowd reproduce the per-frame cost shape only, not the game's behaviour.
 
 ## The game's own shaders (`--bjs`)

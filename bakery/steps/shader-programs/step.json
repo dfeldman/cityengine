@@ -6,7 +6,7 @@
   "reuses": ["*/*.json"],
   "params": {"languages": {"type": "string", "default": "glsl300es metal_macos metal_ios", "does": "for which cards, as sokol-shdc calls them"}},
   "run": ["python3", "main.py"],
-  "code": ["main.py", "repo:port/engine/tools/bake_shaders.py"],
+  "code": ["main.py", "repo:runtime/engine/tools/bake_shaders.py"],
   "programs": ["sokol-shdc"],
-  "path": ["port/engine/tools"]
+  "path": ["runtime/engine/tools"]
 }

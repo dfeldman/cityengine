@@ -3,7 +3,7 @@
  *
  * The caching is the important part. Overpass is a shared public service run on donated hardware, and a baker
  * that re-queries it on every run while someone iterates on the geometry is abusing it. Responses are cached
- * under `tools/cache/` by query hash, so a bake re-runs offline until the query itself changes.
+ * under `cache/` by query hash, so a bake re-runs offline until the query itself changes.
  *
  * Adapted from `trailtrainer/osm-answers.ts`, which asks the same service a different question: that one
  * wants the ways between two points to find a route through them, this one wants everything in a box to build
@@ -26,7 +26,7 @@ const ENDPOINTS = [
 ]
 // Overpass turns away requests with no User-Agent, and asks that one identify the tool.
 const UA = 'streetrunner/0.1 (Dandyhorse exergame city baker; https://openstreetmap.org/copyright)'
-const CACHE = resolve(ROOT, 'tools', 'cache')
+const CACHE = resolve(ROOT, 'cache')
 
 export interface LatLon { lat: number; lon: number }
 

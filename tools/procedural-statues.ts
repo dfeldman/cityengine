@@ -74,7 +74,7 @@ function regionOf(x: number, z: number, regs: DetailRegion[]): string | null {
 // ---- OSM
 const KEEP = process.env.PSTAT_DIR
 const dir = KEEP ?? mkdtempSync(resolve(tmpdir(), 'pstat-'))
-const pbf = resolve(ROOT, 'tools', 'cache', 'osm', 'ile-de-france-latest.osm.pbf')
+const pbf = resolve(ROOT, 'cache', 'osm', 'ile-de-france-latest.osm.pbf')
 const box = resolve(dir, 'box.pbf'), art = resolve(dir, 'art.pbf'), bld = resolve(dir, 'bld.pbf')
 const bldj = resolve(dir, 'bld.geojsonseq')
 if (!KEEP || !existsSync(bldj)) {

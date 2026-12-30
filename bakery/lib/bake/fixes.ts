@@ -1,4 +1,4 @@
-/** The single places of a city, written by hand: port/data/cities/<city>/fixes, one file per kind: {"_": what they are, "list": [...]}, or a table of its own. */
+/** The single places of a city, written by hand: runtime/data/cities/<city>/fixes, one file per kind: {"_": what they are, "list": [...]}, or a table of its own. */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 

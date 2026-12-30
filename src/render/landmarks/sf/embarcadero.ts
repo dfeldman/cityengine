@@ -66,7 +66,7 @@
  * Maritime) and EC2↔EC3 gaps are already threaded by real OSM steps/footway-bridge ways (visually wrong per
  * BUGS.md #136, but graph-connected — that is the separate `coversRaised`/mezzanine job, not this one). The
  * EC3↔EC4 gap has NO OSM way crossing it and is closed by one `Region.stairways` entry in
- * `src/city/regions.json` (san-francisco region), as before — not touched again here.
+ * `bakery/lib/city-model/regions.json` (san-francisco region), as before — not touched again here.
  */
 import type { MeshBuilder } from '../../buildings.ts'
 import type { Fit } from '../fit.ts'

@@ -4,7 +4,7 @@
   "reads": {"fonts": "source:google-sign-fonts/*/*.ttf"},
   "writes": ["boards-*.png"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "repo:port/tools/chalk-boards.py"],
+  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "repo:runtime/tools/chalk-boards.py"],
   "programs": ["fribidi"],
   "python": ["PIL"]
 }

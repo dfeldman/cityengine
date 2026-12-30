@@ -5,7 +5,7 @@
  * Francisco bake spent hours being told 429 and 504 by servers run on donated hardware. Chicago and New York
  * are larger still. So: download a Geofabrik extract once (`npm run osm:fetch`), cut the city's box out of it
  * with osmium, and answer the bake's queries from that — the same JSON shape Overpass returns, written into
- * the same `tools/cache/` files, so nothing downstream knows the difference.
+ * the same `cache/` files, so nothing downstream knows the difference.
  *
  * The seam is `overpass()`/`overpassTiled()` in overpass.ts: they call in here first and fall back to the
  * network when there is no osmium, no extract covering the box, or a query this file does not understand.
@@ -19,7 +19,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } fr
 import { resolve } from 'node:path'
 import type { Bbox, LatLon, OsmNode, OsmRelation, OsmWay } from './overpass.ts'
 
-export const OSM_DIR = resolve(import.meta.dirname, 'cache', 'osm')
+export const OSM_DIR = resolve(import.meta.dirname, '..', 'cache', 'osm')
 const CUTS = resolve(OSM_DIR, 'cuts')
 
 /**
@@ -65,7 +65,7 @@ export function osmiumAvailable(): boolean {
   } catch { return false }
 }
 
-/** Every `.osm.pbf` in `tools/cache/osm/`, with its header box and vintage. Read once per process. */
+/** Every `.osm.pbf` in `cache/osm/`, with its header box and vintage. Read once per process. */
 let EXTRACTS: Extract[] | null = null
 export function extracts(): Extract[] {
   if (EXTRACTS) return EXTRACTS

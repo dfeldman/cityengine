@@ -11,7 +11,7 @@ src/city/geo.ts, origin 37.793, -122.412):
   - Three Gems, Turrell's skyspace (way/705001032), the sculpture garden's hedges (way/705001026 …), and the two
     sculptures placed by the model rather than the statue list (Pomodoro's sphere, node/9828842238).
 
-Everything is fetched from the OSM API once and cached in tools/cache/deyoung/.
+Everything is fetched from the OSM API once and cached in cache/deyoung/.
 
     python3 tools/deyoung/rings.py
 """
@@ -19,7 +19,7 @@ import json, math, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE = ROOT / 'tools/cache/deyoung'
+CACHE = ROOT / 'cache/deyoung'
 CACHE.mkdir(parents=True, exist_ok=True)
 
 R = 6378137.0

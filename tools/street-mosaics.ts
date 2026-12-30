@@ -5,7 +5,7 @@
  * become public/landmarks/paris-mosaics.json: [lat, lon, design, size, kind, osmId] rows. Only WHERE comes from OSM; every design
  * is our own (render/street-mosaics.ts draws them), none is a real artist's piece, so the artist tags are dropped.
  *
- *   osmium tags-filter tools/cache/osm/ile-de-france-latest.osm.pbf nwr/artwork_type=mosaic -o $T/m.pbf
+ *   osmium tags-filter cache/osm/ile-de-france-latest.osm.pbf nwr/artwork_type=mosaic -o $T/m.pbf
  *   osmium tags-filter ...pbf nwr/amenity=townhall -o $T/t.pbf ; osmium export -f geojsonseq (each) ; then (--walls adds the wall rows; off)
  *   node --experimental-strip-types tools/street-mosaics.ts $T/m.geojsonseq $T/t.geojsonseq
  */

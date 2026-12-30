@@ -13,8 +13,8 @@ class Split(unittest.TestCase):
     def test_checks(self):
         top = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, top)
-        os.makedirs(top + "/hand/src/city/regions")   # what a map in a region that nobody wrote anything of gets
-        with open(os.path.join(HERE, "../../src/city/regions.json"), encoding="utf-8") as f, open(top + "/hand/src/city/regions/default.json", "w") as to:
+        os.makedirs(top + "/hand/bakery/lib/city-model/regions")   # what a map in a region that nobody wrote anything of gets
+        with open(os.path.join(HERE, "../../bakery/lib/city-model/regions.json"), encoding="utf-8") as f, open(top + "/hand/bakery/lib/city-model/regions/default.json", "w") as to:
             json.dump(json.load(f)["default"], to)
         with open(top + "/job.json", "w") as f:
             json.dump({"in": {"hand": top + "/hand"}}, f)

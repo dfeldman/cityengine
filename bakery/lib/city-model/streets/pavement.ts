@@ -30,7 +30,7 @@ export function pavementFor(width: number): number {
  * paris-centre were at that 2.8 m floor. OSM's lane count describes the carriageway, so on a main road it is
  * kept whole, with the painted cycle lanes and parking strips the way's tags add, capped per class. Lesser streets
  * keep the old rule: a lane-tagged Marais street widened 3 m would push its pavements into the façades.
- * NEEDS A REBAKE of every Paris city to take effect (docs/ROAD-WIDTHS-PENDING.md).
+ * NEEDS A REBAKE of every Paris city to take effect (docs/archive/ROAD-WIDTHS-PENDING.md).
  */
 /** the classes whose tagged lanes/width are kept as the carriageway, and the widest each may come out, m */
 const MAIN_MAX: Record<string, number> = { primary: 18, primary_link: 9, secondary: 15, secondary_link: 8, tertiary: 12, tertiary_link: 7 }

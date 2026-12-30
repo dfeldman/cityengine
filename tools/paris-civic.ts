@@ -54,7 +54,7 @@ const MIN_AREA = 120
 // ---- OSM, by osmium
 const dir = mkdtempSync(resolve(tmpdir(), 'paris-civic-'))
 const box = '2.21,48.81,2.42,48.91'
-const pbf = resolve(ROOT, 'tools/cache/osm/ile-de-france-latest.osm.pbf')
+const pbf = resolve(ROOT, 'cache/osm/ile-de-france-latest.osm.pbf')
 execFileSync('osmium', ['extract', '-b', box, pbf, '-o', `${dir}/box.pbf`, '--overwrite'], { stdio: 'ignore' })
 execFileSync('osmium', ['tags-filter', `${dir}/box.pbf`, 'w/building', 'r/building', '-o', `${dir}/b.pbf`, '--overwrite'], { stdio: 'ignore' })
 execFileSync('osmium', ['export', `${dir}/b.pbf`, '-f', 'geojsonseq', '-o', `${dir}/b.geojsonseq`, '--overwrite', '--add-unique-id=type_id', '--geometry-types=polygon'], { stdio: 'ignore' })
@@ -111,7 +111,7 @@ const apurAt = (lon: number, lat: number): ApurRow | null => {
 }
 
 // ---- the streets, from the bake
-const pkg = JSON.parse(readFileSync(resolve(ROOT, 'tools/cache/bake/paris-centre/package.json'), 'utf8')) as {
+const pkg = JSON.parse(readFileSync(resolve(ROOT, 'cache/bake/paris-centre/package.json'), 'utf8')) as {
   edges: { points: number[]; foot?: boolean; tunnel?: boolean; bridge?: boolean; width: number }[]
   buildings: { id: number; height?: number; levels?: number }[]
 }

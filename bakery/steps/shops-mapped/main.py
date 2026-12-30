@@ -2,7 +2,7 @@
 import os
 import job, shops
 
-pb = shops.script("port/tools/poi-bake.py")
+pb = shops.script("runtime/tools/poi-bake.py")
 shops.prepare(pb)
 places = os.listdir(job.folder("overture")) if job.has("overture") else []
 if bool(places) == ("overture-places" in job.params["without"]):

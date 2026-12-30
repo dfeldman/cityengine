@@ -16,7 +16,7 @@
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
-import STYLES from '../src/city/styles.json' with { type: 'json' }
+import STYLES from '../runtime/data/buildings/styles.json' with { type: 'json' }
 
 const ROOT = resolve(import.meta.dirname, '..')
 const arg = (n: string, f = ''): string => (process.argv.find((a) => a.startsWith(`--${n}=`)) ?? `=${f}`).split('=').slice(1).join('=')

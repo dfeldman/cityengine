@@ -36,7 +36,7 @@ TT_CACHE = TT / 'cache' / 'deciduousgen'
 # the conifers' own textures: Monterey cypress and Monterey pine are conifers and take their bark and their
 # needle pages from Trail Trainer's conifergen, not from the broadleaf cache (see `CONIFER_BARKS`)
 TT_CONIFER = TT / 'cache' / 'conifergen'
-CACHE = HERE.parent / 'cache' / 'sftrees'
+CACHE = HERE.parents[1] / 'cache' / 'sftrees'
 OWN_BARKS = {'plane', 'gum', 'ficus'}
 CONIFER_BARKS = {'cedar', 'knotted', 'pine', 'fir', 'spruce_bark'}
 

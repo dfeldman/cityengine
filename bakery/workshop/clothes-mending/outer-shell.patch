@@ -1,7 +1,7 @@
-diff --git a/port/tools/people/cast-mend.cpp b/port/tools/people/cast-mend.cpp
+diff --git a/runtime/tools/people/cast-mend.cpp b/runtime/tools/people/cast-mend.cpp
 index ea266a22..cc88e988 100644
---- a/port/tools/people/cast-mend.cpp
-+++ b/port/tools/people/cast-mend.cpp
+--- a/runtime/tools/people/cast-mend.cpp
++++ b/runtime/tools/people/cast-mend.cpp
 @@ -1,7 +1,7 @@
 -// cast-mend.cpp: mend.hpp on a finished cast.bin.  cast-mend IN OUT [3,17,…]   (only those people; the others stay byte for byte)
 +// cast-mend.cpp: mend.hpp on a finished cast.bin.  cast-mend IN OUT [3,17,…]   (only those people; the others stay byte for byte; MEND_SOFT=1: no cloth is cut; MEND_HIDDEN=hidden.bin: what is hidden is bound under its cover, bind.hpp; MEND_MARKS=file: the marks of what came out)
@@ -13,10 +13,10 @@ index ea266a22..cc88e988 100644
 -  if (!mend::file(raw, only)) return 1; uLongf zn = compressBound(raw.size()); std::vector<uint8_t> o(zn); compress2(o.data(), &zn, raw.data(), raw.size(), 9); z[0] = (uint32_t)raw.size(); z[1] = (uint32_t)zn; std::ofstream f(v[2], std::ios::binary); f.write((char*)z, 8); f.write((char*)o.data(), (long)zn); printf("%s: %.1f MB\n", v[2], zn / 1e6); return f ? 0 : 1; }
 +int main(int c, char** v) { if (c < 3) return 1; mend::cuts = !getenv("MEND_SOFT"); std::ifstream i(v[1], std::ios::binary); std::stringstream s; s << i.rdbuf(); const std::string b = s.str(); uint32_t z[2]; std::memcpy(z, b.data(), 8); std::vector<uint8_t> raw(z[0]); uLongf n = z[0]; if (uncompress(raw.data(), &n, (const Bytef*)b.data() + 8, z[1]) != Z_OK) return 1; std::vector<int> only; if (c > 3) { std::stringstream l(v[3]); std::string t; while (std::getline(l, t, ',')) only.push_back(atoi(t.c_str())); }
 +  std::vector<uint8_t> hid; if (const char* h = getenv("MEND_HIDDEN")) { std::ifstream f(h, std::ios::binary); hid.assign(std::istreambuf_iterator<char>(f), {}); if (hid.empty()) { printf("no %s\n", h); return 1; } } std::vector<uint8_t> left; const char* lf = getenv("MEND_MARKS"); if (!mend::file(raw, only, true, hid, lf ? &left : nullptr)) return 1; if (lf) { std::ofstream f(lf, std::ios::binary); f.write((char*)left.data(), (long)left.size()); } uLongf zn = compressBound(raw.size()); std::vector<uint8_t> o(zn); compress2(o.data(), &zn, raw.data(), raw.size(), 9); z[0] = (uint32_t)raw.size(); z[1] = (uint32_t)zn; std::ofstream f(v[2], std::ios::binary); f.write((char*)z, 8); f.write((char*)o.data(), (long)zn); printf("%s: %.1f MB\n", v[2], zn / 1e6); return f ? 0 : 1; }
-diff --git a/port/tools/people/dress-bake.cpp b/port/tools/people/dress-bake.cpp
+diff --git a/runtime/tools/people/dress-bake.cpp b/runtime/tools/people/dress-bake.cpp
 index f152357f..cfa3ef9d 100644
---- a/port/tools/people/dress-bake.cpp
-+++ b/port/tools/people/dress-bake.cpp
+--- a/runtime/tools/people/dress-bake.cpp
++++ b/runtime/tools/people/dress-bake.cpp
 @@ -15,10 +15,11 @@
  #include <atomic>
  #include <memory>
@@ -39,7 +39,7 @@ index f152357f..cfa3ef9d 100644
 -  for (auto& t : g.t) { T q = {to[t[0]], to[t[1]], to[t[2]]}; if (q[0] != q[1] && q[1] != q[2] && q[0] != q[2]) m.t.push_back(q); } Mesh s = simplify(m, target); g.v.clear(); for (auto& v : s.v) g.v.push_back({{v.p[0], v.p[1], v.p[2]}, {v.n[0], v.n[1], v.n[2]}, {v.uv[0], v.uv[1]}, v.c[1], v.c[0]}); g.t.assign(s.t.begin(), s.t.end()); }
 +  Mesh m; std::vector<int> cnt(g.mats.size()); for (auto& t : g.t) cnt[g.v[t[0]].mat]++; std::map<std::array<int, 4>, int> snap; std::vector<int> to(g.v.size()); for (size_t i = 0; i < g.v.size(); i++) { auto& q = g.v[i]; V v = {}; for (int e = 0; e < 3; e++) v.p[e] = q.p[e], v.n[e] = q.n[e]; v.uv[0] = q.uv[0]; v.uv[1] = q.uv[1]; v.c[1] = (uint8_t)q.mat; v.c[0] = (uint8_t)q.group; v.deep = q.deep; v.inward = q.inward; if (!g.mats[q.mat].cloth && cnt[q.mat] > 300) { const float G = .004f; std::array<int, 4> k = {(int)std::lround(q.p[0] / G), (int)std::lround(q.p[1] / G), (int)std::lround(q.p[2] / G), q.mat}; auto r = snap.emplace(k, (int)m.v.size()); if (!r.second) { to[i] = r.first->second; continue; } } to[i] = (int)m.v.size(); m.v.push_back(v); }
 +  for (auto& t : g.t) { T q = {to[t[0]], to[t[1]], to[t[2]]}; if (q[0] != q[1] && q[1] != q[2] && q[0] != q[2]) m.t.push_back(q); } Mesh s = simplify(m, target); g.v.clear(); for (auto& v : s.v) g.v.push_back({{v.p[0], v.p[1], v.p[2]}, {v.n[0], v.n[1], v.n[2]}, {v.uv[0], v.uv[1]}, v.c[1], v.c[0], v.deep, v.inward}); g.t.assign(s.t.begin(), s.t.end()); }
- static const std::string OUT = "build/people-dress/", SRC = getenv("PEOPLE_SRC") ? getenv("PEOPLE_SRC") : "/Users/dfeldman/cityengine/research/teststreet/";
+ static const std::string OUT = "build/people-dress/", SRC = getenv("PEOPLE_SRC") ? getenv("PEOPLE_SRC") : "/Users/dfeldman/cityengine/local/research/teststreet/";
  static int wearOf(const std::string& n) { auto has = [&](std::initializer_list<const char*> l) { for (auto* q : l) if (n.find(q) != std::string::npos) return true; return false; }; return has({"casualsuit05", "glass"}) ? W_NONE : has({"swim_shorts", "trunks", "short_jeans"}) ? W_SKIRT : has({"visor"}) ? W_HAT : has({"swimsuit", "one_piece"}) ? W_DRESS : has({"boots", "shoes", "sneakers", "flats"}) ? W_SHOES : has({"hat", "fedora"}) ? W_HAT : has({"jeans_suit", "cowboy"}) ? W_SHIRT : has({"denim", "jeans"}) && !has({"casual_suit"}) ? W_DENIM : has({"dress"}) ? W_DRESS : has({"coat", "jacket", "outwear", "blazer"}) ? W_COAT : has({"suit", "pants", "trousers"}) ? W_SUIT : has({"skirt"}) && !has({"shirt"}) ? W_SKIRT : W_SHIRT; }
  static bool oneCloth(const std::string& f) { for (auto* q : {"boots", "jeans", "knitted", "fisherman", "winter_coat", "wool_pants", "trousers", "t-shirt", "skirt", "shift_dress", "flats", "female_sweater"}) if (f.find(q) != std::string::npos && f.find("casual") == std::string::npos) return true; return false; }      // one dye all over: its lighter threads are not a pattern
 @@ -86,7 +87,13 @@ int main(int argc, char** argv) { if (getenv("PEOPLE_MH")) ak::assetRootRef() =
@@ -75,10 +75,10 @@ index f152357f..cfa3ef9d 100644
    for (auto& f : file) fwrite(f.data(), 1, f.size(), o);
    fclose(o); { FILE* q = fopen((OUT + "people.bin").c_str(), "rb"); fseek(q, 0, SEEK_END); size_t n = ftell(q); rewind(q); std::vector<uint8_t> raw(n); fread(raw.data(), 1, n, q); fclose(q); uLongf zn = compressBound(n); std::vector<uint8_t> z(zn); compress2(z.data(), &zn, raw.data(), n, 9); q = fopen((OUT + "people.bin").c_str(), "wb"); uint32_t head[2] = {(uint32_t)n, (uint32_t)zn}; fwrite(head, 4, 2, q); fwrite(z.data(), 1, zn, q); fclose(q); printf("people.bin %.1f MB, packed %.1f MB\n", n / 1e6, zn / 1e6); }      // packed: two sizes, then zlib
    printf("%d layers, %zu cuts\n", L, cells.size());
-diff --git a/port/tools/people/mend.hpp b/port/tools/people/mend.hpp
+diff --git a/runtime/tools/people/mend.hpp b/runtime/tools/people/mend.hpp
 index c11a18b2..c14c34c8 100644
---- a/port/tools/people/mend.hpp
-+++ b/port/tools/people/mend.hpp
+--- a/runtime/tools/people/mend.hpp
++++ b/runtime/tools/people/mend.hpp
 @@ -10,6 +10,7 @@ namespace mend {
  using namespace geo::cast;
  constexpr float ABOVE = .05f, BELOW = .025f, UNDER_BY[3] = {.007f, .010f, .014f}, SAME_WAY = .3f, SPOT = 5000, SEWN = 1.1f, RIM = .003f;      // m: how far over a layer its cover may lie, how far a layer may have slipped through it; how deep it goes under (per level); cosine; 1/m; joints less apart than this (0..2) are one seam; rims so near are sewn
@@ -143,10 +143,10 @@ index c11a18b2..c14c34c8 100644
    if (at != raw.size()) { printf("mend: %zu of %zu bytes read\n", at, raw.size()); return false; } raw = o; return true;
  }
  }  // namespace mend
-diff --git a/port/tools/people/outfit.hpp b/port/tools/people/outfit.hpp
+diff --git a/runtime/tools/people/outfit.hpp b/runtime/tools/people/outfit.hpp
 index 21720169..5b82d3e0 100644
---- a/port/tools/people/outfit.hpp
-+++ b/port/tools/people/outfit.hpp
+--- a/runtime/tools/people/outfit.hpp
++++ b/runtime/tools/people/outfit.hpp
 @@ -6,7 +6,8 @@
  #include "json.hpp"
  namespace outfit {
@@ -204,10 +204,10 @@ index 21720169..5b82d3e0 100644
 +  home(); return o;
  }
  }  // namespace outfit
-diff --git a/port/tools/people/people-bake.cpp b/port/tools/people/people-bake.cpp
+diff --git a/runtime/tools/people/people-bake.cpp b/runtime/tools/people/people-bake.cpp
 index bc8dd8ff..c8ca82c4 100644
---- a/port/tools/people/people-bake.cpp
-+++ b/port/tools/people/people-bake.cpp
+--- a/runtime/tools/people/people-bake.cpp
++++ b/runtime/tools/people/people-bake.cpp
 @@ -72,7 +72,8 @@ static Clip kit(ak::AvatarRig& av, const char* clip, const char* name, int kind,
    for (int f = 0; f < frames; f++) { std::vector<M3> r(NB); for (int j = 0; j < NB; j++) { const float* M = &b.data[(size_t)(f * 22 + j) * 16]; for (int a = 0; a < 3; a++) for (int e = 0; e < 3; e++) r[j].m[a * 3 + e] = M[e * 4 + a]; if (!j) { P3 p = mocap::mulv(r[0], REF[0]); c.root.push_back({p[0] + M[12], p[1] + M[13], p[2] + M[14]}); } r[j] = mocap::tidy(r[j]); } R.push_back(r); }
    if (kind == 4) { for (auto& r : c.root) r[1] = 0; } if (kind == 3) c.stride = JOG * c.secs; feet(c, R); if (kind == 4) for (auto& r : c.root) r[1] = 0; for (auto& r : R) for (auto& m : r) c.q.push_back(quat(m)); return c;
@@ -234,11 +234,11 @@ index bc8dd8ff..c8ca82c4 100644
    double jpg = 0; for (int l = 0; l < 300; l++) for (const char* s : {"_c.jpg", "_a.jpg"}) std::filesystem::remove(OUT + "p" + std::to_string(l) + s); for (uint32_t l = 0; l < h[4]; l++) for (const char* s : {"_c.jpg", "_a.jpg"}) { std::string n = "p" + std::to_string(l) + s; if (!std::filesystem::exists(DRESS + n)) continue; std::filesystem::copy_file(DRESS + n, OUT + n, std::filesystem::copy_options::overwrite_existing); jpg += std::filesystem::file_size(OUT + n); }
    printf("cast.bin %.1f MB (%.1f raw), %u layers %.1f MB\n", zn / 1e6, file.size() / 1e6, h[4], jpg / 1e6);
  }
-diff --git a/port/tools/people/seen.hpp b/port/tools/people/seen.hpp
+diff --git a/runtime/tools/people/seen.hpp b/runtime/tools/people/seen.hpp
 new file mode 100644
 index 00000000..94644948
 --- /dev/null
-+++ b/port/tools/people/seen.hpp
++++ b/runtime/tools/people/seen.hpp
 @@ -0,0 +1,131 @@
 +#pragma once
 +// seen.hpp: of an outfit at full detail only what somebody can see is kept, before dress-bake.cpp thins it. Every cloth comes as a double sheet (outside and lining a hair apart), often over a second garment; thinned together the sheets
@@ -371,11 +371,11 @@ index 00000000..94644948
 +  printf("  %s: %.2f m2 of cloth, single sheets %.2f, seen at rest %.2f (specks %.3f), with poses %.2f (specks %.3f), kept %.2f; %zu -> %zu triangles\n", name, all, single, s0, g0, s1, g1, kept, NC, left); return {NC, left};
 +}
 +}  // namespace seen
-diff --git a/port/tools/people/bind.hpp b/port/tools/people/bind.hpp
+diff --git a/runtime/tools/people/bind.hpp b/runtime/tools/people/bind.hpp
 new file mode 100644
 index 00000000..94ad19c2
 --- /dev/null
-+++ b/port/tools/people/bind.hpp
++++ b/runtime/tools/people/bind.hpp
 @@ -0,0 +1,41 @@
 +#pragma once
 +// bind.hpp: cloth that lies hidden under other cloth cannot come through it (included by mend.hpp, called by mend::file as the very last step, per level, on the mesh as the game draws it).

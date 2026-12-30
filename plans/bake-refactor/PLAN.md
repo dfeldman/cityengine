@@ -2,11 +2,11 @@
 
 Draft 3, 29 December 2026, with the owner's decisions (§14). **Work has begun, in [`bakery/`](../../bakery/README.md).**
 
-> **Where the work happens (owner, 29 December 2026).** The new bake lives in its own directory, **`bakery/`**, on the branch `port-traced`, in the same checkout as the C++ game. **No other branch and no other worktree is used for it.** The two are made side by side and will become the new combined system; `bakery/` will in the end replace the old bake (`tools/bake.ts`, `port/tools/postbake.py` and the scripts round them). Until then the old bake stays as it is and keeps working, and the bakery does not write into the game's folders unless told to. This also lifts the earlier order "only after the runtime is at 100 %".
+> **Where the work happens (owner, 29 December 2026).** The new bake lives in its own directory, **`bakery/`**, on `master` (until 30 December 2026: `port-traced`), in the same checkout as the C++ game. **No other branch and no other worktree is used for it.** The two are made side by side and will become the new combined system; `bakery/` will in the end replace the old bake (`tools/bake.ts`, `runtime/tools/postbake.py` and the scripts round them). Until then the old bake stays as it is and keeps working, and the bakery does not write into the game's folders unless told to. This also lifts the earlier order "only after the runtime is at 100 %".
 
 Written from a reading of the code; no bake was run for it. Line numbers are `tools/bake.ts` in the worktree `port-traced` (3bfecd01).
-- [TODAY-1.md](TODAY-1.md), [TODAY-2.md](TODAY-2.md): every phase of today's `bake()` with what it reads and changes.
-- [port/BAKE-CHOICES.md](../../port/BAKE-CHOICES.md): the 37 places where it asks which city it is in.
+- [TODAY-1.md](../../docs/archive/plans/bake-refactor/TODAY-1.md), [TODAY-2.md](../../docs/archive/plans/bake-refactor/TODAY-2.md): every phase of today's `bake()` with what it reads and changes.
+- [docs/archive/runtime/BAKE-CHOICES.md](../../docs/archive/runtime/BAKE-CHOICES.md): the 37 places where it asks which city it is in.
 
 Words: a **step** is one program with declared inputs and outputs. A **product** is a named result that steps make and read. A **recipe** is a city's list of steps. We say "bake", never "build", because buildings are something else here.
 
@@ -44,7 +44,7 @@ Words: a **step** is one program with declared inputs and outputs. A **product**
 **Shape**
 - `bake()` is one function of about 5,400 lines. Some 28 passes write street heights, about 20 write the fine ground.
 - Ground and streets form a loop: streets are levelled from the ground, the ground is carved to the streets, the streets are lifted again.
-- The rest is scattered: `postbake.py`, about 40 bake, pack and table-making scripts in `port/tools`, `tools/river.ts` by hand, jobs on ml1 and the builder. Nothing knows the order between them. The game reads the output of all of them.
+- The rest is scattered: `postbake.py`, about 40 bake, pack and table-making scripts in `runtime/tools`, `tools/river.ts` by hand, jobs on ml1 and the builder. Nothing knows the order between them. The game reads the output of all of them.
 - About 90 environment variables can change the result; none is recorded.
 
 **Faults found while reading** (each disappears in the new design; none is fixed now)
@@ -64,7 +64,7 @@ Words: a **step** is one program with declared inputs and outputs. A **product**
 
 **Assets**
 - 1,916 binary files are in Git, 432 MB (194 MB are reference photos in `docs/landmarks/refs`).
-- `tools/cache` holds irreplaceable downloads, paid AI answers, bake backups and scratch in one folder.
+- `cache` holds irreplaceable downloads, paid AI answers, bake backups and scratch in one folder.
 - Generated lists sit among hand-written ones: `places/foot-low.json` and `places/building-labels.json` are written by tools.
 
 ---
@@ -77,7 +77,7 @@ Words: a **step** is one program with declared inputs and outputs. A **product**
 |---|---|---|
 | Runner, step code, product types | `bakery/runner/`, `bakery/steps/<name>/`, `bakery/types/` | yes |
 | Recipes, for cities and test areas | `bakery/recipes/<map>.json` | yes |
-| City, region and language data, zones, fixes | `port/data/...` (as now) | yes |
+| City, region and language data, zones, fixes | `runtime/data/...` (as now) | yes |
 | Source list (URL, licence, date, hash) | `bakery/sources/*.json` | yes, text only |
 | Made-asset lists | assetmgr indexes, `indexes/` | yes, text only |
 | Release list | `bakery/releases.jsonl` | yes |
@@ -108,7 +108,7 @@ A folder with a `step.json` and the code, in any language:
 - **Undeclared reads are errors.** A strict mode (macOS `sandbox-exec`, Linux `bwrap`) lets the step read only its inputs, its code and its tools. It runs whenever a step changes and before every release.
 - **Tools are inputs too**: versions of Node, Python packages, osmium, the C++ compiler and Blender are part of the key. Fonts come from the store; today `letters-bake.py` uses the Mac's own.
 - **Code hash**: for TypeScript the bundled file, for Python the modules it imports, for C++ the sources and headers the compiler lists. The runner works these out and complains if `code` disagrees.
-- **C++ steps** link `port/geo`, for work that needs the game's own rules. A game change reruns such a step only if a file it includes changed, and what follows only if its output changed.
+- **C++ steps** link `runtime/geo`, for work that needs the game's own rules. A game change reruns such a step only if a file it includes changed, and what follows only if its output changed.
 
 ### 3.3 A recipe
 
@@ -240,11 +240,11 @@ There is no loop between roads and buildings: widths need only building outlines
 | `ride-graph` | 7110, `rides.ts` |
 | `far-city`, `landmark-where`, `river`, `city-list` | four child or manual tools |
 | `profile`, `words`, `places` | `postbake.py` |
-| `upper-ground`, `land`, `ad-plan`, `foot-low` | C++ on ml1 or the builder; their results are committed or lie in `port/build/live` |
-| `pictures`, `models`, `people`, `cars`, `sounds`, `signs`, `surfaces-scanned`, `shaders` | pack scripts in `port/tools` and `tools` |
+| `upper-ground`, `land`, `ad-plan`, `foot-low` | C++ on ml1 or the builder; their results are committed or lie in `runtime/build/live` |
+| `pictures`, `models`, `people`, `cars`, `sounds`, `signs`, `surfaces-scanned`, `shaders` | pack scripts in `runtime/tools` and `tools` |
 | `packs`, `web` | `build-packs.py`, `web-pack.py`, `files.py` |
 
-The game's declared files (`port/data/files/*.json`) stay the list of what a release must hold: a declared file that no step makes is an error, and so is a made file that nobody declares.
+The game's declared files (`runtime/data/files/*.json`) stay the list of what a release must hold: a declared file that no step makes is an error, and so is a made file that nobody declares.
 
 ### Product types
 Each has a short written format and a checker in `bakery/types/`. Two basic forms, readable from all three languages without a library: **records**, one JSON object a line, sorted by name; and **grids**, raw little-endian numbers with a small JSON header. Measures are rounded (1 cm for positions and heights) where they leave a step, so that a last-digit difference between machines does not travel.
@@ -275,7 +275,7 @@ Each has a short written format and a checker in `bakery/types/`. Two basic form
 | `bml` | reserved for the modelling language; the record then names a spec file |
 | `landmark` | names a C++ builder |
 
-- **Attributes** replace Paris's "dress", San Francisco's appearance answers and hand looks with one vocabulary, `port/data/attributes/building.json`: name, type, allowed values, what it means. Order of who wins: hand, landmark file, label from a photo, city record, OSM tag, zone, region. `from` keeps the answer, so `bake why b72055805` can say it.
+- **Attributes** replace Paris's "dress", San Francisco's appearance answers and hand looks with one vocabulary, `runtime/data/attributes/building.json`: name, type, allowed values, what it means. Order of who wins: hand, landmark file, label from a photo, city record, OSM tag, zone, region. `from` keeps the answer, so `bake why b72055805` can say it.
 - The labels are **made assets** (Haiku read photos: 10,605 Paris buildings). The guesses for the other buildings (`tools/appearance/impute.py`, a trained model with seeded draws) can differ between library versions: treat them as a made asset too.
 - **Landmarks come last.** Today their files are read while base buildings are made, so adding one can change that layer. In the new order `buildings/plan` ignores them; claims are laid over it when tiles are written. That is what makes them cheap.
 - **Landmarks and the game version.** A step lists the builders in the C++ sources. The manifest says which the bake needs. A missing one fails the check; the game can also say "this map needs a newer app".
@@ -388,12 +388,12 @@ The runner is our own, in Python with the standard library only. I looked at the
 The plan does not solve these, but makes room for it:
 
 - `levels` and `surfaces` are products with written types, so a better method replaces a step, not 28 passes.
-- Seine study §6 (`docs/SEINE-MULTILEVEL.md`) already describes that method: the ground is only open ground and may have holes; all streets are solved together; decks, walls and lids follow from height over ground.
-- `surfaces` becomes the one answer to "what can I stand on here". `port/SURFACES.md` counts three terrains and a street height kept in three places today.
+- Seine study §6 (`docs/archive/SEINE-MULTILEVEL.md`) already describes that method: the ground is only open ground and may have holes; all streets are solved together; decks, walls and lids follow from height over ground.
+- `surfaces` becomes the one answer to "what can I stand on here". `runtime/SURFACES.md` counts three terrains and a street height kept in three places today.
 - First, today's code goes in **as it is**, as one large step. Its middle (3599-4466) shares objects by identity and should not be cut before it is replaced.
 
 ### What the game needs from surfaces (from the runtime's side, 29 December 2026)
-Measured in `port/SURFACES.md`; the game reads `post/surfaces.bin` (`port/geo/surfaces/file.hpp`). For the levels work, not for the refactor. The format does not change without telling the runtime's side first.
+Measured in `runtime/SURFACES.md`; the game reads `post/surfaces.bin` (`runtime/geo/surfaces/file.hpp`). For the levels work, not for the refactor. The format does not change without telling the runtime's side first.
 - **Plazas**: a street's edge and the plaza's plane agree at the kerb. Today carriageways stand up to 0.9 m over the squares they cross, and 867 large paved areas of Paris are no planes.
 - **Holes**: ring, floor height, and whether closed for wheels but open to the eye (glass above). A hole is then no longer also a pit in `terrainTweaks`.
 - **Decks and tunnels**: ribbons that meet the street at the same height at both ends, clear height for tunnels (a bus needs 4.5 m), and explicit mouths.
@@ -411,7 +411,7 @@ Wanted by the owner (29 December 2026), who leans towards making it **after** th
 - A better source somewhere (PLATEAU in Japan, lidar in Canada) gets its own pass and its own small real area.
 
 ### Later: tiles, bake and game redesigned together
-The owner wants this for a clearer split of concerns, but **only after both the bake and the game are modular**. Until then no format change, and placement rules stay where they are. Study: [LATER-TILES.md](LATER-TILES.md) (one "structure" object per bridge, deck or tunnel; places of kiosks, benches and the like baked as kind, x, z, yaw, seed; four tile fields that no C++ reads).
+The owner wants this for a clearer split of concerns, but **only after both the bake and the game are modular**. Until then no format change, and placement rules stay where they are. Study: [LATER-TILES.md](../../todo/TILES-LATER.md) (one "structure" object per bridge, deck or tunnel; places of kiosks, benches and the like baked as kind, x, z, yaw, seed; four tile fields that no C++ reads).
 
 The owner's reasons to decide something while the game runs, as passed on by the runtime session (its notes in brackets):
 1. There are very many of them, or it equals the ground, like most heights.
@@ -497,6 +497,6 @@ Each phase leaves a bake that works. **Rule for phases 1 to 4: same files as bef
 4. **Git history stays as it is.**
 5. **Sources are copied to R2, and every input file has a stored hash** (§7).
 6. **Montréal is a small test area** at the end of phase 4, not planned for shipping (§12).
-7. **The work is done in `bakery/` on the branch `port-traced`**, beside the C++ game, with no branch or worktree of its own (see the top).
+7. **The work is done in `bakery/` on `master`**, beside the C++ game, with no branch or worktree of its own (see the top).
 
 Still open: the licences for Tokyo's data (§12).

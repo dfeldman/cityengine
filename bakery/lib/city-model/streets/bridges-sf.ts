@@ -145,7 +145,7 @@ export const BAY_BRIDGE_DECKS: DeckDecl[] = [
   EAST_SPAN,
 ]
 
-// ---------------------------------------------------------------- Salesforce Park (docs/SALESFORCE-PARK.md)
+// ---------------------------------------------------------------- Salesforce Park (docs/archive/SALESFORCE-PARK.md)
 /** the Transit Center's half-length along its axis (way/542375290: 438 m) and the park deck's height over its base */
 export const TRANSBAY_HALF = 219
 export const TRANSBAY_DECK = 21

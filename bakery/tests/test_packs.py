@@ -8,7 +8,7 @@ sys.dont_write_bytecode = True
 sys.path[:0] = [os.path.join(BAKERY, "runner"), os.path.join(BAKERY, "lib")]
 import bakes, credits, engine, publish, recipes, store, zips
 
-TOOLS = ["port/tools/" + n for n in ("files.py", "files_rules.py", "files_web.py", "build-packs.py", "web-pack.py", "not-free-models.json")] + ["port/engine/tools/tex-pack.py"]
+TOOLS = ["runtime/tools/" + n for n in ("files.py", "files_rules.py", "files_web.py", "build-packs.py", "web-pack.py", "not-free-models.json")] + ["runtime/engine/tools/tex-pack.py"]
 STEPS = ("pack-lists", "packs", "web-lists", "web", "test-packs", "test-web")
 POST = "public/cities/x/post/"
 DECLARED = [
@@ -16,8 +16,8 @@ DECLARED = [
     {"name": "all-notes", "path": "public/notes/*.json", "pack": "shared", "when": "start"},
     {"name": "post", "path": [POST.replace("/x/", "/{city}/") + n for n in ("profile.json", "words.json")], "pack": "city", "when": "start"},
     {"name": "fine", "path": ["public/fine.png", "public/wall.png"], "pack": "city", "level": "advanced"},
-    {"name": "only-web", "path": "port/build/shader.json", "pack": "web", "made": True},
-    {"name": "page", "path": "port/page.html", "pack": "page"},
+    {"name": "only-web", "path": "runtime/build/shader.json", "pack": "web", "made": True},
+    {"name": "page", "path": "runtime/page.html", "pack": "page"},
 ]
 
 
@@ -36,12 +36,12 @@ class Kitchen(unittest.TestCase):
         shutil.copy(os.path.join(BAKERY, "recipes/packs-standard.json"), self.folder("bakery/recipes"))
         self.store = store.Store(self.repo + "/store")
         self.addCleanup(self.store.db.close)
-        self.file("port/data/files/all.json", {"files": DECLARED})
-        self.file("port/data/cities/x/city.json", {"name": "X", "title": "The X", "shot": "ex"})
+        self.file("runtime/data/files/all.json", {"files": DECLARED})
+        self.file("runtime/data/cities/x/city.json", {"name": "X", "title": "The X", "shot": "ex"})
         self.file(POST + "profile.json", {"id": "r"})
         self.file(POST + "words.json", {"from": "the checkout"})
         for n, text in (("public/wall.png", "wall"), ("public/fine.png", "fine"), ("public/notes/a.json", '{"a": 1}' * 50), ("public/notes/b.json", "{}"),
-                        ("port/build/shader.json", "{}"), ("port/page.html", "page")):
+                        ("runtime/build/shader.json", "{}"), ("runtime/page.html", "page")):
             self.file(n, text)
         self.file("bakery/steps/words/step.json", {"name": "words", "does": "a test", "reads": {"d": "data:cities/{data}/city.json"}, "writes": ["words.json"],
                                                    "run": ["python3", "main.py"], "code": ["main.py"]})
@@ -75,16 +75,16 @@ class Kitchen(unittest.TestCase):
         self.bake("x")
         self.assertEqual(said(), "a bake")
         self.assertTrue([p for p in self.engine.inputs.used if p.startswith("bake:x-1-") and p.endswith("words.json")])
-        self.file("port/data/cities/x/city.json", {"name": "Y"})
+        self.file("runtime/data/cities/x/city.json", {"name": "Y"})
         with self.assertRaisesRegex(SystemExit, "bake x first"):
             self.bake("shared")
 
     def index(self, bake):
-        with open(self.store.object(bake["files"]["port/build/site/packs/index.json"])) as f:
+        with open(self.store.object(bake["files"]["runtime/build/site/packs/index.json"])) as f:
             return {p["id"]: p for p in json.load(f)["packs"]}
 
     def zip(self, bake, id):
-        z = zipfile.ZipFile(self.store.object(bake["files"]["port/build/site/packs/" + self.index(bake)[id]["file"]]))
+        z = zipfile.ZipFile(self.store.object(bake["files"]["runtime/build/site/packs/" + self.index(bake)[id]["file"]]))
         self.addCleanup(z.close)
         return z
 
@@ -129,7 +129,7 @@ class Kitchen(unittest.TestCase):
         self.assertTrue(any("no" in g for g in credits.credits(self.store, b)["gaps"]))
 
     def test_old_tiles_do_not_mix_with_new_ones(self):
-        self.file("port/data/files/tiles.json", {"files": [{"name": "tiles", "path": "public/cities/{city}/post/*_*.json", "pack": "city"}]})
+        self.file("runtime/data/files/tiles.json", {"files": [{"name": "tiles", "path": "public/cities/{city}/post/*_*.json", "pack": "city"}]})
         self.file(POST + "1_1.json", "old")
         self.file(POST + "9_9.json", "old, and gone from the new bake")
         self.assertIn(POST + "9_9.json", self.zip(self.bake(), "ex-basic").namelist())
@@ -143,21 +143,21 @@ class Kitchen(unittest.TestCase):
 
     def test_an_old_bake_of_a_map_stops_it(self):
         self.bake("x")
-        self.file("port/data/cities/x/city.json", {"name": "Y"})
+        self.file("runtime/data/cities/x/city.json", {"name": "Y"})
         with self.assertRaisesRegex(SystemExit, "bake x first"):
             self.bake()
 
     def test_an_entry_of_a_table_is_no_missing_file(self):
-        self.file("bakery/steps/words/step.json", {"name": "words", "does": "a test", "reads": {"d": "data:cities/{data}/city.json", "h": "hand:src/city/regions.json#{region}"},
+        self.file("bakery/steps/words/step.json", {"name": "words", "does": "a test", "reads": {"d": "data:cities/{data}/city.json", "h": "hand:bakery/lib/city-model/regions.json#{region}"},
                                                    "writes": ["words.json"], "run": ["python3", "main.py"], "code": ["main.py"]})
-        self.file("port/data/cities/x/maps/x.json", {"id": "x", "region": "land"})
-        self.file("src/city/regions.json", {"land": {"b": 1, "a": "é"}, "sea": {}})
+        self.file("runtime/data/cities/x/maps/x.json", {"id": "x", "region": "land"})
+        self.file("bakery/lib/city-model/regions.json", {"land": {"b": 1, "a": "é"}, "sea": {}})
         self.bake("x")
         self.bake()
-        self.file("src/city/regions.json", {"land": {"b": 1, "a": "é"}, "sea": {"new": 1}})
+        self.file("bakery/lib/city-model/regions.json", {"land": {"b": 1, "a": "é"}, "sea": {"new": 1}})
         self.bake()
         for table in ({"land": {"b": 2}}, {"sea": {}}):
-            self.file("src/city/regions.json", table)
+            self.file("bakery/lib/city-model/regions.json", table)
             with self.assertRaisesRegex(SystemExit, "bake x first"):
                 self.bake()
 
@@ -200,7 +200,7 @@ class Kitchen(unittest.TestCase):
             with gzip.open(f"{to}/g/files/{name}", "rt") as f:
                 return f.read()
         rows = {k: (int(size), n) for name in (head["all"], head["maps"]["x"]["paths"], head["maps"]["x"]["tiles"]) for size, n, k in (l.split(" ", 2) for l in read(name).splitlines())}
-        self.assertEqual(sorted(rows), sorted(["port/build/shader.json", "public/fine.png", "public/notes/a.json", "public/notes/b.json", "public/wall.png", POST + "profile.json", POST + "words.json"]))
+        self.assertEqual(sorted(rows), sorted(["runtime/build/shader.json", "public/fine.png", "public/notes/a.json", "public/notes/b.json", "public/wall.png", POST + "profile.json", POST + "words.json"]))
         self.assertEqual(read(rows["public/notes/b.json"][1]), '{"made in": "/x"}')
         self.assertEqual(head["maps"]["x"]["start"], [rows[k][1] for k in ("public/notes/a.json", "public/notes/b.json", POST + "profile.json", POST + "words.json")])
         with open(to + ".tsv") as f:

@@ -161,7 +161,7 @@ function shadowed(entries: Sourced[]): { survivors: Sourced[]; dropped: { e: Sou
 
 /**
  * The cities that HAVE been baked, from disk rather than from a list somebody has to remember to update:
- * every bake-private folder `tools/cache/bake/<id>/` whose files are the bake that shipped (`isBaked`,
+ * every bake-private folder `cache/bake/<id>/` whose files are the bake that shipped (`isBaked`,
  * tools/bake-files.ts). Brooklyn and Chicago were baked and had never been audited, because nothing
  * enumerated them.
  */
@@ -282,7 +282,7 @@ export async function auditCity(city: string): Promise<CityAudit> {
   return {
     city, manifest: base, order, unreached,
     referencedUnregistered, referencedShadowed, inUnreachedFile,
-    bake: baked ? { ok: true, notInBake } : { ok: false, reason: `no fresh bake at tools/cache/bake/${city} (not baked here, or not the bake that shipped)` },
+    bake: baked ? { ok: true, notInBake } : { ok: false, reason: `no fresh bake at cache/bake/${city} (not baked here, or not the bake that shipped)` },
     referenced: [...referenced].sort(), entries: entries.length,
   }
 }
@@ -387,7 +387,7 @@ export const UNREFERENCED_OK = {
      * PARKED, not dead — BUGS.md #175. Fifteen Alcatraz and Treasure Island buildings whose builders are
      * written and correct, but which the bake never emits because `bake.ts:483` drops every street
      * component but the largest and takes those islands' buildings with it. Their manifest entries are
-     * removed (listed in docs/PARKED-ISLANDS.json) so the audit stays honest about what can render; put
+     * removed (listed in docs/archive/PARKED-ISLANDS.json) so the audit stays honest about what can render; put
      * them back when the bake emits island buildings for display. Plus a handful pulled for other
      * reasons the same day: two coastal artillery batteries a recipe batch rendered as apartment blocks,
      * three ids absent from the bake entirely, and a Hilton outline that double-drew its own tower.

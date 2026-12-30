@@ -23,7 +23,7 @@ import os
 ap = argparse.ArgumentParser()
 ap.add_argument('--labels', nargs='*', default=sorted(glob.glob('data/appearance/dataset/labels/h55-v11-*.jsonl')))
 ap.add_argument('--answers', nargs='*', default=sorted(glob.glob('data/appearance/dataset/runs/h55-v11-*/raw/answers.jsonl')))
-ap.add_argument('--population', default='tools/cache/appearance-population.jsonl')
+ap.add_argument('--population', default='cache/appearance-population.jsonl')
 ap.add_argument('--out', default='public/appearance/labels.json')
 args = ap.parse_args()
 

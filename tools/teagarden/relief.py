@@ -1,6 +1,6 @@
 """
 THE JAPANESE TEA GARDEN'S GROUND, from lidar (owner, 2026-10-25: "the terrain is very important... if the hills are in
-the wrong places it wont make sense"). Reads the class-2 (ground) points of tools/cache/lidar/sf-teagarden.npz
+the wrong places it wont make sense"). Reads the class-2 (ground) points of cache/lidar/sf-teagarden.npz
 (tools/lidar/ept.py over the garden), grids them at 1 m (median per cell, holes filled from their neighbours), and
 draws a shaded relief with 0.5 m contours, OSM's ponds, paths, buildings and the garden fence over it, so the hollows
 and mounds can be checked against the garden's own map before anything goes into the game.
@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / 'tools' / 'lidar'))
 import ept  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--npz', default=str(ROOT / 'tools/cache/lidar/sf-teagarden.npz'))
+ap.add_argument('--npz', default=str(ROOT / 'cache/lidar/sf-teagarden.npz'))
 ap.add_argument('--osm', help='geojsonseq of OSM features over the garden (osmium export)')
 ap.add_argument('--out', default='relief.png')
 ap.add_argument('--grid', help='write the 1 m grid here (x0, y0, step, z)')

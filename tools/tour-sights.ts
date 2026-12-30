@@ -3,7 +3,7 @@
  * notable OSM features (a wikipedia/wikidata tag and a tourism/historic/worship/park/bridge/… tag) within `--near` metres
  * of the route, by distance along it — the raw list a ride-by sight (src/city/<city>/sights.ts) is written from. Features
  * already a tour stop or a sight are marked with *.
- *   osmium extract -b 2.08,48.78,2.45,48.93 tools/cache/osm/ile-de-france-latest.osm.pbf -o paris.pbf
+ *   osmium extract -b 2.08,48.78,2.45,48.93 cache/osm/ile-de-france-latest.osm.pbf -o paris.pbf
  *   osmium tags-filter paris.pbf nwr/wikipedia nwr/wikidata -o wiki.pbf
  *   osmium tags-filter wiki.pbf nwr/tourism nwr/historic nwr/amenity=place_of_worship,theatre,fountain nwr/leisure=park,garden
  *     nwr/man_made nwr/bridge nwr/place=square nwr/railway=station nwr/building=church,cathedral,palace -o poi.pbf

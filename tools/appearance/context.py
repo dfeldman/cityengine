@@ -3,27 +3,27 @@
 A sampled building's surroundings, for the appearance model (appearance research, 2026-10-23; owner: "add as many
 features as possible… amenities I think will be fruitful"). Everything here comes from the map, nothing from a photo:
 
-  geo_*   the footprint against its neighbours and its street, from the bake (tools/cache/bake/san-francisco):
+  geo_*   the footprint against its neighbours and its street, from the bake (cache/bake/san-francisco):
           the share of its outline it shares with other buildings (party walls) and how many it touches; the nearest
           street (kind, width, name) and how far back from its kerb the building stands; how much of the outline
           faces that street; how many different streets it fronts (a corner); the street's grade, from the bake's
           road heights (hills are where garages go under houses); the ground's height.
   nb_*    the buildings within 60 m: how many, their median height, levels, footprint and archetype mix, and this
           one's height against theirs; the distance to the nearest main street (primary/secondary/tertiary).
-  tree_*  street trees within 12 m of the outline (the city's street-tree list, tools/cache/sf-trees-*.json).
+  tree_*  street trees within 12 m of the outline (the city's street-tree list, cache/sf-trees-*.json).
   osm_*   the building's own OpenStreetMap tags (building=, levels, material, colour, roof shape and colour,
           start date, a name, historic/heritage, architect, flats, soft storey), from the Geofabrik extract
-          tools/cache/osm/norcal-latest.osm.pbf cut to San Francisco with osmium (see below).
+          cache/osm/norcal-latest.osm.pbf cut to San Francisco with osmium (see below).
   poi_*   OSM shops, amenities, offices and crafts on the building (inside the outline or within 3 m of it), by
           kind — food, retail, service, auto, civic, health, office, lodging, nightlife — with the first one's
           name; and how many stand within 50 m and within 150 m.
 
 buildings.jsonl is updated IN PLACE (rank and stratum are the sample's); rerunning replaces these fields.
 
-    osmium extract -b -122.5240,37.7520,-122.3225,37.8770 tools/cache/osm/norcal-latest.osm.pbf -o tools/cache/osm/appearance/sf.osm.pbf
-    osmium tags-filter tools/cache/osm/appearance/sf.osm.pbf nwr/shop nwr/amenity nwr/office nwr/craft nwr/tourism \
-        nwr/healthcare nwr/leisure nwr/club nwr/building nwr/historic nwr/heritage -o tools/cache/osm/appearance/sf-tagged.osm.pbf
-    osmium export tools/cache/osm/appearance/sf-tagged.osm.pbf -f geojsonseq -a type,id -o tools/cache/osm/appearance/sf-tagged.geojsonseq
+    osmium extract -b -122.5240,37.7520,-122.3225,37.8770 cache/osm/norcal-latest.osm.pbf -o cache/osm/appearance/sf.osm.pbf
+    osmium tags-filter cache/osm/appearance/sf.osm.pbf nwr/shop nwr/amenity nwr/office nwr/craft nwr/tourism \
+        nwr/healthcare nwr/leisure nwr/club nwr/building nwr/historic nwr/heritage -o cache/osm/appearance/sf-tagged.osm.pbf
+    osmium export cache/osm/appearance/sf-tagged.osm.pbf -f geojsonseq -a type,id -o cache/osm/appearance/sf-tagged.geojsonseq
     python3 -I tools/appearance/context.py [buildings.jsonl]
 """
 import collections
@@ -34,8 +34,8 @@ import re
 import statistics
 import sys
 
-PKG = 'tools/cache/bake/san-francisco/package.json'
-OSM = 'tools/cache/osm/appearance/sf-tagged.geojsonseq'
+PKG = 'cache/bake/san-francisco/package.json'
+OSM = 'cache/osm/appearance/sf-tagged.geojsonseq'
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'data/appearance/dataset/buildings.jsonl'
 
 pkg = json.load(open(PKG))
@@ -142,7 +142,7 @@ for e in pkg['edges']:
 
 # ---- street trees
 tree_grid = Grid(30)
-tree_file = max(glob.glob('tools/cache/sf-trees-*.json'), key=lambda p: len(open(p).read()))
+tree_file = max(glob.glob('cache/sf-trees-*.json'), key=lambda p: len(open(p).read()))
 for t in json.load(open(tree_file)):
     x, z = xz(t[0], t[1])
     tree_grid.add_box((x, z), x, z, x, z)

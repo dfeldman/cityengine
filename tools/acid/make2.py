@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""AcidCity2: 600 x 600 m that hold only the hard cases (port/data/cities/acidcity1/WISHLIST.md), each once, along one street in a loop.
+"""AcidCity2: 600 x 600 m that hold only the hard cases (runtime/data/cities/acidcity1/WISHLIST.md), each once, along one street in a loop.
 
-    make2.py --lists          only the city's own files (port/data/cities/acidcity2, the recipe, its zone, cases.json, what is laid over): nothing shared
+    make2.py --lists          only the city's own files (runtime/data/cities/acidcity2, the recipe, its zone, cases.json, what is laid over): nothing shared
     make2.py --dry FOLDER     that, and the ground's tiles and the map into FOLDER: nothing is pinned or unpinned
-    make2.py [CACHE]          all, and pins it (default tools/cache/acidcity2, deleted and made again). ALWAYS run the fetch and the bake after it:
-    python3 bakery/tools/downloads.py fetch acidcity2 --local --cache tools/cache/acidcity2 && python3 bakery/bake acidcity2
+    make2.py [CACHE]          all, and pins it (default cache/acidcity2, deleted and made again). ALWAYS run the fetch and the bake after it:
+    python3 bakery/tools/downloads.py fetch acidcity2 --local --cache cache/acidcity2 && python3 bakery/bake acidcity2
     --vary=N                  the house of case 10 is N metres higher: a small change, to time the bake of one case
 
 Metres: x east, y north of the centre (the game's z); heights over the sea, the flat ground is G. The classes for the map and the tiles are make.py's.
@@ -20,7 +20,7 @@ VARY = next((float(a[7:]) for a in args if a.startswith("--vary=")), 0.0)
 make.LAT, make.LON, make.R, make.BACK = LAT, LON, (lambda y: y), (lambda y: y)     # make.py's river stretches its places; here a place is a place
 O = make.O = make.Osm()
 from make import BRIDGE, REPO, UNDER, box, ll, oval, ramp, rect, street
-HOME = os.path.join(REPO, "port/data/cities", CITY); LM = os.path.join(REPO, "public/landmarks"); LAID = os.path.join(REPO, "tools/cache", CITY + "-laid-over")
+HOME = os.path.join(REPO, "runtime/data/cities", CITY); LM = os.path.join(REPO, "public/landmarks"); LAID = os.path.join(REPO, "cache", CITY + "-laid-over")
 band = lambda v, a, b, c, d: ramp(v, a, b) * (1 - ramp(v, c, d))      # 0 at a, 1 from b to c, 0 at d
 
 # ---------------------------------------------------------------- the numbers to tune
@@ -176,7 +176,7 @@ CASES = [
 # ---------------------------------------------------------------- files
 line = lambda pts: [ll(*p) for p in pts]; at = lambda x, y, **k: {"at": ll(x, y), **k}
 PLACES = {
-    "tunnel-styles": lambda: {"tunnels": [t for t in json.load(open(os.path.join(REPO, "port/data/cities/san-francisco/places/tunnel-styles.json")))["tunnels"] if t["street"] == "Broadway"]},
+    "tunnel-styles": lambda: {"tunnels": [t for t in json.load(open(os.path.join(REPO, "runtime/data/cities/san-francisco/places/tunnel-styles.json")))["tunnels"] if t["street"] == "Broadway"]},
     "holes": lambda: [{"id": "acid2-yard", "name": "the pit: Yard Plaza", "ring": line(box(hx, hy, 2 * hh, 2 * hh)), "y": -YARD["deep"]}],
     "entertainers": lambda: {"hotspots": [{"name": "Yard Plaza", **at(hx, hy - hh - 4), "acts": ["juggler", "painter", "statue"], "radius": 12}]},
     "zoo-herds": lambda: {"herds": [{"name": "acid2-doe", "species": "doe", "draw": 0, "sizes": [1, 0.92, 0.85], "fence": 1, "ring": line(PADDOCK)}]},
@@ -210,7 +210,7 @@ def lists():
     save(f"{HOME}/city.json", CITY_JSON); save(f"{HOME}/maps/{CITY}.json", MAP_JSON); save(f"{REPO}/bakery/recipes/{CITY}.json", RECIPE); save(f"{REPO}/data/zones/{CITY}.json", ZONES)
     for n, f in PLACES.items(): save(f"{HOME}/places/{n}.json", f())
     save(f"{HOME}/fixes/walkways.json", {"_": "Made by tools/acid/make2.py: heights of the raised road, metres over the sea; datum: the ground at the centre.", "datum": G, "ways": {"walkways": [{"name": "Case Street", "style": "slab", "ways": [{"id": i, "nodes": [[*ll(x, y), h] for x, y, h in p]}]} for i, p in WALKS]}})
-    save(f"{HOME}/known/landmarks.json", json.load(open(os.path.join(REPO, "port/data/cities/acidcity1/known/landmarks.json"))))       # San Francisco's own double entry
+    save(f"{HOME}/known/landmarks.json", json.load(open(os.path.join(REPO, "runtime/data/cities/acidcity1/known/landmarks.json"))))       # San Francisco's own double entry
     save(f"{HOME}/cases.json", {"_": "Made by tools/acid/make2.py. x east, z north, metres; view: what shoot.py takes; see: what must be seen. All of them in one go: tools/acid/cases.py", "cases": [{"case": n, "x": x, "z": y, "view": f"x={x:g} z={y:g} " + " ".join(f"{k}={v:g}" for k, v in c.items()), "see": s} for n, x, y, c, s in CASES]})
     save(f"{LAID}/public/landmarks/san-francisco.json", json.load(open(os.path.join(LM, "san-francisco.json"))) + LAID_OVER)
     print(f"{CITY}: {len(CASES)} views, {len(LAID_OVER)} landmarks laid over")
@@ -265,6 +265,6 @@ if __name__ == "__main__":
     if "--lists" in args: pass
     elif "--dry" in args: ground_and_map(os.path.abspath(rest[0]))
     else:
-        cache = os.path.abspath(rest[0]) if rest else os.path.join(REPO, "tools", "cache", CITY)
+        cache = os.path.abspath(rest[0]) if rest else os.path.join(REPO, "cache", CITY)
         if os.path.basename(cache) == CITY: shutil.rmtree(cache, ignore_errors=True)
         pin(ground_and_map(cache))

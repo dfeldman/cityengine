@@ -1,5 +1,5 @@
 /**
- * THE RIDE GRAPH AS COLUMNS (docs/MAP-MEMORY.md): typed-array columns in `ride-<mode>.bin`, with a JSON
+ * THE RIDE GRAPH AS COLUMNS (docs/archive/MAP-MEMORY.md): typed-array columns in `ride-<mode>.bin`, with a JSON
  * sidecar `ride-<mode>.side.json` for the column table, the dictionaries, and every field that is rare or not a scalar.
  * Paris's bike graph held as JSON objects was 121 MB of retained heap and a ~160 MB peak to load, on a phone whose tab
  * dies at ~384 MB; as columns it is ~46 MB and loads without a parse. Fields are not hard-coded: the encoder looks at

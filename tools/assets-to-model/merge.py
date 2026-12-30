@@ -9,7 +9,7 @@ without one (needs-photo*.md rows), with what the game already draws for each:
                parisStreetKind) — cheap, low quality
   owner        the owner said it is modelled procedurally (needs-photo mark)
 
-  python3 -I tools/assets-to-model/merge.py assets_to_model "$(ls assets_to_model/_data/*.json | paste -sd, -)" assets_to_model/LIST.md
+  python3 -I tools/assets-to-model/merge.py assets_to_model "$(ls local/assets_to_model/_data/*.json | paste -sd, -)" local/assets_to_model/LIST.md
 """
 import glob, json, math, os, re, sys, unicodedata
 

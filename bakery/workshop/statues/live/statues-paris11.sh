@@ -1,4 +1,4 @@
-cd /Users/OWNER/cityengine/.claude/worktrees/port-traced/port
+cd /Users/OWNER/cityengine/runtime
 for i in $(seq 400); do grep -q PDONE build/live/sf5.log && break; sleep 10; done
 zsh build/live/statues-open.sh paris-centre
 S() { python3 build/live/statue-shots.py paris-centre "$@"; }

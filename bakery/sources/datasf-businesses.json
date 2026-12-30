@@ -1,6 +1,6 @@
 {
   "name": "datasf-businesses",
-  "what": "Registered Business Locations (g8m3-pdis) and Taxable Commercial Spaces (rzkk-54yv) as port/tools/poi/build.py --fetch keeps them: without the owners' names, of which only first names many have and hashes are left. Hashes of private names: not to be passed on.",
+  "what": "Registered Business Locations (g8m3-pdis) and Taxable Commercial Spaces (rzkk-54yv) as runtime/tools/poi/build.py --fetch keeps them: without the owners' names, of which only first names many have and hashes are left. Hashes of private names: not to be passed on.",
   "maker": "DataSF, City and County of San Francisco",
   "license": "PDDL-1.0",
   "credit": "City and County of San Francisco (DataSF)",

@@ -221,7 +221,7 @@ if (FIX) {
    * be either. Each odd id is looked up in the city's OSM extract: a way of that id with a building tag is a way, else the
    * relation. Even ids are always ways.
    */
-  const pbf = resolve(ROOT, 'tools/cache/osm', city.startsWith('paris') ? 'ile-de-france-latest.osm.pbf' : 'norcal-latest.osm.pbf')
+  const pbf = resolve(ROOT, 'cache/osm', city.startsWith('paris') ? 'ile-de-france-latest.osm.pbf' : 'norcal-latest.osm.pbf')
   const odd = [...new Set(fix.map((h) => h.b.id).filter((id) => id % 2))]
   const ways = new Set<number>()
   if (odd.length) {

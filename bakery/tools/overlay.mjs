@@ -1,9 +1,9 @@
 /**
- * Loaded before a step by downloads.py. When the step looks for a file of its tools/cache that is not there, the file is copied in from
- * the first of the given caches that has it, with its date. So afterwards the step's tools/cache holds exactly what it asked for,
+ * Loaded before a step by downloads.py. When the step looks for a file of its cache that is not there, the file is copied in from
+ * the first of the given caches that has it, with its date. So afterwards the step's cache holds exactly what it asked for,
  * and the caches are only read.
  *
- * $OVERLAY: {to: the step's tools/cache, from: [caches], fetch: may the network be asked, missing: file for the paths of the
+ * $OVERLAY: {to: the step's cache, from: [caches], fetch: may the network be asked, missing: file for the paths of the
  * checkout that were asked for and are not there}
  */
 import fs from 'node:fs'

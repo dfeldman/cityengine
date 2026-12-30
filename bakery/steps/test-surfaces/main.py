@@ -1,4 +1,4 @@
-"""The layout is that of port/tools/postbake/surf/bin.py, read here on its own account: a test that shares the writer's code finds nothing."""
+"""The layout is that of runtime/tools/postbake/surf/bin.py, read here on its own account: a test that shares the writer's code finds nothing."""
 import math, os, struct
 import job
 from testing import check, done, few

@@ -482,7 +482,7 @@ function reattach(edges: RideEdge[], moved: Map<number, { id: number; at: Point 
     let ease = e.ease
     /*
      * EASED, NOT KINKED (owner, 2026-10-24: "we should try to make sure there are no sharp turns within N meters of an
-     * intersection"; docs/INTERSECTIONS.md). Moving only the end point onto the junction's centre left a short stub
+     * intersection"; docs/archive/INTERSECTIONS.md). Moving only the end point onto the junction's centre left a short stub
      * turned sharply across: Powell's west carriageway, its end moved 8 m onto the centre at Bush, turned 63° nine
      * metres out. Instead the approach's last stretch is warped across, each point by the shift times a smooth fall-off
      * from 1 at the junction to 0 at `reach` — 6× the shift, 12 to 30 m, no more than 45% of the edge — so a 4 m shift
@@ -667,7 +667,7 @@ export function collapseClusters(edges: RideEdge[], ids = new Ids(), wide = fals
     /*
      * TWO STREETS THROUGH IT: the centre is where their lines CROSS (owner, 2026-10-24: "a perpendicular intersection
      * that is not centered in the center of the quad, so creating 4 extra sharp turns on the 4 streets feeding in";
-     * docs/INTERSECTIONS.md). Sliding the centroid onto one street's axis (below) puts it on that street but leaves it
+     * docs/archive/INTERSECTIONS.md). Sliding the centroid onto one street's axis (below) puts it on that street but leaves it
      * wherever the members' mean happens to fall ALONG it — and a cluster's members are rarely symmetric: at California
      * and Jones the crosswalk and service-lane nodes run 30 m down Jones and only 13 m up it, so the centroid sat
      * 5.3 m down Jones, off California, and California kinked 20° twelve metres before the junction and 13° after it.
@@ -1979,7 +1979,7 @@ export function rideGraph(edges: Edge[], mode: RideMode, overrides?: RideOverrid
   // …a street ridden straight through its stretch, its cross streets meeting it one node each (straightCorridor)
   for (const c of overrides?.corridors ?? []) es = pruneStubs(largest(straightCorridor(es, c, ids, overrides!.heightAt)))
   // the bridges' ends joined to the street junction beside them at the same level (stitchBridgeheads)
-  // (RIDE_STITCH=0 turns it off, for a city-wide before/after: see plans/bridgeheads/NOTES.md)
+  // (RIDE_STITCH=0 turns it off, for a city-wide before/after: see docs/archive/plans/bridgeheads/NOTES.md)
   if (mode === 'bike' && (typeof process === 'undefined' || process.env?.RIDE_STITCH !== '0')) es = stitchBridgeheads(es, ids, blocked)
   // and last of all, no edge doubling back on itself (BUGS.md #194), and every edge meeting its junction
   es = despike(snapEnds(es))
@@ -2073,7 +2073,7 @@ export interface Corridor {
  * A STREET RIDDEN STRAIGHT (owner, 2026-10-25, Market Street past 8th: "it's impossible to ride straight down market
  * because the paths join and diverge, with many turns that are difficult or impossible to make, and many-way
  * intersections. it should be possible to easily ride straight down market street in a straight line in either
- * direction and easily turn onto any intersecting street with a simple, obvious decision"; docs/INTERSECTIONS.md).
+ * direction and easily turn onto any intersecting street with a simple, obvious decision"; docs/archive/INTERSECTIONS.md).
  *
  * Market from 8th to Castro is two carriageways that part round boarding islands and meet again, crossed by the
  * grid on the skew, so the passes above leave it as a chain of splits, rejoins and five- to seven-way clusters: 28
@@ -2406,7 +2406,7 @@ export function snapToThroughLine(edges: RideEdge[]): { edges: RideEdge[]; moved
 /**
  * NO SHARP TURN NEAR A JUNCTION (owner, 2026-10-24: "we should try to make sure there are no sharp turns within N meters
  * of an intersection … the bike takes a sharp turn back and forth following the lines … the divided streets merging
- * and separating is also annoying"; docs/INTERSECTIONS.md). The last pass, on the finished graph, so it catches a kink
+ * and separating is also annoying"; docs/archive/INTERSECTIONS.md). The last pass, on the finished graph, so it catches a kink
  * whatever made it: a cluster's centre (`collapseClusters`), a carriageway pulled onto a boulevard's midline
  * (`mergeParallel` — on a carriageway cut short by crosswalk nodes there was no room to ease it, and Guerrero's swung
  * 4.5 m across in its last 6 m, a 45° kink, once `contract` had joined the pieces), or OSM's own geometry.

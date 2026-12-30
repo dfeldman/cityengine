@@ -1,0 +1,12 @@
+{
+ "_": "Houses and what they wear: the painted walls, styles and looks.",
+ "files": [
+  {"name": "styles", "path": "runtime/data/buildings/styles.json", "pack": "shared", "when": "start", "by": ["tile_full.hpp", "city_port.cpp", "ride_port.cpp", "studio_port.cpp"]},
+  {"name": "specials", "path": "data/appearance/specials.json", "pack": "shared", "when": "start", "by": ["tile_full.hpp", "city_port.cpp", "ride_port.cpp"]},
+  {"name": "atlas-list", "path": "public/facades/atlas.json", "pack": "shared", "when": "start", "by": ["city_data.hpp"]},
+  {"name": "atlas", "path": "public/facades/atlas.png", "pack": "shared", "web": "texture-start", "by": ["city_port.cpp", "ride_port.cpp", "studio_port.cpp"]},
+  {"name": "walls", "path": "public/facades/walls/*.png", "pack": "shared", "by": ["city_port.cpp", "ground_port.h", "ride_port.cpp", "studio_port.cpp"], "literals": ["walls/<p>.png"]},
+  {"name": "start-walls", "rule": "start-walls", "pack": "shared", "web": "texture-start", "by": [], "why": "the styles of the houses in the start tiles"},
+  {"name": "murals", "path": "public/murals/*.webp", "pack": "shared", "by": ["ground_port.h"]}
+ ]
+}

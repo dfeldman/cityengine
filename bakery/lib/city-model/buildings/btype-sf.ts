@@ -9,7 +9,7 @@
  * as they are painted (SF_PLAN.md §3).
  */
 import type { StyleId } from './facade.ts'
-import DISTRICTS from '../../../../src/city/sf/districts.json' with { type: 'json' }
+import DISTRICTS from '../../../../runtime/data/cities/san-francisco/districts.json' with { type: 'json' }
 import { readFileSync } from 'node:fs'
 import { hand } from '../../hand.ts'
 

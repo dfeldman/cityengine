@@ -1,6 +1,6 @@
 /**
  * Posters (PARIS_EXPAND §6 item 9): the Morris columns' ring of posters, twelve round each drum. The designs are the
- * street-ad library's events (render/affiches.ts, src/city/affiches/<set>.json: invented theatre, concerts,
+ * street-ad library's events (render/affiches.ts, runtime/data/posters/<set>.json: invented theatre, concerts,
  * exhibitions — never anyone's real campaign), on plain paper, unlit at night.
  */
 import { afficheCell, afficheMaterial } from './affiches.ts'

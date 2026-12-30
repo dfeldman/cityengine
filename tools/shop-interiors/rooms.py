@@ -1,5 +1,5 @@
 # rooms.py -- the shops: one function a trade, v = the layout. Layer 0: the shell and what stands against it; k.on(1): what stands free; k.on(2): the window's display.
-# ROOMS lists every room of each city: (id, kind, function, layout, seed). `kind` is what port/geo/shop_rooms.hpp picks by.
+# ROOMS lists every room of each city: (id, kind, function, layout, seed). `kind` is what runtime/geo/shop_rooms.hpp picks by.
 import math, numpy as np
 from props import *
 

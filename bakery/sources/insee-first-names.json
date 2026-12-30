@@ -1,6 +1,6 @@
 {
   "name": "insee-first-names",
-  "what": "First names given in France 1900-2022 (nat2022), as port/tools/poi/build.py --fetch keeps them: the frequent and the rare, without numbers.",
+  "what": "First names given in France 1900-2022 (nat2022), as runtime/tools/poi/build.py --fetch keeps them: the frequent and the rare, without numbers.",
   "maker": "Insee",
   "license": "etalab-2.0",
   "credit": "Insee, Fichier des prénoms, Licence Ouverte 2.0",

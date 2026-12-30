@@ -367,7 +367,7 @@ Models made the same way from hand-cropped photographs (assetkit tools/img2glb/g
 
 ## Placed since, in the C++ game
 
-By port/tools/statue-credits.py. The seated cities of the Place de la Concorde: Marseille and Nantes stand on pavilions cut from the models of Lyon and Bordeaux.
+By runtime/tools/statue-credits.py. The seated cities of the Place de la Concorde: Marseille and Nantes stand on pavilions cut from the models of Lyon and Bordeaux.
 
 | statue | licence | made from |
 |---|---|---|

@@ -1,9 +1,9 @@
-/** What a map is to the bake: its box, how much of it is modelled, its settings (lib/bake/place.ts reads them from port/data/cities/<city>/maps). */
+/** What a map is to the bake: its box, how much of it is modelled, its settings (lib/bake/place.ts reads them from runtime/data/cities/<city>/maps). */
 import type { StyleId } from '../city-model/buildings/facade.ts'
 import type { RingFormThresholds } from '../city-model/buildings/ring-forms.ts'
 
 /**
- * A DETAIL REGION beyond the detail box (docs/VERSAILLES.md): modelled like the city inside its rings, or along its
+ * A DETAIL REGION beyond the detail box (docs/archive/VERSAILLES.md): modelled like the city inside its rings, or along its
  * line, plus `margin` metres. Nothing between regions is fetched but the ground and the fringe's massing, which is
  * how the old city reaches Versailles without baking the suburbs on the way.
  */
@@ -70,7 +70,7 @@ export interface CitySpec {
    */
   ground: 'grass' | 'sand' | 'dirt'
   styles: { id: StyleId; weight: number }[]
-  /** regional character from src/city/regions.json; omitted means 'default' */
+  /** regional character from bakery/lib/city-model/regions.json; omitted means 'default' */
   region?: string
   /**
    * Landmarks beyond the edge of the city box, drawn on the horizon (render/landmarks.ts). The camera's far

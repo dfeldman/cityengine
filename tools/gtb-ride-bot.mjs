@@ -1,4 +1,4 @@
-// Grand Theft Bicycle RIDING playtest bot (docs/GTB.md). Needs the worktree dev server on :5210.
+// Grand Theft Bicycle RIDING playtest bot (docs/archive/GTB.md). Needs the worktree dev server on :5210.
 //
 //   node tools/gtb-ride-bot.mjs <missionId[,missionId…]|side3|strangers|zoe> [--speed=N] [--ghost] [--steps=400]
 //        [--choice=1] [--pick=<choice text>] [--done=story1,…] [--shot=out.jpg] [--verbose]

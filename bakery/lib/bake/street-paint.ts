@@ -5,7 +5,7 @@
  * St and 3rd St, then after 3rd St there is no more red pavement. There are also distinctive green bike lanes between
  * Gough and 8th St, but the bike lanes disappear at 8th St."
  *
- * Two bake passes, both driven by region data (src/city/regions.json):
+ * Two bake passes, both driven by region data (bakery/lib/city-model/regions.json):
  *  - `brickStreets`: the paved squares that open off a brick street are brick too (PackedArea `brick`);
  *  - `streetPaint`: a named street's lanes painted over a stretch between two points (PackedEdge `paint`: 1 the
  *    transit lanes in the middle, 2 the bike lanes at the kerbs). A street painted for transit loses its kerbside

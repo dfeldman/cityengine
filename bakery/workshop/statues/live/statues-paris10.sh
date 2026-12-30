@@ -1,4 +1,4 @@
-cd /Users/OWNER/cityengine/.claude/worktrees/port-traced/port; S() { python3 build/live/statue-shots.py paris-centre "$@"; }
+cd /Users/OWNER/cityengine/runtime; S() { python3 build/live/statue-shots.py paris-centre "$@"; }
 W() { python3 tools/ml1-live.py who zoo 260 --at=statues; }
 S build/live/s1.jpg "ll=48.8455,2.3617 who=zoo.giraffe bearing=200 dist=16 up=2 aim=2" "ll=48.8455,2.3617 bearing=250 dist=45 up=9 aim=2" "ll=48.8439,2.3593 who=zoo.flamingo bearing=20 dist=7 up=1.7 aim=0.7"
 W > build/live/r-who1.txt 2>&1; sleep 25; W > build/live/r-who2.txt 2>&1

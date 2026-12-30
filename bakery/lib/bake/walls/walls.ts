@@ -12,7 +12,7 @@ import { wallsQuery } from '../osm-queries.ts'
 export async function pass(s: State, given: Given): Promise<void> {
   const { spec, less } = given
   /*
-   * The seawall (docs/PARKS.md "Beaches are BANDS", BUGS.md #200). The rip-rap band at the top of Ocean
+   * The seawall (docs/archive/PARKS.md "Beaches are BANDS", BUGS.md #200). The rip-rap band at the top of Ocean
    * Beach is mapped as `barrier=retaining_wall` and as nothing else - there is no `natural=shingle` and no
    * `natural=bare_rock` along that shore - so the revetment is PLACED from this while the sand's wet and
    * dry bands are GENERATED from distance to the coastline. Its own query, so the street query's cache is

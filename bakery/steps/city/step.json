@@ -10,7 +10,7 @@
     "sf-property-roll": "source:sf-property-roll/{map}/**?",
     "usgs-lidar": "source:usgs-lidar/{map}/**?",
     "fixes": "data:cities/{data}/fixes/*.json?",
-    "hand": ["hand:src/city/regions.json#default", "hand:src/city/regions.json#{region}?", "hand:public/landmarks/{region}.json?", "hand:public/landmarks/{region}/*.json?", "hand:data/zones/{region}.json?", "hand:data/zones/{place}.json?", "hand:data/islands/{region}.json?", "hand:data/water/{data}.json?"]
+    "hand": ["hand:bakery/lib/city-model/regions.json#default", "hand:bakery/lib/city-model/regions.json#{region}?", "hand:public/landmarks/{region}.json?", "hand:public/landmarks/{region}/*.json?", "hand:data/zones/{region}.json?", "hand:data/zones/{place}.json?", "hand:data/islands/{region}.json?", "hand:data/water/{data}.json?"]
   },
   "writes": ["place.json", "city.json", "zones.json", "terrain.json", "coarse.bin", "blocks.bin", "edges.json", "buildings.json", "areas.json", "rails.json", "fringe.json", "boats.json", "bridges.json",
              "named-nodes.json", "laid-streets.json", "named-buildings.json", "sports-ways.json", "landmark-ways.json", "water-rings.json", "mapped-trees.json", "quay-walls-found.json", "archetypes.json"],

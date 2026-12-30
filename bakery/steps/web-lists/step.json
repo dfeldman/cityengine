@@ -8,6 +8,6 @@
   },
   "writes": ["web.json"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:declared.py", "repo:port/tools/files.py", "repo:port/tools/files_rules.py", "repo:port/tools/files_web.py", "repo:port/tools/build-packs.py",
-           "repo:port/tools/not-free-models.json", "repo:port/engine/tools/tex-pack.py"]
+  "code": ["main.py", "lib:declared.py", "repo:runtime/tools/files.py", "repo:runtime/tools/files_rules.py", "repo:runtime/tools/files_web.py", "repo:runtime/tools/build-packs.py",
+           "repo:runtime/tools/not-free-models.json", "repo:runtime/engine/tools/tex-pack.py"]
 }

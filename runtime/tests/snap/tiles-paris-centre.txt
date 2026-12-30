@@ -1,0 +1,38 @@
+# The tiles world_snap builds in Paris: latitude longitude name (the tile that holds the point). The first QUICK ones are `--quick`: a quick
+# run is the start of a full one, so keep the order. Changing this list means a new baseline (runtime/tools/world-snap.sh save).
+48.8610 2.3358 louvre                 # the pyramid's court, arcades
+48.8560 2.3440 quays-cite             # Seine quays, bridges, booksellers
+48.8720 2.3316 opera                  # Haussmann streets, shops, metro entrance
+48.8867 2.3431 montmartre             # Sacre-Coeur, stairs, steep streets
+48.8915 2.2400 la-defense             # deck over roads, towers
+48.8645 2.3010 alma                   # road tunnel by the river, quay, boats
+48.8614 2.3933 pere-lachaise          # the cemetery
+48.8640 2.2640 bois-lake              # Bois de Boulogne: lake, woods, paths
+48.8584 2.2945 eiffel                 # the tower and its garden
+48.8617 2.2890 trocadero              # terraces, fountains, modelled levels
+48.8738 2.2950 etoile                 # the great roundabout
+48.8656 2.3212 concorde               # square, fountains, the wheel
+48.8635 2.3270 tuileries              # garden, statues, vases
+48.8530 2.3499 notre-dame             # cathedral, square, quay stairs
+48.8606 2.3522 beaubourg              # Pompidou, pedestrian streets, terraces
+48.8620 2.3470 les-halles             # canopy, underpasses
+48.8675 2.3638 republique             # paved square, statue
+48.8550 2.3655 place-des-vosges       # arcades round a square garden
+48.8710 2.3655 canal-saint-martin     # locks, footbridges
+48.8462 2.3372 luxembourg             # clipped trees, pond
+48.8462 2.3460 pantheon               # Latin quarter
+48.8400 2.3210 montparnasse           # tower, station
+48.8380 2.3590 butte-aux-cailles-n    # Gobelins: modern and old mixed
+48.8300 2.3560 place-d-italie-s       # Chinatown towers and small houses
+48.8335 2.3757 bnf                    # library deck, river, Passerelle
+48.8809 2.3553 gare-du-nord           # rail yard and station
+48.8935 2.3880 la-villette            # park, canal, science museum
+48.8800 2.3828 buttes-chaumont        # hill park, lake, rail cutting
+48.8900 2.2640 neuilly                # suburb houses, avenue tunnel
+48.8780 2.2650 maillot                # gate, ring road, tram
+48.8420 2.2300 boulogne               # suburb streets
+48.8049 2.1204 versailles             # palace court
+48.8075 2.1100 versailles-park        # garden, statues, vases
+48.8230 2.2100 sevres                 # hill suburb houses
+48.8614474 2.3341126 inverted-pyramid  # tile 0,0: the hole under the Carrousel roundabout
+48.8377287 2.3796483 bercy-canyon      # tile 17,-13: the sunken fountain court (a hole)

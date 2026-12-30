@@ -1,5 +1,5 @@
 """
-Numbered contact sheets of assets_to_model/*/photo.jpg for a quick review pass, 30 to a sheet, with a
+Numbered contact sheets of local/assets_to_model/*/photo.jpg for a quick review pass, 30 to a sheet, with a
 sheets.json mapping each sheet cell to its folder.
 
   python3 -I tools/assets-to-model/sheets.py assets_to_model out_dir

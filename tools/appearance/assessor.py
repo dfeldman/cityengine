@@ -13,7 +13,7 @@ condominium units and sub-lots, a fifth of the city — and matching a mid-lot p
      every roll row on that lot: the earliest year built, the most storeys, the units summed, the commonest use and
      construction type, the areas, rooms and bedrooms summed, the zoning, the Assessor's neighbourhood.
 
-Both datasets are fetched once, a page at a time with a pause between pages, and cached in tools/cache/ (gitignored);
+Both datasets are fetched once, a page at a time with a pause between pages, and cached in cache/ (gitignored);
 the data is the City and County of San Francisco's, under the PDDL. buildings.jsonl is updated IN PLACE: ranks and
 strata are the sample's and do not change; `age` follows the new year, and `roll_source` says where the record came
 from.
@@ -30,7 +30,7 @@ import time
 import urllib.parse
 import urllib.request
 
-CACHE = 'tools/cache'
+CACHE = 'cache'
 UA = {'User-Agent': 'streetrunner-bake/0.1 (offline city bake)'}
 
 

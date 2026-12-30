@@ -5,7 +5,7 @@
   "writes": ["*.libs"],
   "reuses": ["*.libs"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "repo:port/engine/tools/metal_libs.py"],
+  "code": ["main.py", "repo:runtime/engine/tools/metal_libs.py"],
   "programs": ["metal"],
-  "path": ["port/engine/tools"]
+  "path": ["runtime/engine/tools"]
 }

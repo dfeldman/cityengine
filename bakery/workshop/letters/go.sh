@@ -1,5 +1,5 @@
 # go.sh CITY OUT [day|night] names...
-cd /Users/OWNER/cityengine/.claude/worktrees/port-traced/port
+cd /Users/OWNER/cityengine/runtime
 while pgrep -f "ml1-live.py build --at=letters" >/dev/null; do sleep 4; done
 grep -q "build failed" build/live/letters/build.txt && { grep "error:" build/live/letters/build.txt | cut -c1-300; exit 1; }
 C=$1; O=$2; T=$3; shift 3

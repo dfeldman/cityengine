@@ -1,6 +1,6 @@
 #!/bin/zsh
 # look.sh TAKES OUT.jpg [columns] [pictures a shot] [width] [names]: a contact sheet made on the rented machine
-cd /Users/OWNER/cityengine/.claude/worktrees/port-traced/port/build/live/trailer || exit 1
+cd /Users/OWNER/cityengine/runtime/build/live/trailer || exit 1
 ssh -p RENTED_PORT root@RENTED_HOST "cd /scratch/ce/game/trailer/takes/$1 && python3 - ${3:-2} ${4:-3} ${5:-1300} ${6:-all}" > $2 <<'P'
 import sys,os,glob,io
 from PIL import Image,ImageDraw

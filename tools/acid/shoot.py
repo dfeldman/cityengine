@@ -5,11 +5,11 @@
     shoot.py --city=acidcity2 ...           another invented city (its looks: looks-acidcity2.json); all its cases: cases.py
     shoot.py --ride=1 [--look=paris]        no picture: prints the command to ride there (its folder is acidcity1-shots; the next pictures overwrite it)
 
-x east, z north, metres; bearing: the side it is seen from. The bake is laid into tools/cache/acidcity1-root, a checkout of links that the game takes with --repo.
+x east, z north, metres; bearing: the side it is seen from. The bake is laid into cache/acidcity1-root, a checkout of links that the game takes with --repo.
 """
 import json, os, shutil, subprocess, sys
 from PIL import Image
-CITY = next((a[7:] for a in sys.argv if a.startswith("--city=")), "acidcity1"); REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))); ROOT = os.path.join(REPO, "tools", "cache", CITY + "-shots")   # (not -root: somebody may be riding there)
+CITY = next((a[7:] for a in sys.argv if a.startswith("--city=")), "acidcity1"); REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))); ROOT = os.path.join(REPO, "cache", CITY + "-shots")   # (not -root: somebody may be riding there)
 opt = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--")); out, *views = [a for a in sys.argv[1:] if not a.startswith("--")] or [None]
 
 
@@ -26,10 +26,10 @@ def over(real, laid, to):
 
 shutil.rmtree(ROOT, ignore_errors=True); laid = ROOT + "-laid"; shutil.rmtree(laid, ignore_errors=True)
 subprocess.run([sys.executable, os.path.join(REPO, "bakery", "bake"), "lay", CITY, laid], check=True, stdout=subprocess.DEVNULL)
-more = os.path.join(REPO, "tools", "cache", CITY + "-laid-over")       # litter.json, and lists of San Francisco's with this city's own at the end (make.py, laid_over)
+more = os.path.join(REPO, "cache", CITY + "-laid-over")       # litter.json, and lists of San Francisco's with this city's own at the end (make.py, laid_over)
 if os.path.isdir(more): shutil.copytree(more, laid, dirs_exist_ok=True)
 over(REPO, laid, ROOT); shutil.rmtree(laid)
-GAME = os.environ.get("GAME") or os.path.join(REPO, "port/build/engine/cityride")       # GAME=path: another build
+GAME = os.environ.get("GAME") or os.path.join(REPO, "runtime/build/engine/cityride")       # GAME=path: another build
 if "look" in opt:                       # one city's whole set of signs, signals and furniture instead of the mixture (looks.json): the game knows one set for a city
     p = os.path.join(ROOT, "public", "cities", CITY, "post", "profile.json"); o = json.load(open(p))
     for k, v in json.load(open(os.path.join(os.path.dirname(os.path.realpath(__file__)), "looks.json" if CITY == "acidcity1" else f"looks-{CITY}.json")))[opt["look"]].items(): o[k] = {**o[k], **v} if isinstance(v, dict) and isinstance(o.get(k), dict) else v
@@ -46,9 +46,9 @@ for i, v in enumerate(views):
     do += [f"{t - .4 if i == 0 else t:.1f}:look {v} fov=55", f"{t + 2.4:.1f}:shot {tmp}/{i}.png"]; t += 3
 env = {**os.environ, "ENGINE_DO": ";".join([*do, f"{t:.1f}:end"]), "GP_START_XZ": f"{first['x']},{first['z']}"}
 log = subprocess.run([GAME, "--offscreen", "--fresh", f"--repo={ROOT}", f"--city={CITY}", "--power=0", f"--size={W}x{H}"], env=env, capture_output=True, text=True, timeout=int(opt.get("wait", 540)))
-with open(os.path.join(REPO, "tools", "cache", CITY + "-game.log"), "w") as f: f.write(log.stdout + log.stderr)
+with open(os.path.join(REPO, "cache", CITY + "-game.log"), "w") as f: f.write(log.stdout + log.stderr)
 pics = [Image.open(p).convert("RGB").resize((W, H)) for i in range(len(views)) if os.path.exists(p := f"{tmp}/{i}.png")]
-print(f"exit {log.returncode}, {len(pics)} pictures; log tools/cache/{CITY}-game.log")
+print(f"exit {log.returncode}, {len(pics)} pictures; log cache/{CITY}-game.log")
 if pics:
     sheet = Image.new("RGB", (W * 3, H * -(-len(pics) // 3)))
     for i, p in enumerate(pics): sheet.paste(p, (i % 3 * W, i // 3 * H))

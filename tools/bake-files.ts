@@ -8,7 +8,7 @@
  *     <tx>_<ty>.json, terrain.bin,           ride-run.json, river.json (a city with a river)
  *     ride-*.json, river.json
  *
- *   tools/cache/bake/<id>/                 BAKE-PRIVATE — gitignored, never published, never read by the game; what the
+ *   cache/bake/<id>/                 BAKE-PRIVATE — gitignored, never published, never read by the game; what the
  *     package.json                           secondary tools read, because it is whole and easy to process: the
  *     index.json, tiles/, terrain.bin        CityPackage (was public/cities/<id>.json), the v2 tiles v3 is converted
  *     decks-undo.json                        from, the bridge decks' undo (old bakes only)
@@ -30,7 +30,7 @@ const ROOT = resolve(import.meta.dirname, '..')
 /** the shipped cities (each one's bake in `<id>/v3/`) */
 export const SHIPPED = resolve(ROOT, 'public', 'cities')
 /** the bake-private files, one folder per city */
-export const WORK = resolve(ROOT, 'tools', 'cache', 'bake')
+export const WORK = resolve(ROOT, 'cache', 'bake')
 
 export const shippedDir = (id: string): string => resolve(SHIPPED, id, 'v3')
 export const workDir = (id: string): string => resolve(WORK, id)
@@ -87,7 +87,7 @@ export function assertFresh(id: string): void {
   if (!existsSync(packageFile(id))) throw new Error(`${id} is not baked here (no ${packageFile(id)}): see docs/ASSETS.md, step 2 (bakery/tools/package.py makes them)`)
   if (s === null || w === null || s !== w) {
     throw new Error(`${id}: the bake-private files (bake ${w ?? 'none'}) are not the bake that shipped (${s ?? 'none'}) — `
-      + `make them from the bake in use (python3 bakery/tools/package.py ${id} tools/cache/bake/${id} --replace)`)
+      + `make them from the bake in use (python3 bakery/tools/package.py ${id} cache/bake/${id} --replace)`)
   }
 }
 

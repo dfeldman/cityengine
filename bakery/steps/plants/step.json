@@ -6,7 +6,7 @@
     "osm": "source:osm/{map}/**",
     "fixes": "data:cities/{data}/fixes/gardens/*.json?",
     "sf-street-trees": "source:sf-street-trees/{map}/**?",
-    "hand": ["hand:src/city/regions.json#default", "hand:src/city/regions.json#{region}?", "hand:data/trees/{place}.json?"]
+    "hand": ["hand:bakery/lib/city-model/regions.json#default", "hand:bakery/lib/city-model/regions.json#{region}?", "hand:data/trees/{place}.json?"]
   },
   "writes": ["trees.json", "plantings.json", "garden.json"],
   "params": {

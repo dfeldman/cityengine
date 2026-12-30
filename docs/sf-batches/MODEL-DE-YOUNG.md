@@ -11,7 +11,7 @@ reflective ball with an embedded rift", with a photograph).
 - **OSM**: relation/1652482 (two outers: way/23867087 main block, way/888799026 wing; five inner rings = courtyards),
   the Hamon Tower's eight `building:part` slices way/1418750068 … with min_height/height (13 → 51 m), Three Gems
   way/705001032, the sculpture garden hedges way/705001026/028/033/035, Pomodoro node/9828842238, Corridor Pin
-  node/6621511985. Fetched by `tools/deyoung/rings.py` (cached in tools/cache/deyoung/) into
+  node/6621511985. Fetched by `tools/deyoung/rings.py` (cached in cache/deyoung/) into
   `src/render/landmarks/sf/de-young-rings.ts`.
 - **The owner's satellite screenshot** (Google Maps, in the chat): skylight bands, the hedge stripes along the south-east
   front, the courtyard wedges. Registered to OSM with an affine fit on seven shared points (Rideout Fountain, Cervantes,

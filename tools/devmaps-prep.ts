@@ -1,5 +1,5 @@
 /**
- * devmaps prep: the post-bake step behind devmaps.html (docs/DEVMAPS.md). Reads a city's shipped v3 bake one tile at a
+ * devmaps prep: the post-bake step behind devmaps.html (docs/archive/DEVMAPS.md). Reads a city's shipped v3 bake one tile at a
  * time and writes a scaled-down copy for the 2D viewer to public/devmaps/<city>/:
  *   meta.json       the index's small parts in ONE frame (v2 metres: x east, z north) — box, detail squares, zones, water,
  *                   landmarks, skyline, walls, roundabouts, per-tile stats, field census, tours routed on the ride graph

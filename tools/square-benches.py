@@ -11,12 +11,12 @@ A square that OSM gives a fair share of benches gets those only (pattern 'osm');
 place=square of some size with none mapped, gets a pattern laid out at render time, its type taken from the benches
 mapped around it.
 
-  python3 tools/square-benches.py          (needs osmium and tools/cache/osm/ile-de-france-latest.osm.pbf)
+  python3 tools/square-benches.py          (needs osmium and cache/osm/ile-de-france-latest.osm.pbf)
 """
 import json, math, os, subprocess, sys, tempfile, collections
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PBF = os.path.join(ROOT, 'tools/cache/osm/ile-de-france-latest.osm.pbf')
+PBF = os.path.join(ROOT, 'cache/osm/ile-de-france-latest.osm.pbf')
 OUT = os.path.join(ROOT, 'src/render/paris/square-benches.json')
 BBOX = '2.20,48.80,2.43,48.91'          # Paris with La Défense, as the map is cut
 

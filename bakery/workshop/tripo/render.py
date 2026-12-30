@@ -71,7 +71,7 @@ def view(pts,front,size,turn=0):
                 px[key]=tuple(int(v*sh) for v in col)
     return im
 def source(i,R,J):
-    for d in (os.path.expanduser('~/cityengine/incoming_assets'),):
+    for d in (os.path.expanduser('~/cityengine/local/incoming_assets'),):
         if i in J and os.path.exists(os.path.join(d,J[i]['file'])): return os.path.join(d,J[i]['file'])
     import glob
     for f in R[i]['files']:

@@ -17,7 +17,7 @@ import { fringeQuery } from '../osm-queries.ts'
 
 /** how far beyond the box the fringe of plain massing reaches, metres */
 const FRINGE = 700
-/** …and beyond each detail region (docs/VERSAILLES.md: 300 m is ~10k buildings round the ride to Versailles) */
+/** …and beyond each detail region (docs/archive/VERSAILLES.md: 300 m is ~10k buildings round the ride to Versailles) */
 const REGION_FRINGE = 300
 
 export async function pass(s: State, given: Given): Promise<void> {

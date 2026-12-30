@@ -1,6 +1,6 @@
 # Modelling Versailles: the château, the gardens, the park
 
-The box grows to reach Versailles (docs/VERSAILLES.md: detail regions "Parc de Versailles" and "Versailles, the old
+The box grows to reach Versailles (docs/archive/VERSAILLES.md: detail regions "Parc de Versailles" and "Versailles, the old
 town"). This file is the modelling plan and the measurements; builders live in `src/render/landmarks/paris/versailles/`.
 
 ## Frame (measured 2026-11-04)

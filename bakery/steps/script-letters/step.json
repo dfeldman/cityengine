@@ -1,11 +1,11 @@
 {
   "name": "script-letters",
   "does": "The second line on shop signs in Chinese, Arabic, Thai and other scripts: one page of letters for all cities, and which shop bears which line.",
-  "reads": {"osm": ["source:osm-area-{param:first}/*.osm.pbf", "source:osm-area-{param:second}/*.osm.pbf"], "shops": "baked:port/assets/poi/{map}.bin", "fonts": "source:noto-script-fonts/*/f.ttf"},
+  "reads": {"osm": ["source:osm-area-{param:first}/*.osm.pbf", "source:osm-area-{param:second}/*.osm.pbf"], "shops": "baked:runtime/assets/poi/{map}.bin", "fonts": "source:noto-script-fonts/*/f.ttf"},
   "writes": ["scripts.png", "scripts.json"],
   "params": {"first": {"type": "string", "default": "", "does": "the map whose name the script holds first"}, "second": {"type": "string", "default": "", "does": "the second"}},
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "lib:osm.py", "repo:port/tools/sign-scripts.py"],
+  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "lib:osm.py", "repo:runtime/tools/sign-scripts.py"],
   "programs": ["fribidi", "osmium"],
   "python": ["PIL"]
 }

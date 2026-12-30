@@ -1,6 +1,6 @@
 """shoot.py CITY NAME day|night VIEWSFILE [--build] [--keep] [--w=1400] [--bake]: opens the game on ml1 (waits in the queue), one sheet NAME.jpg, closes the game. Log: NAME.txt. Deletes nothing."""
 import subprocess, sys
-S = '/Users/OWNER/cityengine/.claude/worktrees/port-traced/port/build/live/rooms-tools'; PORT = '/Users/OWNER/cityengine/.claude/worktrees/port-traced/port'
+S = '/Users/OWNER/cityengine/runtime/build/live/rooms-tools'; PORT = '/Users/OWNER/cityengine/runtime'
 a = [x for x in sys.argv[1:] if not x.startswith('--')]; opt = [x for x in sys.argv[1:] if x.startswith('--')]
 city, name, time, views = a; w = next((x for x in opt if x.startswith('--w=')), '--w=1400')
 log = open(f'{S}/{name}.txt', 'w')

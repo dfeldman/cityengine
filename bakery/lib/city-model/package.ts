@@ -158,7 +158,7 @@ export interface PackedBuilding {
   wall?: string
   /**
    * **The slot kit cannot express this building's form** — route it up to from-scratch modelling, treatment
-   * 4 or 5 in docs/LADDER.md §3c. Written by the bake from the FOOTPRINT alone (lib/city-model/buildings/ring-forms.ts), for
+   * 4 or 5 in docs/archive/LADDER.md §3c. Written by the bake from the FOOTPRINT alone (lib/city-model/buildings/ring-forms.ts), for
    * every building in every city, before any model is spent: the scan costs nothing per building and needs
    * no photograph, which is what makes it affordable at the scale of hundreds across many cities.
    *
@@ -374,7 +374,7 @@ export interface PackedBridge {
 /**
  * A mapped hard edge: `barrier=retaining_wall` or `seawall`, as a polyline.
  *
- * Fetched for ONE thing at present, and it is the beach's first band (docs/PARKS.md "Beaches are BANDS",
+ * Fetched for ONE thing at present, and it is the beach's first band (docs/archive/PARKS.md "Beaches are BANDS",
  * BUGS.md #200). The rip-rap holding up the top of Ocean Beach is mapped as a retaining wall - 33 ways
  * along that strip - and is nowhere tagged as natural ground, so the revetment can be PLACED from data
  * while the sand's own bands are GENERATED from distance to the coastline. Optional: a package baked
@@ -442,13 +442,13 @@ export interface CityPackage {
   /** the rideable box in local metres (x east, z north); absent on an older package, which is ±radius */
   box?: { x0: number; x1: number; z0: number; z1: number }
   /**
-   * Where the city is MODELLED, when that is not the whole box (tools/detail.ts, docs/VERSAILLES.md): the detail box as
+   * Where the city is MODELLED, when that is not the whole box (tools/detail.ts, docs/archive/VERSAILLES.md): the detail box as
    * a ring, then each detail region's rings or line (+ margin), local metres flat [x, z, …]. For the map; absent = the box.
    */
   detail?: DetailOutline[]
   /** what the ground is where nothing is mapped */
   ground: 'grass' | 'sand' | 'dirt'
-  /** regional character (src/city/regions.json) */
+  /** regional character (bakery/lib/city-model/regions.json) */
   region?: string
   /**
    * The sea's surface in this package's datum frame (BUGS.md #161), or absent where nothing is sea. Baked

@@ -17,7 +17,7 @@ for city, pbf in (("paris", "ile-de-france"), ("san-francisco", "norcal")):
     marks = [e for e in flat(city + ".json") if e.get("procedural")]; ids = sorted({i for e in marks for i in e.get("osm", [])})
     lst = os.path.join(OUT, city + ".ids"); osm = os.path.join(OUT, city + ".osm")
     with open(lst, "w") as f: f.write("\n".join(i[0] + i.split("/")[1] for i in ids))
-    subprocess.run(["osmium", "getid", "-r", "-i", lst, os.path.join(REPO, "tools/cache/osm", pbf + "-latest.osm.pbf"), "-o", osm, "--overwrite", "--no-progress"])
+    subprocess.run(["osmium", "getid", "-r", "-i", lst, os.path.join(REPO, "cache/osm", pbf + "-latest.osm.pbf"), "-o", osm, "--overwrite", "--no-progress"])
     root = ET.parse(osm).getroot(); at = {n.get("id"): (float(n.get("lat")), float(n.get("lon"))) for n in root.iter("node")}
     ways = {w.get("id"): [n.get("ref") for n in w.iter("nd")] for w in root.iter("way")}; tag = lambda e: {t.get("k"): t.get("v") for t in e.iter("tag")}
     def put(key, outer, inner, tags):

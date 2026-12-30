@@ -1,0 +1,36 @@
+# The tiles world_snap builds in San Francisco: latitude longitude name (the tile that holds the point). The first QUICK ones are `--quick`: a quick
+# run is the start of a full one, so keep the order. Changing this list means a new baseline (runtime/tools/world-snap.sh save).
+37.7952 -122.4028 downtown            # Transamerica: towers, bays, bus lanes, taxis
+37.7941 -122.4070 chinatown           # Grant Avenue: Chinese signs, lanterns, dragon lamps
+37.8080 -122.4177 wharf               # Fisherman's Wharf: boats, docks, landmark signs
+37.7905 -122.4665 presidio-golf       # the golf course: mown grass, no trees on it
+37.8021 -122.4187 russian-hill        # Lombard and Hyde: cable car track on steep streets, wooden houses
+37.8591 -122.4853 sausalito           # Marin houses and trees
+37.7694 -122.4862 park-west           # Golden Gate Park: woods, meadow, lakes
+37.8078 -122.4750 toll-plaza          # the bridge's south end
+37.8199 -122.4783 bridge-middle       # deck over water
+37.8324 -122.4800 vista-point         # the bridge's north end, Marin
+37.8735 -122.5035 houseboats          # floating homes mapped as buildings
+37.7600 -122.5108 ocean-beach         # sand, surf, the Great Highway
+37.7877 -122.5055 lands-end           # cliffs, boulders, shore trail
+37.7935 -122.4836 baker-beach         # sand under a slope
+37.8267 -122.4230 alcatraz            # an island: landmarks over water
+37.7955 -122.3937 ferry-building      # streetcar track, quay, ferries
+37.7786 -122.3893 ballpark            # stadium and the cove
+37.7596 -122.4269 dolores-park        # palms, lawns, courts, streetcar cutting
+37.7600 -122.4190 mission             # murals, Spanish signs, shops
+37.7620 -122.4350 castro              # rainbow crossings, theatre
+37.7700 -122.4469 haight              # shop fronts, Victorian houses
+37.7763 -122.4330 alamo-square        # Painted Ladies
+37.7793 -122.4192 civic-center        # City Hall, plaza, flags
+37.7853 -122.4298 japantown           # Japanese signs, Peace Plaza
+37.7544 -122.4477 twin-peaks          # bare hill, steep terrain
+37.7905 -122.4075 stockton-tunnel     # street tunnel under a street
+37.7965 -122.4150 broadway-tunnel     # tunnel under houses, cable cars over it
+37.7850 -122.4075 powell-turntable    # cable car end, theatre row
+37.8029 -122.4484 fine-arts           # rotunda and lagoon
+37.7702 -122.4701 tea-garden          # Japanese Tea Garden, de Young
+37.7346 -122.5030 zoo                 # animals, Great Highway south
+37.7550 -122.4850 sunset              # rows of stucco houses
+37.7990 -122.4640 presidio-cemetery   # graves
+37.8105 -122.3655 yerba-buena         # Bay Bridge island tunnel

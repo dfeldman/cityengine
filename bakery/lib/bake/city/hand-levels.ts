@@ -15,16 +15,16 @@ import type { Given, State } from './state.ts'
 export function pass(s: State, given: Given): void {
   const { spec, less } = given
   /*
-   * …and where a zone says `lidar: true`, the LIDAR bare earth (tools/lidar/dtm.py → tools/cache/lidar/dtm-<city>.json):
+   * …and where a zone says `lidar: true`, the LIDAR bare earth (tools/lidar/dtm.py → cache/lidar/dtm-<city>.json):
    * the zoom-15 tiles top out at ~37° at Lands End however little they are smoothed, the data itself being blurred,
    * and the cliffs "look wrong when smoothed over" (owner, 2026-10-06). The lidar has them at up to 81°. Sampled
    * bilinearly at each fine post; shifted by the median difference between the two over the zone, so the datums
    * (NAVD88 and the tiles') agree; a post with no lidar ground under it, or in the water, keeps the tile's height.
    */
   {
-    const dtmFile = resolve(ROOT, 'tools', 'cache', 'lidar', `dtm-${spec.id}.json`)
+    const dtmFile = resolve(ROOT, 'cache', 'lidar', `dtm-${spec.id}.json`)
     const lidarZones = loadZones(spec, (lat, lon) => s.proj.toLocal({ lat, lon })).filter((zn) => zn.props.lidar)
-    if (lidarZones.length && !existsSync(dtmFile)) less('usgs-lidar', new Error(`no download tools/cache/lidar/dtm-${spec.id}.json: ${lidarZones.length} zone(s) ask for lidar ground (made by hand: tools/lidar/dtm.py)`))
+    if (lidarZones.length && !existsSync(dtmFile)) less('usgs-lidar', new Error(`no download cache/lidar/dtm-${spec.id}.json: ${lidarZones.length} zone(s) ask for lidar ground (made by hand: tools/lidar/dtm.py)`))
     if (lidarZones.length && existsSync(dtmFile)) {
       const dtm = JSON.parse(readFileSync(dtmFile, 'utf8')) as { zones: { name: string; x0: number; z0: number; step: number; cols: number; rows: number; h: (number | null)[] }[] }
       for (const g of dtm.zones) {

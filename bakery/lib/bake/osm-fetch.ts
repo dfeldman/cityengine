@@ -8,7 +8,7 @@ export const bbox = (c: CitySpec, pad = 0): Bbox => bboxOf(c, pad)
 
 /**
  * A DETAIL-ONLY query: over the detail box exactly as before (the same query text, so its cache answers), and over
- * each detail region's bbox, cut down to the region (lib/bake/detail-regions.ts `filterToRegion`; docs/VERSAILLES.md).
+ * each detail region's bbox, cut down to the region (lib/bake/detail-regions.ts `filterToRegion`; docs/archive/VERSAILLES.md).
  */
 export async function overpassDetail(query: (b: Bbox) => string, spec: CitySpec, step?: number, single?: number): Promise<OverpassResult> {
   const main = await overpassTiled(query, detailBboxOf(spec), step, single)

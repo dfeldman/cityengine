@@ -1,7 +1,7 @@
 /**
  * An aerial photograph of a place, from IGN's public orthophotos (the Géoplateforme's WMS-R, no key; about 20 cm a pixel in
  * Paris), north up and square in the city's local metres, so what is traced from it lands where it is. Downloads are kept in
- * tools/cache/ortho/.
+ * cache/ortho/.
  *
  *   node --experimental-strip-types tools/ortho.ts <lat> <lon> <half-width-m> <out.jpg> [--px=1400]
  *
@@ -13,7 +13,7 @@ import { resolve } from 'node:path'
 
 const WMS = 'https://data.geopf.fr/wms-r/wms'
 const LAYER = 'ORTHOIMAGERY.ORTHOPHOTOS'
-const DIR = resolve(import.meta.dirname, 'cache', 'ortho')
+const DIR = resolve(import.meta.dirname, '..', 'cache', 'ortho')
 
 const [lat, lon, half] = process.argv.slice(2, 5).map(Number)
 const out = process.argv[5]

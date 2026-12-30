@@ -57,7 +57,7 @@ const arg = (n: string, f = ''): string => (process.argv.find((a) => a.startsWit
 const flag = (n: string): boolean => process.argv.includes(`--${n}`)
 
 function modelConfig(id: string): ModelCfg {
-  // any OpenAI-compatible server by address: --model=http://host:port/v1#model-id (no #: the first it lists)
+  // any OpenAI-compatible server by address: --model=http://host:runtime/v1#model-id (no #: the first it lists)
   if (/^https?:\/\//.test(id)) {
     const [baseUrl, model = 'auto'] = id.split('#')
     return { id: `${new URL(baseUrl).host.replace(/[:.]/g, '_')}_${model}`.replace(/[/:]/g, '_'), provider: 'openai', model, baseUrl: baseUrl.replace(/\/$/, ''), timeoutS: 1800 }

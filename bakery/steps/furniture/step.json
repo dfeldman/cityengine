@@ -5,7 +5,7 @@
     "package": ["product:package/place.json", "product:package/city.json", "product:package/areas.json", "product:package/laid-streets.json", "product:package/landmark-ways.json", "product:package/water-rings.json"],
     "osm": "source:osm/{map}/**",
     "fixes": "data:cities/{data}/fixes/*.json?",
-    "hand": ["hand:src/city/regions.json#default", "hand:src/city/regions.json#{region}?", "hand:public/landmarks/{region}.json?", "hand:public/landmarks/{region}/*.json?"]
+    "hand": ["hand:bakery/lib/city-model/regions.json#default", "hand:bakery/lib/city-model/regions.json#{region}?", "hand:public/landmarks/{region}.json?", "hand:public/landmarks/{region}/*.json?"]
   },
   "writes": ["furniture.json"],
   "params": {

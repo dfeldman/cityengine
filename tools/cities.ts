@@ -16,7 +16,7 @@ import { VERSAILLES_REGIONS } from './regions/versailles.ts'
 import { PARIS_EXTRA_REGIONS } from './regions/paris-extra.ts'
 
 /**
- * A DETAIL REGION beyond the detail box (docs/VERSAILLES.md): modelled like the city inside its rings, or along its
+ * A DETAIL REGION beyond the detail box (docs/archive/VERSAILLES.md): modelled like the city inside its rings, or along its
  * line, plus `margin` metres. Nothing between regions is fetched but the ground and the fringe's massing, which is
  * how Paris reaches Versailles without baking the suburbs on the way.
  */
@@ -83,7 +83,7 @@ export interface CitySpec {
    */
   ground: 'grass' | 'sand' | 'dirt'
   styles: { id: StyleId; weight: number }[]
-  /** regional character from src/city/regions.json; omitted means 'default' */
+  /** regional character from bakery/lib/city-model/regions.json; omitted means 'default' */
   region?: string
   /**
    * Landmarks beyond the edge of the city box, drawn on the horizon (render/landmarks.ts). The camera's far
@@ -191,7 +191,7 @@ export const CITIES: CitySpec[] = [
      * thousands of generic buildings and roads from surrounding suburbs"): the box reaches west to the Parc de Versailles
      * (lon 2.0775) and south past the Pièce d'eau des Suisses (48.7927), but the city is modelled only in the DETAIL box —
      * the box of before, unchanged to the metre so every cached fetch of central Paris still answers — and the regions
-     * along the ride (docs/VERSAILLES.md). Was box: { west: 8355, east: 5715, north: 4175, south: 4510 }.
+     * along the ride (docs/archive/VERSAILLES.md). Was box: { west: 8355, east: 5715, north: 4175, south: 4510 }.
      */
     // east to the Bois de Vincennes (owner, 2026-11-04: a detail region, not the suburbs); was east: 5715
     box: { west: 19000, east: 10300, north: 4175, south: 7900 },
@@ -409,10 +409,10 @@ export const CITIES: CitySpec[] = [
       { id: 'victorian', weight: 5 },
       { id: 'stucco', weight: 2 },
     ],
-    note: 'A test area: the Japanese Tea Garden, for its landscape (tea-garden-landscape.ts, docs/TEA-GARDEN.md).',
+    note: 'A test area: the Japanese Tea Garden, for its landscape (tea-garden-landscape.ts, docs/archive/TEA-GARDEN.md).',
   },
   /*
-   * A test of DETAIL REGIONS (docs/VERSAILLES.md): a 300 m detail box on the Place d'Armes, and Paris's own Versailles
+   * A test of DETAIL REGIONS (docs/archive/VERSAILLES.md): a 300 m detail box on the Place d'Armes, and Paris's own Versailles
    * regions — the park and the old town — in a box grown to hold them, with no wide fetch. Bakes the multi-region code
    * end to end in minutes, where Paris takes hours.
    */
@@ -526,37 +526,37 @@ export const CITIES: CitySpec[] = [
     name: 'Pont National test area (bridgehead decks)',
     centre: { lat: 48.8285, lon: 2.3880 }, radius: 400, wide: false, ground: 'grass', datum: 32.94,
     styles: [{ id: 'haussmann', weight: 1 }],
-    note: 'A test area: the Pont National and its quais (plans/bridgeheads/NOTES.md).',
+    note: 'A test area: the Pont National and its quais (docs/archive/plans/bridgeheads/NOTES.md).',
   },
-  /* The Seine band's staging (plans/bridgeheads/NOTES.md, 2026-11-08): Pont de Sully (lower quais both banks) and the control. */
+  /* The Seine band's staging (docs/archive/plans/bridgeheads/NOTES.md, 2026-11-08): Pont de Sully (lower quais both banks) and the control. */
   {
     id: 'sully-mini', live: false, test: true, region: 'paris',
     name: 'Pont de Sully test area (Seine band)',
     centre: { lat: 48.8503, lon: 2.3573 }, radius: 400, wide: false, ground: 'grass', datum: 32.94,
     styles: [{ id: 'haussmann', weight: 1 }],
-    note: 'A test area: the Pont de Sully, its lower quais both banks (plans/bridgeheads/NOTES.md).',
+    note: 'A test area: the Pont de Sully, its lower quais both banks (docs/archive/plans/bridgeheads/NOTES.md).',
   },
   {
     id: 'garigliano-mini', live: false, test: true, region: 'paris',
     name: 'Pont du Garigliano test area (Seine band control)',
     centre: { lat: 48.8385, lon: 2.2700 }, radius: 400, wide: false, ground: 'grass', datum: 32.94,
     styles: [{ id: 'haussmann', weight: 1 }],
-    note: 'A test area: the Pont du Garigliano, the Seine band control (plans/bridgeheads/NOTES.md).',
+    note: 'A test area: the Pont du Garigliano, the Seine band control (docs/archive/plans/bridgeheads/NOTES.md).',
   },
   {
     id: 'bercy-mini', live: false, test: true, region: 'paris',
     name: 'Bercy test area (Passerelle Simone de Beauvoir)',
     centre: { lat: 48.8357, lon: 2.3790 }, radius: 350, wide: false, ground: 'grass', datum: 32.94,
     styles: [{ id: 'haussmann', weight: 1 }],
-    note: 'A test area: the Passerelle Simone de Beauvoir and the quais de Bercy (plans/bridgeheads/NOTES.md).',
+    note: 'A test area: the Passerelle Simone de Beauvoir and the quais de Bercy (docs/archive/plans/bridgeheads/NOTES.md).',
   },
-  /* The multi-level pass (docs/SEINE-MULTILEVEL.md, 2026-11-15): the owner's six spots. */
+  /* The multi-level pass (docs/archive/SEINE-MULTILEVEL.md, 2026-11-15): the owner's six spots. */
   {
     id: 'bir-hakeim-mini', live: false, test: true, region: 'paris',
     name: 'Bir-Hakeim and Iéna test area (multi-level)',
     centre: { lat: 48.8585, lon: 2.2890 }, radius: 450, wide: false, ground: 'grass', datum: 32.94,
     styles: [{ id: 'haussmann', weight: 1 }],
-    note: 'A test area: Pont de Bir-Hakeim, the Île aux Cygnes tip, Pont d\'Iéna right bank (docs/SEINE-MULTILEVEL.md).',
+    note: 'A test area: Pont de Bir-Hakeim, the Île aux Cygnes tip, Pont d\'Iéna right bank (docs/archive/SEINE-MULTILEVEL.md).',
   },
   {
     id: 'neuilly-mini', live: false, test: true, region: 'paris',
@@ -570,21 +570,21 @@ export const CITIES: CitySpec[] = [
     name: 'Central Seine test area (multi-level, eight bridges)',
     centre: { lat: 48.8555, lon: 2.3460 }, radius: 1300, wide: false, ground: 'grass', datum: 32.94,
     styles: [{ id: 'haussmann', weight: 1 }],
-    note: 'A test area: Pont Royal to Pont de Sully, both banks and the islands (docs/SEINE-MULTILEVEL.md).',
+    note: 'A test area: Pont Royal to Pont de Sully, both banks and the islands (docs/archive/SEINE-MULTILEVEL.md).',
   },
   {
     id: 'debilly-mini', live: false, test: true, region: 'paris',
     name: 'Port Debilly test area (multi-level)',
     centre: { lat: 48.8615, lon: 2.2940 }, radius: 300, wide: false, ground: 'grass', datum: 32.94,
     styles: [{ id: 'haussmann', weight: 1 }],
-    note: 'A test area: Port Debilly, the ramps through the quay walls, the moored boats (docs/SEINE-MULTILEVEL.md).',
+    note: 'A test area: Port Debilly, the ramps through the quay walls, the moored boats (docs/archive/SEINE-MULTILEVEL.md).',
   },
   {
     id: 'grenelle-mini', live: false, test: true, region: 'paris',
     name: 'Pont de Grenelle test area (multi-level)',
     centre: { lat: 48.8500, lon: 2.2790 }, radius: 300, wide: false, ground: 'grass', datum: 32.94,
     styles: [{ id: 'haussmann', weight: 1 }],
-    note: 'A test area: Pont de Grenelle right bank stairs (docs/SEINE-MULTILEVEL.md).',
+    note: 'A test area: Pont de Grenelle right bank stairs (docs/archive/SEINE-MULTILEVEL.md).',
   },
   /* Track beds heaping ground along the lines (tools/rail-bed-survey.ts, 2026-11-27). */
   {
@@ -594,7 +594,7 @@ export const CITIES: CitySpec[] = [
     styles: [{ id: 'haussmann', weight: 1 }],
     note: 'A test area: the T3a down Boulevard Lefebvre to Boulevard Victor (a tram bed held to a railway grade stood 5.8 m over the street) and the Petite Ceinture on its bank beside it (its bed 8.7 m over the lidar).',
   },
-  /* The band's regressions on the first paris-centre band bake (plans/bridgeheads/NOTES.md, 2026-11-08). */
+  /* The band's regressions on the first paris-centre band bake (docs/archive/plans/bridgeheads/NOTES.md, 2026-11-08). */
   {
     id: 'louvre-mini', live: false, test: true, region: 'paris',
     name: 'Louvre test area (Seine band: Pont Neuf, Arts, Carrousel)',

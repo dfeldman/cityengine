@@ -52,7 +52,7 @@ export function mergeBridgeLanes<E extends { id: number; a: number; b: number; p
       if (o === best.r || o.name !== best.r.name) continue
       const d = distance(mx, mz, o.points)
       // (its fellow carriageway beside it: the road takes the lane's width on, and stays on its own side)
-      // (never over it: with the main roads' lane counts kept whole, docs/ROAD-WIDTHS-PENDING.md, the Pont de Sèvres's
+      // (never over it: with the main roads' lane counts kept whole, docs/archive/ROAD-WIDTHS-PENDING.md, the Pont de Sèvres's
       //  two carriageways overlapped by half where this still added the 2.8 m lane between them)
       if (d < 30) w = Math.min(w, Math.max(best.r.width, 2 * (d - o.width / 2) - 0.6))
     }

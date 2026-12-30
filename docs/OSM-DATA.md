@@ -18,7 +18,7 @@ node --experimental-strip-types tools/osm-fetch.ts norcal    # ~0.65 GB, covers 
 `tools/osm-fetch.ts` with no argument prints what you have, how old it is and what it covers. Known regions:
 `norcal`, `california`, `illinois`, `new-york`, `ile-de-france` — or give any `download.geofabrik.de` URL.
 
-Extracts live in `tools/cache/osm/` (gitignored, like the rest of `tools/cache/`) next to a `.source.json`
+Extracts live in `cache/osm/` (gitignored, like the rest of `cache/`) next to a `.source.json`
 recording the URL and the day it was fetched. The extract's own vintage comes out of the PBF header
 (`osmosis_replication_timestamp`) and is what `osm-fetch.ts` reports and what ends up in the baked package's
 `timestamp`, so a package always says how old its data really is.
@@ -27,7 +27,7 @@ recording the URL and the day it was fetched. The extract's own vintage comes ou
 
 `tools/overpass.ts` is still the only door. `overpass()` now tries three sources in order:
 
-1. **the disk cache** — `tools/cache/overpass-<hash>.json`, unchanged, keyed by the query text as before;
+1. **the disk cache** — `cache/overpass-<hash>.json`, unchanged, keyed by the query text as before;
 2. **the local extract** (`tools/osm-local.ts`), whose answer is written into that very same cache file in
    the very same shape;
 3. **the public Overpass servers**, exactly as before.
@@ -35,7 +35,7 @@ recording the URL and the day it was fetched. The extract's own vintage comes ou
 `overpassTiled()` cuts **once** for the whole (grid-aligned) box and answers every chunk from that one cut, so
 a bake runs osmium a handful of times rather than once per chunk.
 
-The local path is three osmium passes, cached as one `.osm.opl` file per box under `tools/cache/osm/cuts/`:
+The local path is three osmium passes, cached as one `.osm.opl` file per box under `cache/osm/cuts/`:
 
 - `osmium extract -b … --strategy smart -S types=any` — ways complete, and a multipolygon's members brought in
   even where they leave the box, which is what Overpass's `out geom` gives and what the ring stitching needs;
@@ -98,13 +98,13 @@ same id with *different content* would be a bug in the local pipeline, and that 
 ## Staleness, and mixed vintages
 
 The extract is a snapshot. Nothing re-downloads it on its own; re-run `osm-fetch.ts` when the data matters —
-a new building, a fixed street — and then **delete the cut for that box** (`tools/cache/osm/cuts/`, or just
-the lot: it is rebuilt in seconds) and the `tools/cache/overpass-*.json` entries you want re-answered.
+a new building, a fixed street — and then **delete the cut for that box** (`cache/osm/cuts/`, or just
+the lot: it is rebuilt in seconds) and the `cache/overpass-*.json` entries you want re-answered.
 
 The old Overpass cache entries are still valid and are still used first, on purpose: throwing away a cache
 that cost hours to fill would be silly. That does mean one city can be part 2026-09 Overpass data and part
 2026-09 extract data. In practice OSM changes slowly enough that this shows up nowhere; if you ever want one
-clean vintage, delete `tools/cache/overpass-*.json` and re-bake (which is now cheap, which is the point).
+clean vintage, delete `cache/overpass-*.json` and re-bake (which is now cheap, which is the point).
 
 ## How long it takes now
 

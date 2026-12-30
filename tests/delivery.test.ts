@@ -2,7 +2,7 @@
  * The delivery game logic (src/game/delivery.ts), on a synthetic grid town: buildings on a 100 m grid of blocks,
  * intersections named "N<i> St & E<j> Ave".
  */
-import PARIS_KITCHENS from '../src/city/paris/restaurants.json'
+import PARIS_KITCHENS from '../runtime/data/cities/paris-centre/restaurants.json'
 import { describe, expect, it } from 'vitest'
 import { CROSSING_LEVEL, DEFAULTS, Delivery, distanceToRing, rate, type DeliveryWorld, type Source } from '../src/game/delivery.ts'
 

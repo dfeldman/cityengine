@@ -11,11 +11,11 @@
     "list": "data:cities/{data}/places/foot-low.json?",
     "hand": ["hand:public/landmarks/{region}.json?", "hand:public/landmarks/{region}/*.json?", "hand:public/landmarks/{place}.json?"]
   },
-  "params": {"bridges": {"type": "list", "default": [], "does": "the lists port/data/bridges-NAME.txt of bridges set by hand that lie on this map"},
-             "take": {"type": "string", "default": "made", "does": "`made`: from the map; `list`: the list in port/data, as it is"}},
+  "params": {"bridges": {"type": "list", "default": [], "does": "the lists runtime/data/bridges-NAME.txt of bridges set by hand that lie on this map"},
+             "take": {"type": "string", "default": "made", "does": "`made`: from the map; `list`: the list in runtime/data, as it is"}},
   "writes": ["foot-low.json"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:planner.py", "includes:repo:port/tests/foot_low_make.cpp", "repo:port/tune/*.conf",
-           "repo:src/city/styles.json", "repo:src/city/park-roads.json", "repo:data/appearance/specials.json", "repo:public/facades/atlas.json"],
-  "c++": {"headers": ["repo:port/base", "repo:port/geo", "repo:port/geo/ride", "repo:port/geo/sim", "repo:port/engine/include"], "libraries": ["z"]}
+  "code": ["main.py", "lib:planner.py", "includes:repo:runtime/tests/foot_low_make.cpp", "repo:runtime/tune/*.conf",
+           "repo:runtime/data/buildings/styles.json", "repo:runtime/data/roads/park-roads.json", "repo:data/appearance/specials.json", "repo:public/facades/atlas.json"],
+  "c++": {"headers": ["repo:runtime/base", "repo:runtime/geo", "repo:runtime/geo/ride", "repo:runtime/geo/sim", "repo:runtime/engine/include"], "libraries": ["z"]}
 }

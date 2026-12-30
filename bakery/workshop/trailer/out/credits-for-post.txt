@@ -12,6 +12,6 @@ Cars: "Generic passenger car pack" and "Generic civil service vehicles pack" by 
 Clothes: Style3D CG, CC BY 4.0, changed. Walking motion: 100STYLE by Ian Mason, Sebastian Starke and Taku Komura, CC BY 4.0, changed
 People: MakeHuman and its community. Surfaces, sky, pots, plants: Poly Haven and ambientCG (CC0)
 Trees: our own models; bark and leaves from Poly Haven (CC0; checked in assetkit's CREDITS.md)
-Every maker: port/assets/credits/credits.html, CREDITS.md
+Every maker: runtime/assets/credits/credits.html, CREDITS.md
 Street sounds: recordings from Freesound, CC0 or by CC BY 3.0/4.0, trimmed and evened out: BJP09, BobVoldar, brylie, busabx, curious_world_on_youtube, DominikBraun, Easzy, emirdemirel, extrafonia, fraioscar, Halfofthesky, kevp888, lucasgonze, mgalloway, MichaelSearsAudio, primisteka, psubhashish, reinsamba, RHumphries, schafferdavid, shorthopper, tec_studio, TheFlyFishingFilmmaker, thfc140491, Tomlija, ValentinSosnitskiy
 Riders on the Pont d'Iena: 3D models made from photographs on Wikimedia Commons by Siren-Com (CC BY-SA 3.0) and Tim Strater (CC BY 2.0); the fourth and every other: docs/credits/paris-img2glb-statues.md

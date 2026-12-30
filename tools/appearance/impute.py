@@ -22,7 +22,7 @@ storeys, which leave out a garage storey); a special structure (an OSM auto shop
 the sign (the name of an OSM shop on the building, when the draw gives it a shopfront).
 
 Inputs: data/appearance/dataset/buildings.jsonl and labels/<run>.jsonl (training); the population,
-tools/cache/appearance-population.jsonl (tools/appearance/sample.py --all, then assessor.py, context.py, city.py on it).
+cache/appearance-population.jsonl (tools/appearance/sample.py --all, then assessor.py, context.py, city.py on it).
 THE GATE (`public/appearance/gated.json`, `?looks=gated`): the draws were judged no better than the generics, building by
 building — an unsure draw often swaps a plausible generic choice for a worse one. So a second table keeps only what the
 model is sure of: down the chain by each answer's LIKELIEST value (a child fed its parents' likeliest), an answer is
@@ -52,7 +52,7 @@ from sklearn.model_selection import StratifiedKFold
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--run', default='h55-v11-a')
-ap.add_argument('--population', default='tools/cache/appearance-population.jsonl')
+ap.add_argument('--population', default='cache/appearance-population.jsonl')
 ap.add_argument('--out', default='public/appearance/imputed.json')
 ap.add_argument('--folds', type=int, default=5)
 # the gated table: only answers the model is sure of, the generics' elsewhere (owner, 2026-10-23: the draws looked no

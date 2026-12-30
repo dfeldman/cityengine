@@ -1,9 +1,9 @@
 /**
- * The downloads of the old bake. Its fetchers look for a file in tools/cache and ask the network when it is not there. Here the
+ * The downloads of the old bake. Its fetchers look for a file in cache and ask the network when it is not there. Here the
  * pinned sources are laid where they look, and asking the network is the error: it names the file and the query, and ends the step,
  * so that no `catch` can turn it into "less data".
  *
- * downloads.json says which source holds which files of tools/cache; a source's files stand in a folder per map.
+ * downloads.json says which source holds which files of cache; a source's files stand in a folder per map.
  * A map that has none of a source says so in its recipe: `"params": {"city": {"without": ["usgs-lidar"]}}`.
  *
  * bakery/tools/downloads.py runs this same code to find what a map needs. It sets `mayFetch`: only then is the network asked.
@@ -13,9 +13,9 @@ import { syncBuiltinESMExports } from 'node:module'
 import { relative, resolve } from 'node:path'
 import SOURCES from './downloads.json' with { type: 'json' }
 
-const CACHE = resolve(import.meta.dirname, '..', '..', '..', 'tools', 'cache')
+const CACHE = resolve(import.meta.dirname, '..', '..', '..', 'cache')
 let without: string[] = []
-/** the file of tools/cache the old code asked for last: it asks, and then fetches */
+/** the file of cache the old code asked for last: it asks, and then fetches */
 let asked = ''
 
 const sourceOf = (file: string): string =>
@@ -40,7 +40,7 @@ function noNetwork(input: unknown, init?: { body?: unknown }): Promise<never> {
   stop(`${what}\n  bakery/tools/downloads.py fetch MAP gets it; or say in the recipe that the map has none ("without")`)
 }
 
-/** Lays the files of the sources in tools/cache and closes the network. `inputs`: the step's input folders by name. */
+/** Lays the files of the sources in cache and closes the network. `inputs`: the step's input folders by name. */
 export function layDownloads(inputs: Record<string, string>, map: string, none: string[]): void {
   for (const s of none) {
     if (!(s in SOURCES)) stop(`"without" names ${s}, which is none of ${Object.keys(SOURCES).join(', ')}`)

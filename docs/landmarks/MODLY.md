@@ -2,7 +2,7 @@
 
 How the game turns photographs of sculpture into GLB models, using Modly running headless on ml1. Written down from
 working notes, 2026-12-04. For the procedure an agent follows to model one monument, see
-[MINOR-MONUMENT-BRIEF.md](MINOR-MONUMENT-BRIEF.md). Its first step, choosing between procedural, GLB or both, is
+[MINOR-MONUMENT-BRIEF.md](../archive/landmarks/MINOR-MONUMENT-BRIEF.md). Its first step, choosing between procedural, GLB or both, is
 summarised at the end of this file.
 
 The tooling lives in **assetkit** (`~/assetkit` on the Mac), not in this repo:
@@ -138,7 +138,7 @@ Tripo is a paid service: about 100 models a month on the owner's plan.
 
 ## Procedural, GLB, or both: when each
 
-The full rule is in [MINOR-MONUMENT-BRIEF.md](MINOR-MONUMENT-BRIEF.md), section "Choose the route". In short:
+The full rule is in [MINOR-MONUMENT-BRIEF.md](../archive/landmarks/MINOR-MONUMENT-BRIEF.md), section "Choose the route". In short:
 - **GLB only:** the whole monument is sculpture on a plain base, such as a statue, a bust, a sculpted group or an abstract piece. Use a statue-pool entry with its own lat/lon and a procedural `plinth`, and no builder.
 - **Procedural only:** architecture with no sculpture in the round, such as basins, obelisks, columns, walls, steps, pavilions and memorial slabs.
 - **Both:** architecture that carries sculpture. Build the architecture procedurally and `attach` the guided GLBs to it.

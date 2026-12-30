@@ -9,7 +9,7 @@ box from the shallow levels of the Entwine octree only — depth <= 7 is ~3 poin
 for the bake's 4 m grid and a twentieth of the download — and writes the median ground height of each 4 m cell
 (NAVD88 metres; empty cells null) on the bake's own fine-grid lattice (multiples of 4 m in the game frame).
 
-    tools/lidar/.venv/bin/python tools/lidar/dtm.py san-francisco      # -> tools/cache/lidar/dtm-san-francisco.json
+    tools/lidar/.venv/bin/python tools/lidar/dtm.py san-francisco      # -> cache/lidar/dtm-san-francisco.json
     tools/lidar/.venv/bin/python tools/lidar/dtm.py jtg-mini --zones san-francisco   # a test area: its region's zones, those in its box
 
 The bake (tools/bake.ts) reads that file when it is there and lays it over the fine ground inside those zones.

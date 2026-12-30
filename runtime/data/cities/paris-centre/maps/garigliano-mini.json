@@ -1,0 +1,14 @@
+{
+  "id": "garigliano-mini",
+  "name": "Pont du Garigliano test area (Seine band control)",
+  "note": "A test area: the Pont du Garigliano, the Seine band control (docs/archive/plans/bridgeheads/NOTES.md).",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.8385, "lon": 2.27},
+  "radius": 400,
+  "wide": false,
+  "ground": "grass",
+  "datum": 32.94,
+  "styles": [{"id": "haussmann", "weight": 1}]
+}

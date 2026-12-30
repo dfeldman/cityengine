@@ -1,2 +1,2 @@
-cd /Users/OWNER/cityengine/.claude/worktrees/port-traced/port; nice clang++ -std=c++20 -O2 -w -Igeo -Igeo/ride -Igeo/sim -Itests -Itools/people -Iengine/third_party/stb tests/hands_test.cpp -lz -lpthread -o build/live/hands/hands_test 2>&1 | grep -E "error|undefined" | head
+cd /Users/OWNER/cityengine/runtime; nice clang++ -std=c++20 -O2 -w -Igeo -Igeo/ride -Igeo/sim -Itests -Itools/people -Iengine/third_party/stb tests/hands_test.cpp -lz -lpthread -o build/live/hands/hands_test 2>&1 | grep -E "error|undefined" | head
 nice clang++ -std=c++20 -O2 -w -Igeo -Igeo/ride -Igeo/sim -Itests -Itools/people tools/people/cast-mend.cpp -lz -lpthread -o build/live/hands/cast-mend 2>&1 | grep -E "error|undefined" | head

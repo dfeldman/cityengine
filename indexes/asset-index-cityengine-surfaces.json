@@ -21,7 +21,7 @@
       "artist": "Lennart Demes, ambientCG",
       "notes": "From the scan \"Marble026\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "LIME",
@@ -69,7 +69,7 @@
       "artist": "Amal Kumar, Poly Haven",
       "notes": "From the scan \"Plastered Wall\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "PLASTER",
@@ -117,7 +117,7 @@
       "artist": "Dimitrios Savva, Rico Cilliers, Poly Haven",
       "notes": "From the scan \"Concrete Floor Worn 001\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "PAVE",
@@ -165,7 +165,7 @@
       "artist": "Lennart Demes, ambientCG",
       "notes": "From the scan \"Metal032\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "ZINC",
@@ -213,7 +213,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"White Planks Clean\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "WOOD_PAINT",
@@ -261,7 +261,7 @@
       "artist": "Lennart Demes, ambientCG",
       "notes": "From the scan \"Asphalt031\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "ASPHALT",
@@ -309,7 +309,7 @@
       "artist": "Dario Barresi, Charlotte Baglioni, Poly Haven",
       "notes": "From the scan \"Concrete Wall 008\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "CONCRETE",
@@ -357,7 +357,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Bark Brown 01\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "BARK",
@@ -405,7 +405,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Sandstone Blocks 04\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "LIME_BEDDED",
@@ -453,7 +453,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Grey Plaster 03\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "LIME_WORN",
@@ -501,7 +501,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Grey Plaster 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "LIME_SOOT",
@@ -549,7 +549,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Sandstone Cracks\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "LIME_CRACK",
@@ -597,7 +597,7 @@
       "artist": "Lennart Demes, ambientCG",
       "notes": "From the scan \"Rock042S\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "LIME_ROUGH",
@@ -645,7 +645,7 @@
       "artist": "Lennart Demes, ambientCG",
       "notes": "From the scan \"Rock042S\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "GRANITE_FACE",
@@ -693,7 +693,7 @@
       "artist": "Lennart Demes, ambientCG",
       "notes": "From the scan \"Granite002A\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "GRANITE",
@@ -741,7 +741,7 @@
       "artist": "Lennart Demes, ambientCG",
       "notes": "From the scan \"Granite001A\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "GRANITE_PINK",
@@ -789,7 +789,7 @@
       "artist": "Lennart Demes, ambientCG",
       "notes": "From the scan \"Marble012\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "MARBLE",
@@ -837,7 +837,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Medieval Blocks 05\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "RUBBLE",
@@ -885,7 +885,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"White Sandstone Bricks 03\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "STONE_OLD",
@@ -933,7 +933,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Grey Plaster\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "PLASTER_OLD",
@@ -981,7 +981,7 @@
       "artist": "Lennart Demes, ambientCG",
       "notes": "From the scan \"Plaster007\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "PLASTER_CRACK",
@@ -1029,7 +1029,7 @@
       "artist": "Amal Kumar, Poly Haven",
       "notes": "From the scan \"Damaged Plaster\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "PLASTER_PEEL",
@@ -1089,7 +1089,7 @@
       "artist": "Dimitrios Savva, Poly Haven",
       "notes": "From the scan \"White Stucco 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "STUCCO",
@@ -1137,7 +1137,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"White Plaster 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "PLASTER_DIRTY",
@@ -1185,7 +1185,7 @@
       "artist": "Dimitrios Savva, Poly Haven",
       "notes": "From the scan \"Peeling Painted Wall\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "PAINT_PEEL",
@@ -1245,7 +1245,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Plastered Wall 03\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "PLASTER_PATCH",
@@ -1293,7 +1293,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Red Brick\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "BRICK_RED",
@@ -1341,7 +1341,7 @@
       "artist": "Jan Burghardt, Poly Haven",
       "notes": "From the scan \"Brick Wall 006\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "BRICK_OLD",
@@ -1389,7 +1389,7 @@
       "artist": "Dimitrios Savva, Poly Haven",
       "notes": "From the scan \"Brick Wall 07\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "BRICK_BROWN",
@@ -1437,7 +1437,7 @@
       "artist": "Dimitrios Savva, Poly Haven",
       "notes": "From the scan \"Brick Wall 10\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "BRICK_DARK",
@@ -1485,7 +1485,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Yellow Brick\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "BRICK_YELLOW",
@@ -1533,7 +1533,7 @@
       "artist": "Amal Kumar, Poly Haven",
       "notes": "From the scan \"Painted Brick\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "BRICK_PAINTED",
@@ -1593,7 +1593,7 @@
       "artist": "Charlotte Baglioni, Poly Haven",
       "notes": "From the scan \"Whitewashed Brick\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "BRICK_WHITEWASH",
@@ -1641,7 +1641,7 @@
       "artist": "Rob Tuytel, Matterfield, Poly Haven",
       "notes": "From the scan \"Brick Wall 09\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "BRICK_MIXED",
@@ -1689,7 +1689,7 @@
       "artist": "Jenelle van Heerden, Sergej Majboroda, Poly Haven",
       "notes": "From the scan \"Long White Tiles\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "TILE_GLAZED",
@@ -1737,7 +1737,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Grey Roof Tiles 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "SLATE",
@@ -1785,7 +1785,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Grey Roof Tiles\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "SLATE_OLD",
@@ -1833,7 +1833,7 @@
       "artist": "Lennart Demes, ambientCG",
       "notes": "From the scan \"Metal063\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "ZINC_OLD",
@@ -1881,7 +1881,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Roof 3\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "TILE_FLAT",
@@ -1929,7 +1929,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Roof 07\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "TILE_OLD",
@@ -1977,7 +1977,7 @@
       "artist": "Amal Kumar, Poly Haven",
       "notes": "From the scan \"Clay Roof Tiles 03\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "TILE_RED",
@@ -2025,7 +2025,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Roof 09\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "TILE_ROUND",
@@ -2073,7 +2073,7 @@
       "artist": "Dimitrios Savva, Poly Haven",
       "notes": "From the scan \"Tarred Gravel\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "ROOF_GRAVEL",
@@ -2121,7 +2121,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Green Rough Planks\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "WOOD_FLAKE",
@@ -2181,7 +2181,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Blue Painted Planks\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "WOOD_FLAKE2",
@@ -2241,7 +2241,7 @@
       "artist": "Dimitrios Savva, Rico Cilliers, Poly Haven",
       "notes": "From the scan \"Wood Table 001\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "WOOD_DARK",
@@ -2289,7 +2289,7 @@
       "artist": "Jenelle van Heerden, Poly Haven",
       "notes": "From the scan \"Oak Veneer 01\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "WOOD_OAK",
@@ -2337,7 +2337,7 @@
       "artist": "Dario Barresi, Dimitrios Savva, Poly Haven",
       "notes": "From the scan \"Weathered Planks\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "WOOD_GREY",
@@ -2385,7 +2385,7 @@
       "artist": "Lennart Demes, ambientCG",
       "notes": "From the scan \"WoodSiding009\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "CLAPBOARD",
@@ -2433,7 +2433,7 @@
       "artist": "Dimitrios Savva, Poly Haven",
       "notes": "From the scan \"Weathered Plank Siding\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "CLAPBOARD_OLD",
@@ -2481,7 +2481,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Roof Slates 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "SHINGLE",
@@ -2529,7 +2529,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Blue Metal Plate\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "METAL_PAINT",
@@ -2577,7 +2577,7 @@
       "artist": "Lennart Demes, ambientCG",
       "notes": "From the scan \"PaintedMetal006\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "METAL_FLAKE",
@@ -2637,7 +2637,7 @@
       "artist": "Dimitrios Savva, Rico Cilliers, Poly Haven",
       "notes": "From the scan \"Rust Coarse 01\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "RUST",
@@ -2685,7 +2685,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Metal Plate 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "IRON",
@@ -2733,7 +2733,7 @@
       "artist": "Amal Kumar, Poly Haven",
       "notes": "From the scan \"Rusty Metal Sheet\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "BRONZE",
@@ -2781,7 +2781,7 @@
       "artist": "Dario Barresi, Rico Cilliers, Charlotte Baglioni, Poly Haven",
       "notes": "From the scan \"Painted Metal Shutter\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "SHUTTER",
@@ -2829,7 +2829,7 @@
       "artist": "Jenelle van Heerden, Sergej Majboroda, Poly Haven",
       "notes": "From the scan \"Corrugated Iron 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "CORRUGATED",
@@ -2877,7 +2877,7 @@
       "artist": "Amal Kumar, Poly Haven",
       "notes": "From the scan \"Concrete Layers\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "CONC_BOARD",
@@ -2925,7 +2925,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Dirty Concrete\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "CONC_STAIN",
@@ -2973,7 +2973,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Concrete Floor 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "CONC_OLD",
@@ -3021,7 +3021,7 @@
       "artist": "Charlotte Baglioni, Poly Haven",
       "notes": "From the scan \"Concrete Wall 009\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "CONC_FORM",
@@ -3069,7 +3069,7 @@
       "artist": "Lennart Demes, ambientCG",
       "notes": "From the scan \"Terrazzo019M\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "TERRAZZO",
@@ -3117,7 +3117,7 @@
       "artist": "Amal Kumar, Poly Haven",
       "notes": "From the scan \"Worn Asphalt\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "ASPHALT_COARSE",
@@ -3165,7 +3165,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Asphalt 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "ASPHALT_CRACK",
@@ -3213,7 +3213,7 @@
       "artist": "Dimitrios Savva, Poly Haven",
       "notes": "From the scan \"Clean Asphalt\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "ASPHALT_FINE",
@@ -3261,7 +3261,7 @@
       "artist": "Jenelle van Heerden, Sergej Majboroda, Poly Haven",
       "notes": "From the scan \"Asphalt 04\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "ASPHALT_PATCH",
@@ -3309,7 +3309,7 @@
       "artist": "Lennart Demes, ambientCG",
       "notes": "From the scan \"Asphalt030\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "FOOT_BITUMEN",
@@ -3357,7 +3357,7 @@
       "artist": "Jenelle van Heerden, Poly Haven",
       "notes": "From the scan \"Garage Floor\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "PAVE_CONC",
@@ -3405,7 +3405,7 @@
       "artist": "Dimitrios Savva, Poly Haven",
       "notes": "From the scan \"Stone Floor\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "PAVE_STONE",
@@ -3453,7 +3453,7 @@
       "artist": "Charlotte Baglioni, Poly Haven",
       "notes": "From the scan \"Sandy Gravel\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "SAND_PARK",
@@ -3501,7 +3501,7 @@
       "artist": "Dimitrios Savva, Poly Haven",
       "notes": "From the scan \"Stadium Limestone Gravel Floor\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "SAND_WARM",
@@ -3549,7 +3549,7 @@
       "artist": "Jenelle van Heerden, Dimitrios Savva, Poly Haven",
       "notes": "From the scan \"Gravel Floor 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "GRAVEL",
@@ -3597,7 +3597,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Brown Mud 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "SOIL",
@@ -3645,7 +3645,7 @@
       "artist": "eye-candy.xyz, Poly Haven",
       "notes": "From the scan \"Wood Chips\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "MULCH",
@@ -3693,7 +3693,7 @@
       "artist": "Rob Tuytel, Poly Haven",
       "notes": "From the scan \"Forest Leaves 04\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "LEAVES",
@@ -3741,7 +3741,7 @@
       "artist": "Amal Kumar, Poly Haven",
       "notes": "From the scan \"Dry Decay Leaves\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "LEAVES_DRY",
@@ -3789,7 +3789,7 @@
       "artist": "Charlotte Baglioni, Poly Haven",
       "notes": "From the scan \"Leafy Grass\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "GRASS",
@@ -3837,7 +3837,7 @@
       "artist": "Lennart Demes, ambientCG",
       "notes": "From the scan \"Moss001\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "MOSS",
@@ -3885,7 +3885,7 @@
       "artist": "Charlotte Baglioni, Poly Haven",
       "notes": "From the scan \"Japanese Sycamore\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "BARK_PLANE",
@@ -3933,7 +3933,7 @@
       "artist": "Charlotte Baglioni, Poly Haven",
       "notes": "From the scan \"Bark Willow 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "BARK_FURROW",
@@ -3981,7 +3981,7 @@
       "artist": "Charlotte Baglioni, Poly Haven",
       "notes": "From the scan \"Trident Maple Bark\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "BARK_LIME",
@@ -4029,7 +4029,7 @@
       "artist": "Charlotte Baglioni, Poly Haven",
       "notes": "From the scan \"Palm Bark\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "BARK_PALM",
@@ -4077,7 +4077,7 @@
       "artist": "Dimitrios Savva, Poly Haven",
       "notes": "From the scan \"Bark Blue gum\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
       "generator": {
-        "script": "port/tools/materials-bake.py",
+        "script": "runtime/tools/materials-bake.py",
         "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
         "params": {
           "layer": "BARK_GUM",
@@ -4123,7 +4123,7 @@
       "license": "LicenseRef-CityEngine",
       "notes": "Computed, no picture behind it.",
       "generator": {
-        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+        "script": "runtime/tools/lawn-bake.py or runtime/tools/louvre-bake.py"
       },
       "assetFiles": [
         {
@@ -4164,7 +4164,7 @@
       "license": "LicenseRef-CityEngine",
       "notes": "Computed, no picture behind it.",
       "generator": {
-        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+        "script": "runtime/tools/lawn-bake.py or runtime/tools/louvre-bake.py"
       },
       "assetFiles": [
         {
@@ -4205,7 +4205,7 @@
       "license": "LicenseRef-CityEngine",
       "notes": "Computed, no picture behind it.",
       "generator": {
-        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+        "script": "runtime/tools/lawn-bake.py or runtime/tools/louvre-bake.py"
       },
       "assetFiles": [
         {
@@ -4246,7 +4246,7 @@
       "license": "LicenseRef-CityEngine",
       "notes": "Computed, no picture behind it.",
       "generator": {
-        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+        "script": "runtime/tools/lawn-bake.py or runtime/tools/louvre-bake.py"
       },
       "assetFiles": [
         {
@@ -4287,7 +4287,7 @@
       "license": "LicenseRef-CityEngine",
       "notes": "Computed, no picture behind it.",
       "generator": {
-        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+        "script": "runtime/tools/lawn-bake.py or runtime/tools/louvre-bake.py"
       },
       "assetFiles": [
         {
@@ -4328,7 +4328,7 @@
       "license": "LicenseRef-CityEngine",
       "notes": "Computed, no picture behind it.",
       "generator": {
-        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+        "script": "runtime/tools/lawn-bake.py or runtime/tools/louvre-bake.py"
       },
       "assetFiles": [
         {
@@ -4369,7 +4369,7 @@
       "license": "LicenseRef-CityEngine",
       "notes": "Computed, no picture behind it.",
       "generator": {
-        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+        "script": "runtime/tools/lawn-bake.py or runtime/tools/louvre-bake.py"
       },
       "assetFiles": [
         {
@@ -4410,7 +4410,7 @@
       "license": "LicenseRef-CityEngine",
       "notes": "Computed, no picture behind it.",
       "generator": {
-        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+        "script": "runtime/tools/lawn-bake.py or runtime/tools/louvre-bake.py"
       },
       "assetFiles": [
         {

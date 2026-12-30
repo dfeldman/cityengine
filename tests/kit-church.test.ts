@@ -1,5 +1,5 @@
 /**
- * `church()` — the church kit's slot API (docs/INSTITUTIONS.md, docs/KIT.md §"The church kit"). As with
+ * `church()` — the church kit's slot API (docs/archive/INSTITUTIONS.md, docs/archive/KIT.md §"The church kit"). As with
  * `facade()`, what these pin is not "it runs" but the properties the design exists for: that a slot left out is
  * a COMPILE error, that a tower goes ABOVE the nave's ridge rather than sulking inside the roof, and that the
  * parts which three bugs today proved can look perfect in code and draw nothing — the portal, the rose window —

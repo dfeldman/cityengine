@@ -13,7 +13,7 @@
     ]
   },
   "game": {
-    "web-textures": "port/build/texweb",
-    "surface-textures": "port/build/texweb"
+    "web-textures": "runtime/build/texweb",
+    "surface-textures": "runtime/build/texweb"
   }
 }

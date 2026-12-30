@@ -12,5 +12,5 @@
     "second": {"type": "string", "default": "", "does": "the index for the other"}
   },
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:scripts.py", "repo:port/tools/statue-index.py", "repo:port/tools/not-free-models.json", "repo:port/tools/own-models.json"]
+  "code": ["main.py", "lib:scripts.py", "repo:runtime/tools/statue-index.py", "repo:runtime/tools/not-free-models.json", "repo:runtime/tools/own-models.json"]
 }

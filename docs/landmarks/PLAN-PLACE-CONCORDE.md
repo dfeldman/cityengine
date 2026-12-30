@@ -90,7 +90,7 @@ That comes to about **16 distinct GLBs for about 45 placed figures**. With share
 
 Not GLB: the obelisk, the basins, the rostral columns, the pavilions, the balustrade, the lamps.
 
-**Fountain photos.** Look in Commons' `Category:Fontaine des Fleuves (Paris)` and `Category:Fontaine des Mers (Paris)` and their subcategories for one photo per figure type; `commons_cats.py` can fetch them. Each figure gets its own folder under `assets_to_model/`, named `fontaine-des-fleuves-triton--way72937684`, `…-genie--…` and so on. Record parts=1 and the material as verdigris bronze with gilt.
+**Fountain photos.** Look in Commons' `Category:Fontaine des Fleuves (Paris)` and `Category:Fontaine des Mers (Paris)` and their subcategories for one photo per figure type; `commons_cats.py` can fetch them. Each figure gets its own folder under `local/assets_to_model/`, named `fontaine-des-fleuves-triton--way72937684`, `…-genie--…` and so on. Record parts=1 and the material as verdigris bronze with gilt.
 
 ## Step 3: buildings around the square
 
@@ -106,7 +106,7 @@ Not GLB: the obelisk, the basins, the rostral columns, the pavilions, the balust
 
 ## Step 4: inventory clean-up
 
-All of these are in `assets_to_model/`:
+All of these are in `local/assets_to_model/`:
 - Drop `fontaines-de-la-concorde--wdQ3076336`. It covers both fountains, so it duplicates Fleuves and Mers.
 - Rouen's material reads bronze. All eight cities are stone, so change it to stone.
 - Add the second Marly horse (way/553416270) as a reuse of the first, not a new GLB.

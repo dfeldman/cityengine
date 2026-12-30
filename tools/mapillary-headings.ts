@@ -14,7 +14,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const CACHE = resolve(import.meta.dirname, 'cache', 'mapillary')
+const CACHE = resolve(import.meta.dirname, '..', 'cache', 'mapillary')
 const Z = 14
 const lonLat = (x: number, y: number, px: number, py: number, extent: number): [number, number] => {
   const n = 2 ** Z

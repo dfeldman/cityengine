@@ -7,7 +7,7 @@
   "procedural": "fremont199",
   "front": "street",
   "height": 115,
-  "note": "Bailed out by a recipe batch; done with the grammar's own crowns (docs/BUILDINGS.md)."
+  "note": "Bailed out by a recipe batch; done with the grammar's own crowns (docs/archive/BUILDINGS.md)."
  },
  {
   "osm": [
@@ -17,7 +17,7 @@
   "procedural": "mission201",
   "front": "street",
   "height": 138,
-  "note": "Bailed out by a recipe batch; done with the grammar's own crowns (docs/BUILDINGS.md)."
+  "note": "Bailed out by a recipe batch; done with the grammar's own crowns (docs/archive/BUILDINGS.md)."
  },
  {
   "osm": [
@@ -27,7 +27,7 @@
   "procedural": "californiaCenter345",
   "front": "street",
   "height": 212,
-  "note": "Bailed out by a recipe batch; done with the grammar's own crowns (docs/BUILDINGS.md)."
+  "note": "Bailed out by a recipe batch; done with the grammar's own crowns (docs/archive/BUILDINGS.md)."
  },
  {
   "osm": [
@@ -37,7 +37,7 @@
   "procedural": "montgomery505",
   "front": "street",
   "height": 134,
-  "note": "Bailed out by a recipe batch; done with the grammar's own crowns (docs/BUILDINGS.md)."
+  "note": "Bailed out by a recipe batch; done with the grammar's own crowns (docs/archive/BUILDINGS.md)."
  },
  {
   "osm": [
@@ -48,6 +48,6 @@
   "procedural": "montgomery101",
   "front": "street",
   "height": 123,
-  "note": "Bailed out by a recipe batch; done with the grammar's own crowns (docs/BUILDINGS.md)."
+  "note": "Bailed out by a recipe batch; done with the grammar's own crowns (docs/archive/BUILDINGS.md)."
  }
 ]

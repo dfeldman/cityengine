@@ -2,8 +2,8 @@
  * Reads heights out of a Cloud Optimized GeoTIFF of any size: only the blocks that are asked for, each a download of its own, pinned as
  * it came. Knows what such surveys use: one band of float32, in blocks, plain, LZW or deflate, no predictor.
  *
- *   tools/cache/<folder>/head.bin            the start of the file: its tags and where each block lies
- *   tools/cache/<folder>/<row>_<column>.bin  a block, as it is packed
+ *   cache/<folder>/head.bin            the start of the file: its tags and where each block lies
+ *   cache/<folder>/<row>_<column>.bin  a block, as it is packed
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -81,7 +81,7 @@ function headOf(b: Buffer): Head & { size: number } {
 
 /** The heights of the file at `url` inside the box [x0, y0, x1, y1] of its own metres; `at` is null where it has none. */
 export async function cog(url: string, folder: string, box: [number, number, number, number]): Promise<{ blocks: number; at: (x: number, y: number) => number | null }> {
-  const dir = resolve(ROOT, 'tools', 'cache', folder), head = resolve(dir, 'head.bin')
+  const dir = resolve(ROOT, 'cache', folder), head = resolve(dir, 'head.bin')
   mkdirSync(dir, { recursive: true })
   if (!existsSync(head)) {
     const start = await fetch(url, { headers: { Range: 'bytes=0-65535' } })

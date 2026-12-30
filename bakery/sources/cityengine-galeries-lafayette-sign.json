@@ -1,6 +1,6 @@
 {
   "name": "cityengine-galeries-lafayette-sign",
-  "what": "The sign of Galeries Lafayette as a model, read by port/tools/sign-extruded.mjs.",
+  "what": "The sign of Galeries Lafayette as a model, read by runtime/tools/sign-extruded.mjs.",
   "maker": "CityEngine (tools/signgen)",
   "license": "LicenseRef-CityEngine",
   "url": "https://github.com/dfeldman/cityengine",

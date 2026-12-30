@@ -218,7 +218,7 @@
           "size": 738608,
           "fileFormat": "png",
           "extension": "png",
-          "localPath": "port/godot/app_icon_1024.png"
+          "localPath": "runtime/godot/app_icon_1024.png"
         }
       ]
     },

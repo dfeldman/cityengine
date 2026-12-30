@@ -1,4 +1,4 @@
 import { run, take } from '../../lib/drawn.mjs'
 
-await run('port/tools/flags-atlas.mjs')
-take('port/assets/flags')
+await run('runtime/tools/flags-atlas.mjs')
+take('runtime/assets/flags')

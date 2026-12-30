@@ -25,7 +25,7 @@ export const WG_END = 0.3
 const WG_CELL = 8, WG_CELL_REACH = 1
 
 /*
- * FLAT (docs/MAP-MEMORY.md, 2026-12-10): Paris has 67k pieces of ~2 m each, and the water's index (land = 30 m) filed each in
+ * FLAT (docs/archive/MAP-MEMORY.md, 2026-12-10): Paris has 67k pieces of ~2 m each, and the water's index (land = 30 m) filed each in
  * ~100 cells of 8 m — 6.6M array slots holding object pointers in 180k little arrays, 120+ MB of the heap for the two indexes.
  * Now the pieces are six columns of one Float64Array, the cells an open-addressed hash of int keys onto runs of one Uint32Array
  * of piece numbers, and the cell grows with the reach (WG_CELL_REACH).

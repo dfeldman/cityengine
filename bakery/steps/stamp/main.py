@@ -1,4 +1,4 @@
-"""post/stamp.json, in the format of port/tools/postbake/stamp.py. `from` is empty: what a file was made from, and whether that has changed
+"""post/stamp.json, in the format of runtime/tools/postbake/stamp.py. `from` is empty: what a file was made from, and whether that has changed
 since, the bake's own record knows. So a bake in use never counts as outdated, only as missing files or as mixed with another bake's."""
 import os, zlib
 import job

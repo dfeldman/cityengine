@@ -1,4 +1,4 @@
-cd /Users/OWNER/cityengine/.claude/worktrees/port-traced/port || exit 1
+cd /Users/OWNER/cityengine/runtime || exit 1
 G="python3 tools/ml1-live.py"; F="--mine=geo/kiosk_racks.hpp,geo/kiosk_spots.hpp,geo/furniture_fine2.hpp"
 while pgrep -f "^.*Python.* tools/kiosk/covers_sf.py" >/dev/null; do sleep 3; done
 $G start san-francisco --at=kiosk2 --on=rent $F || exit 1; sleep 75

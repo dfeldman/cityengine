@@ -14,7 +14,7 @@
     ],
     "height": 21,
     "stone": false,
-    "note": "Pelli Clarke Pelli 2018, with PWP's Salesforce Park on the roof, the Mission Street gondola and the bridge from Salesforce Tower. Placed at a point with a size, not on its OSM footprint: way/542375290 carries layer=-1 and relation/8524888 level=3, and the bake drops both. Size and centre measured off way/542375290 (438 x 56 m, long axis at 45.1 deg, centre 37.789107 -122.396877). rotateDeg 135 (= front 315): the model's front (+z) faces bearing 315, the Mission/Minna side, where the gondola and the bridge are; its long axis runs along 45/225. Written as rotateDeg, not front, because the bake's deck placement (src/city/bridge-decks.ts `placement`) reads only rotateDeg — the park is a deck its OSM paths are pinned to (src/city/sf/bridges.ts SALESFORCE_PARK_DECKS). It was front 45 until 2026-10-02, written when `front` meant the model's back: the whole complex stood at right angles across Mission Street. baseY -81.5: the lowest ground under the outline (-81.0) less half a metre, as the game drapes it — given so the bake and the game agree where the deck is. coversRaised: the park's OSM paths, now on the deck, are drawn by the model, not as generic bridge decks (docs/SALESFORCE-PARK.md).",
+    "note": "Pelli Clarke Pelli 2018, with PWP's Salesforce Park on the roof, the Mission Street gondola and the bridge from Salesforce Tower. Placed at a point with a size, not on its OSM footprint: way/542375290 carries layer=-1 and relation/8524888 level=3, and the bake drops both. Size and centre measured off way/542375290 (438 x 56 m, long axis at 45.1 deg, centre 37.789107 -122.396877). rotateDeg 135 (= front 315): the model's front (+z) faces bearing 315, the Mission/Minna side, where the gondola and the bridge are; its long axis runs along 45/225. Written as rotateDeg, not front, because the bake's deck placement (src/city/bridge-decks.ts `placement`) reads only rotateDeg — the park is a deck its OSM paths are pinned to (src/city/sf/bridges.ts SALESFORCE_PARK_DECKS). It was front 45 until 2026-10-02, written when `front` meant the model's back: the whole complex stood at right angles across Mission Street. baseY -81.5: the lowest ground under the outline (-81.0) less half a metre, as the game drapes it — given so the bake and the game agree where the deck is. coversRaised: the park's OSM paths, now on the deck, are drawn by the model, not as generic bridge decks (docs/archive/SALESFORCE-PARK.md).",
     "rotateDeg": 135,
     "baseY": -81.5,
     "coversRaised": true
@@ -47,7 +47,7 @@
       "way/616385891"
     ],
     "name": "Salesforce Transit Center: what OSM maps inside it",
-    "note": "Placeholder (no model): removes the 24 buildings the bake made of what OSM maps INSIDE the Transit Center's outline — the park relation's inner rings (the light wells and roof structures over them, tagged as buildings) and pieces of the concourse — which stood as tenements and brick blocks inside and under the park, several in mid-air (min_height 4-12 m). The `salesforceTransitCenter` model draws the light wells itself. Found 2026-10-02 by testing every baked building against way/542375290 (docs/SALESFORCE-PARK.md)."
+    "note": "Placeholder (no model): removes the 24 buildings the bake made of what OSM maps INSIDE the Transit Center's outline — the park relation's inner rings (the light wells and roof structures over them, tagged as buildings) and pieces of the concourse — which stood as tenements and brick blocks inside and under the park, several in mid-air (min_height 4-12 m). The `salesforceTransitCenter` model draws the light wells itself. Found 2026-10-02 by testing every baked building against way/542375290 (docs/archive/SALESFORCE-PARK.md)."
   },
   {
     "name": "Foundry Square I",
@@ -70,7 +70,7 @@
     "procedural": "foundrySquareII",
     "front": "street",
     "height": 45,
-    "note": "Foundry Square (docs/SALESFORCE-PARK.md, render/landmarks/sf/foundry.ts): one of four linked ten-storey glass buildings on the corners of Howard and First. 500 Howard. OSM's 55 m includes the rooftop plant."
+    "note": "Foundry Square (docs/archive/SALESFORCE-PARK.md, render/landmarks/sf/foundry.ts): one of four linked ten-storey glass buildings on the corners of Howard and First. 500 Howard. OSM's 55 m includes the rooftop plant."
   },
   {
     "osm": [
@@ -80,7 +80,7 @@
     "procedural": "foundrySquareIII",
     "front": "street",
     "height": 45,
-    "note": "Foundry Square (docs/SALESFORCE-PARK.md, render/landmarks/sf/foundry.ts): one of four linked ten-storey glass buildings on the corners of Howard and First. 505 Howard."
+    "note": "Foundry Square (docs/archive/SALESFORCE-PARK.md, render/landmarks/sf/foundry.ts): one of four linked ten-storey glass buildings on the corners of Howard and First. 505 Howard."
   },
   {
     "osm": [
@@ -90,7 +90,7 @@
     "procedural": "foundrySquareIV",
     "front": "street",
     "height": 45,
-    "note": "Foundry Square (docs/SALESFORCE-PARK.md, render/landmarks/sf/foundry.ts): one of four linked ten-storey glass buildings on the corners of Howard and First. 405 Howard."
+    "note": "Foundry Square (docs/archive/SALESFORCE-PARK.md, render/landmarks/sf/foundry.ts): one of four linked ten-storey glass buildings on the corners of Howard and First. 405 Howard."
   },
   {
     "name": "Transit Center bus ramp bridge",

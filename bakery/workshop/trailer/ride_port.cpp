@@ -1001,8 +1001,8 @@ void RidePort::_job() {
     m.traceKeep = view_ring + (int)std::ceil(gq::cfg().viewKeep) + 2;  // trace grid: past where the drawn tile goes, so one that comes back is always built again
     if (const char* e = std::getenv("GP_DATARING")) m.dataRing = std::max(view_ring + 2, std::atoi(e));  // (a wider data ring: what the build reads does not depend on it)
     geo::ProfTimer* pStyles = new geo::ProfTimer("styles+looks+specials");
-    geo::loadStyles(m.root + "/src/city/styles.json");
-    geo::loadHandLooks(geo::cityReadFile(m.root + "/src/city/paris-looks.json"));
+    geo::loadStyles(m.root + "/runtime/data/buildings/styles.json");
+    geo::loadHandLooks(geo::cityReadFile(m.root + "/bakery/lib/city-model/buildings/paris-looks.json"));
     geo::loadSpecials(geo::cityReadFile(m.root + "/data/appearance/specials.json"));
     if (idx["origin"].type == geo::Json::Obj) geo::setHandOrigin({idx["origin"]["lat"].n, idx["origin"]["lon"].n});
     delete pStyles;
@@ -1012,7 +1012,7 @@ void RidePort::_job() {
     if (!m.simpleGround) { m.shop.init(m.ground.paris, m.root); m.ground.signs.setShopRegistry(m.shop.registry()); m.env.uses = m.shop.uses(m.buildCity.city); }  // shop-interiors.ts: the facade shader's SHOP_IM (quality.h shopInteriors; GP_NOINTERIORS=1 off)
     if (!m.simpleGround && gq::cfg().litter && !std::getenv("GP_NOLITTER") && idx["origin"].type == geo::Json::Obj) try {   // litter-glsl.ts setLitterPlace
       const std::string reg = idx["region"].type == geo::Json::Str && idx["region"].s == "paris" ? "paris" : "san-francisco";
-      m.litter.init(geo::Json::parse(geo::cityReadFile(m.root + "/port/assets/litter/litter.json")), reg, {idx["origin"]["lat"].n, idx["origin"]["lon"].n}, tc::load(m.root + "/port/assets/litter/tags-" + reg + ".png", false));
+      m.litter.init(geo::Json::parse(geo::cityReadFile(m.root + "/runtime/assets/litter/litter.json")), reg, {idx["origin"]["lat"].n, idx["origin"]["lon"].n}, tc::load(m.root + "/runtime/assets/litter/tags-" + reg + ".png", false));
     } catch (const std::exception& e) { UtilityFunctions::printerr(String("litter: ") + e.what()); }
     geo::greens::root() = m.root;
     if (!m.simpleGround) { geo::ProfTimer pt("veg.init"); m.veg.init(m.buildCity, m.root); if (m.litter.on) m.veg.litter = &m.litter; if (!m.veg.error.empty()) UtilityFunctions::printerr(String("RidePort veg: ") + m.veg.error.c_str()); }

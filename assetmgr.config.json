@@ -8,6 +8,8 @@
   "concurrency": 2,
   "assetsDir": "assets",
   "ignoreDirs": [
+    "cache",
+    "local",
     "public",
     "src",
     "tools",

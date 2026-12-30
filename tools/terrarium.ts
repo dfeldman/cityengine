@@ -23,7 +23,7 @@
  * 1.2 M zoom-15 samples disagree with zoom 12 by more than 100 m and the minimum reads −22 626 m. A caller
  * sampling zoom 14 or 15 must check its samples against a coarser grid; `tools/bake.ts` does.
  *
- * Tiles are cached under tools/cache/ (gitignored), so a route rebakes offline.
+ * Tiles are cached under cache/ (gitignored), so a route rebakes offline.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -31,7 +31,7 @@ import { PNG } from 'pngjs'
 import type { LatLon } from '../src/city/geo.ts'
 
 const BASE = process.env.TERRAIN_TILES_URL ?? 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
-const CACHE = resolve(import.meta.dirname, 'cache', 'tiles')
+const CACHE = resolve(import.meta.dirname, '..', 'cache', 'tiles')
 const SIZE = 256
 /** tries per tile, and the wait before the nth retry (n × this) */
 const FETCH_TRIES = 5

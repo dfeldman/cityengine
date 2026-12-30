@@ -215,7 +215,7 @@ export async function fitForEntry(entryName: string, cityArg = 'san-francisco', 
   type G = { lat: number; lon: number }
   type El = { type: string; id: number; geometry?: G[]; members?: { role: string; geometry?: G[] }[] }
   let geom: G[] | null = null
-  const cache = resolve(import.meta.dirname, 'cache')
+  const cache = resolve(import.meta.dirname, '..', 'cache')
   for (const f of readdirSync(cache)) {
     if (!f.startsWith('overpass-') || geom) continue
     let d: { elements?: El[] }
@@ -359,7 +359,7 @@ if (process.argv[1]?.endsWith('model-shots.ts')) {
    * An EXPLICIT `--views` wins over the entry's auto-framed set. It used to be silently discarded whenever
    * `--entry` was given, so there was no way to aim a camera at anything but the model's bounding box — and
    * a 190 m park's four auto views are all from outside it, which is the one place a level change cannot be
-   * seen from (docs/RENDERING.md: fix the tool, do not fork it). `--views=sign` and `--views=vehicle` are
+   * seen from (docs/archive/RENDERING.md: fix the tool, do not fork it). `--views=sign` and `--views=vehicle` are
    * now usable as rider's-eye sets on a landmark entry, since both target the model's own origin up close.
    */
   /*

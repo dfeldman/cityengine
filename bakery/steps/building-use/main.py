@@ -1,7 +1,7 @@
 # What each building of a city is used for, from the tags of the map, so that the rooms behind its windows fit. A building's own tags first,
 # then the grounds it stands on (a school's, a hospital's), then a place mapped as a point inside it.
 # File, read by geo/building_use.hpp: "USE1", u32 count, then for each building, by id: u64 OSM id, u8 use (its place in USES).
-# Copied from port/tools/building-use.py, which knew two cities by name and wrote into the checkout.
+# Copied from runtime/tools/building-use.py, which knew two cities by name and wrote into the checkout.
 import collections, math, re, struct
 import job, osm
 

@@ -70,7 +70,7 @@ slices.forEach((slice, k) => {
   const file = parts === 1 ? `${name}.md` : `${name}-${k + 1}.md`
   const head = [`# ${file.replace(/\.md$/, '')}: buildings to model one by one\n`,
     'Cut from the register (docs/sf-buildings.csv) by tools/sf-batches.ts: only buildings nobody has claimed, tallest',
-    'first. Each gets its own model or a facade style — see docs/sf-batches/BRIEF-RECIPE.md.\n',
+    'first. Each gets its own model or a facade style — see docs/archive/sf-batches/BRIEF-RECIPE.md.\n',
     '| # | kind | name | osm | height m | levels | lat, lon | note |', '|---|---|---|---|---|---|---|---|']
   const body = slice.map((c, i) => `| ${i + 1} | ${c[2]} | ${c[1] || '(unnamed)'} | ${c[0]} | ${c[5]} | ${c[6]} | ${c[3]}, ${c[4]} | ${c[11]} |`)
   writeFileSync(resolve(ROOT, 'docs', 'sf-batches', file), [...head, ...body].join('\n') + '\n')

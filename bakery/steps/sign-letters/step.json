@@ -5,7 +5,7 @@
   "reads": {"maps": "baked:public/cities/{map}/v3/index.json", "fonts": ["source:macos-fonts/drawn/AmericanTypewriter.ttc", "source:macos-fonts/drawn/Copperplate.ttc", "source:macos-fonts/drawn/Didot.ttc", "source:macos-fonts/drawn/Futura.ttc", "source:macos-fonts/drawn/Rockwell.ttc", "source:macos-fonts/drawn/SnellRoundhand.ttc", "source:macos-fonts/drawn/Times New Roman*.ttf", "source:macos-fonts/drawn/Georgia*.ttf", "source:macos-fonts/drawn/Savoye LET.ttc", "source:macos-fonts/drawn/Brush Script.ttf", "source:macos-fonts/drawn/Bodoni 72.ttc", "source:macos-fonts/drawn/Courier New Bold.ttf", "source:macos-fonts/drawn/GillSans.ttc", "source:macos-fonts/drawn/Helvetica.ttc", "source:macos-fonts/drawn/Arial Bold.ttf", "source:macos-fonts/drawn/Apple Chancery.ttf", "source:macos-fonts/drawn/ZapfDingbats.ttf", "source:macos-fonts/drawn/AppleSDGothicNeo.ttc", "source:macos-fonts/drawn/ヒラギノ角ゴシック W6.ttc", "source:noto-script-fonts/notosanssc/f.ttf"]},
   "writes": ["glyphs.png", "glyphs.json"],
   "run": ["node", "main.mjs"],
-  "code": ["imports:main.mjs", "repo:port/tools/sign-glyphs.mjs", "stations.ts", "shopnames.ts"],
+  "code": ["imports:main.mjs", "repo:runtime/tools/sign-glyphs.mjs", "stations.ts", "shopnames.ts"],
   "packages": ["playwright", "esbuild"],
   "browser": "chromium-headless-shell"
 }

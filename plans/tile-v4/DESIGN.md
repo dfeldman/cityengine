@@ -1,7 +1,7 @@
 # Tile format V4: the design (first draft, 29 December 2026)
-The contract between the bake (`bakery/`) and the game (`port/`). Written as JSON for now; a binary form comes later and changes nothing said here. Nothing is built until both sides are refactored.
+The contract between the bake (`bakery/`) and the game (`runtime/`). Written as JSON for now; a binary form comes later and changes nothing said here. Nothing is built until both sides are refactored.
 
-Marks: **[C]** read in the code. **[M]** measured for this document: every 16th tile of both cities, times 16 (it gives 90.0 MB for Paris where the study over more tiles gave 92). **[S]** from the study `plans/bake-refactor/LATER-TILES.md`. **[G]** a guess. Without a mark it is a proposal. Paths are from `port/` unless they begin with `src/`, `public/`, `plans/`. "zip" is what a player downloads.
+Marks: **[C]** read in the code. **[M]** measured for this document: every 16th tile of both cities, times 16 (it gives 90.0 MB for Paris where the study over more tiles gave 92). **[S]** from the study `todo/TILES-LATER.md`. **[G]** a guess. Without a mark it is a proposal. Paths are from `runtime/` unless they begin with `src/`, `public/`, `plans/`. "zip" is what a player downloads.
 
 ## 1. Goals, and what V4 is not
 1. **One tile, alone, draws its square completely.** No neighbour, no whole-city list, no place file needed. Only a neighbour's overhanging things may be missing until it comes.
@@ -247,8 +247,8 @@ Hand-placed landmarks that stand on no outline are in `models` too.
 | statue lists (`-statues`, `-generic`, `-img2glb`), `-fountains`, `-fountains-generic`, `versailles-vases`, `-cemeteries`, `-mosaics` | about 1 raw | tile |
 | `assets/statue-models*.json` | .2 raw | app catalogue: which model file, scale, credit |
 | `assets/mosaics/atlas`, `public/murals`, `public/affiches`, letters, boards, rooms, graffiti, truck sides, sound banks | - | stay: pictures and sounds, by app or language |
-| `data/appearance/specials.json`; `src/city/park-roads.json`; `geo/town_heat.hpp` (compiled in) | small | tile: `look`; resolved on the street; `density` |
-| `src/city/styles.json`, `facades/atlas.json`, species, rocks, plants, props, greens, road-sign catalogues | - | stay: app or region |
+| `data/appearance/specials.json`; `runtime/data/roads/park-roads.json`; `geo/town_heat.hpp` (compiled in) | small | tile: `look`; resolved on the street; `density` |
+| `runtime/data/buildings/styles.json`, `facades/atlas.json`, species, rocks, plants, props, greens, road-sign catalogues | - | stay: app or region |
 | `src/city/<x>/districts.json` (street trees by quarter); `restaurants.json` (kitchens) | small | tile: species, `mix`; shop names to the tile, dishes to a file by city style |
 | `assets/cities.json` | - | app's list of cities |
 ### Fields of the profile that speak of single places

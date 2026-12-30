@@ -47,7 +47,7 @@ from skimage.measure import label as sk_label
 from ept import baked_package, thin_voxels
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE = ROOT / 'tools' / 'cache' / 'lidar'
+CACHE = ROOT / 'cache' / 'lidar'
 
 
 @dataclass

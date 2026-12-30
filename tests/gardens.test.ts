@@ -9,7 +9,7 @@ import type { GardenPlan } from '../tools/gardens/plan.ts'
 import { GARDENS } from '../tools/gardens/paris.ts'
 import { bboxOf, city } from '../tools/cities.ts'
 
-/** the Paris box, which grows with the detail regions (docs/VERSAILLES.md) */
+/** the Paris box, which grows with the detail regions (docs/archive/VERSAILLES.md) */
 const BOX = bboxOf(city('paris-centre'))
 
 const local = (q: { lat: number; lon: number }): { x: number; z: number } => ({ x: (q.lon - 2.332) * 73270, z: (q.lat - 48.8605) * 111320 })

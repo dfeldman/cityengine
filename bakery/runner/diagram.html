@@ -78,7 +78,7 @@ code { font: 12.5px ui-monospace, monospace; }
 <script type="application/json" id="data">[[DATA]]</script>
 <script>
 const D = JSON.parse(document.getElementById('data').textContent), $ = (q) => document.querySelector(q), side = $('aside')
-const KINDS = { source: 'Downloaded sources', data: 'Data written by hand', hand: 'Written by hand, outside port/data', asset: 'Assets', index: 'Asset lists', map: 'About the map', declared: 'Declared by the game', baked: 'Files already in use' }
+const KINDS = { source: 'Downloaded sources', data: 'Data written by hand', hand: 'Written by hand, outside runtime/data', asset: 'Assets', index: 'Asset lists', map: 'About the map', declared: 'Declared by the game', baked: 'Files already in use' }
 const add = (to, tag, text, cls) => { const e = to.appendChild(document.createElement(tag)); if (text != null) e.textContent = text; if (cls) e.className = cls; return e }
 const many = (n, word, more = word + 's') => `${n} ${n === 1 ? word : more}`
 const far = (n, next, seen = new Set()) => { for (const m of next(n)) if (!seen.has(m)) { seen.add(m); far(m, next, seen) } return seen }

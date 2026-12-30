@@ -11,7 +11,7 @@
       "tree": "cd9192ef5787d7a32602ecd8b09d3be1595972bf54e3ac04e6e43419eaa92115",
       "files": 457,
       "bytes": 314268405,
-      "note": "Raw shapes: only of the second pictures (name ends in _2); the others were deleted. Riprap and chertbed come from port/tools/stones.py."
+      "note": "Raw shapes: only of the second pictures (name ends in _2); the others were deleted. Riprap and chertbed come from runtime/tools/stones.py."
     }
   },
   "use": "2026-12-24"

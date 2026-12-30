@@ -1,10 +1,10 @@
 // Triangles and build time of every landmark on its real outline (round 8). First rank-marks.py OUT; then, in the repository:
-//   clang++ -std=c++17 -O1 -w -Iport/base -Iport/geo -Iport/tests tools/acid/rank-marks.cpp -lz -o OUT/rank; OUT/rank < OUT/marks.tsv | sort -rn | head -60
+//   clang++ -std=c++17 -O1 -w -Iruntime/base -Iruntime/geo -Iruntime/tests tools/acid/rank-marks.cpp -lz -o OUT/rank; OUT/rank < OUT/marks.tsv | sort -rn | head -60
 #include <chrono>
 #include <iostream>
 #include <sstream>
-#include "../../port/tests/compare.hpp"
-#include "../../port/godot/src/landmarks_port.cpp"
+#include "../../runtime/tests/compare.hpp"
+#include "../../runtime/godot/src/landmarks_port.cpp"
 int main() { std::string l; while (std::getline(std::cin, l)) { std::vector<std::string> f; std::stringstream s(l); std::string w; while (std::getline(s, w, '\t')) f.push_back(w); f.resize(13);
   lmk::Input i; i.proc = f[2]; i.haussmann = f[0] == "paris"; const auto num = [&](int k, bool& has, double& v) { if (f[k] != "-") has = true, v = std::stod(f[k]); }; bool sc = false;
   num(3, i.hasFront, i.front); num(4, i.hasRotate, i.rotateDeg); num(5, i.hasSize, i.sx); num(6, i.hasSize, i.sz); num(7, i.hasHeight, i.height); num(8, sc, i.scale); i.buildingHeight = std::stod(f[9]); i.drape = f[10] == "1";

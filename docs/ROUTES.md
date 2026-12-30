@@ -31,7 +31,7 @@ is theirs. **Nothing here is settled; correct it and it becomes the ranking key.
 
 A name and an ordered set of path edges — edge ids from the ride graph, or a handful of waypoints the graph can
 be routed through, whichever is easier to author and to keep correct when the bake changes. Once one route
-exists, ranking the queue by distance to it is a few lines, and the selection rule in `docs/LADDER.md` gains
+exists, ranking the queue by distance to it is a few lines, and the selection rule in `docs/archive/LADDER.md` gains
 its fourth test in a usable form.
 
 ## Why this matters more than it looks

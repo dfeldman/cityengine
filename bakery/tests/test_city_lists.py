@@ -57,7 +57,7 @@ class Steps(unittest.TestCase):
         os.makedirs(work + "/out")
         with open(work + "/job.json", "w") as f:
             json.dump({"in": {p.split("/")[0]: f"{work}/{p.split('/')[0]}" for p in inputs}, "params": params, "out": work + "/out", "programs": {"osmium": shutil.which("osmium")}}, f)
-        env = {**os.environ, "JOB": work + "/job.json", "TMPDIR": work + "/tmp", "PYTHONPATH": f"{BAKERY}/lib:{REPO}/port/tools/postbake", "PYTHONDONTWRITEBYTECODE": "1"}
+        env = {**os.environ, "JOB": work + "/job.json", "TMPDIR": work + "/tmp", "PYTHONPATH": f"{BAKERY}/lib:{REPO}/runtime/tools/postbake", "PYTHONDONTWRITEBYTECODE": "1"}
         done = subprocess.run([sys.executable, "main.py"], cwd=os.path.join(BAKERY, "steps", name), env=env, capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
         return {p.name: p.read_bytes() for p in pathlib.Path(work, "out").iterdir()}

@@ -1,4 +1,4 @@
-# Torn clothes, third round (30 Dec 2026): NOT GOOD by the rule, stopped. Read after HANDOVER-2.md. Code: port/tools/people (uncommitted) and outer-shell.patch
+# Torn clothes, third round (30 Dec 2026): NOT GOOD by the rule, stopped. Read after HANDOVER-2.md. Code: runtime/tools/people (uncommitted) and outer-shell.patch
 PICTURE strip-round3.jpg, same view in every row: today / r6-soft (nothing cut) / r6-bind (soft + bind.hpp) / r6-full (cut). Columns: 1, 2, 3 front, 3 back, 20 front, 20 back at level 0; 1, 20 at level 1.
 NUMBERS hole+skin+layer (+loose), mean of seven, level 0/1/2: today 28.9/27.2/31.0 (37/47/0); soft 96.8/134.3/157.3 (70/29/37); bind 87.5/98.7/101.1 (32/49/47); full 24.4/28.7/26.0 (39/67/36). Loose of full: all person 1 (a trouser pocket that goes with the hand, in today's cast too), and 88 cm2 of person 3 at level 1.
 FOUND

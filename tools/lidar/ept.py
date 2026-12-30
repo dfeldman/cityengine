@@ -38,7 +38,7 @@ import laspy
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE = ROOT / 'tools' / 'cache' / 'lidar'
+CACHE = ROOT / 'cache' / 'lidar'
 STORE = 'https://s3-us-west-2.amazonaws.com/usgs-lidar-public'
 R = 6378137.0
 
@@ -46,7 +46,7 @@ R = 6378137.0
 # ---- where a bake lives (tools/bake-files.ts) -------------------------------------------------------------
 #
 # The game reads only public/cities/<id>/v3/; the whole CityPackage and the v2 tiles are bake-private, under
-# tools/cache/bake/<id>/. Tools may read the private files because they are easier to process, but never stale
+# cache/bake/<id>/. Tools may read the private files because they are easier to process, but never stale
 # ones: both places carry the bake number, and a mismatch means the private files are not what shipped.
 
 def shipped_dir(city: str) -> Path:
@@ -54,7 +54,7 @@ def shipped_dir(city: str) -> Path:
 
 
 def work_dir(city: str) -> Path:
-    return ROOT / 'tools' / 'cache' / 'bake' / city
+    return ROOT / 'cache' / 'bake' / city
 
 
 def _bake_of(f: Path):
@@ -71,7 +71,7 @@ def assert_fresh(city: str) -> None:
     s, w = _bake_of(shipped_dir(city) / 'index.json'), _bake_of(work_dir(city) / 'bake.json')
     if s is None or w is None or s != w:
         raise SystemExit(f'{city}: the bake-private files (bake {w or "none"}) are not the bake that shipped '
-                         f'({s or "none"}) — make them from the bake in use: python3 bakery/tools/package.py {city} tools/cache/bake/{city} --replace')
+                         f'({s or "none"}) — make them from the bake in use: python3 bakery/tools/package.py {city} cache/bake/{city} --replace')
 
 
 def package_file(city: str) -> Path:

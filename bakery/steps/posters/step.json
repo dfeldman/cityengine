@@ -18,7 +18,7 @@
     "source:macos-fonts/drawn/Times New Roman Bold.ttf", "source:macos-fonts/drawn/Times New Roman Italic.ttf", "source:macos-fonts/drawn/Times New Roman.ttf", "source:macos-fonts/drawn/ZapfDingbats.ttf"], "pictures": "source:flux-posters/*.png"},
   "writes": ["*.webp"],
   "run": ["node", "main.mjs"],
-  "code": ["imports:main.mjs", "imports:repo:tools/affiches/render.ts", "repo:src/city/affiches/*.json", "repo:port/tools/flux-wishes.txt"],
+  "code": ["imports:main.mjs", "imports:repo:tools/affiches/render.ts", "repo:runtime/data/posters/*.json", "repo:runtime/tools/flux-wishes.txt"],
   "packages": ["playwright", "sharp"],
   "browser": "chromium-headless-shell"
 }

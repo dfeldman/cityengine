@@ -2,7 +2,7 @@
 """
 Capture the Mapillary frames for a slice of the dataset's sample (data/appearance/dataset/buildings.jsonl, by rank),
 one building at a time through tools/sf-photos.ts with the strict, original-resolution settings the research settled
-on (docs/APPEARANCE-RESEARCH.md §2). Serial on purpose: Mapillary is throttled and cached in the tool itself, and the
+on (docs/archive/APPEARANCE-RESEARCH.md §2). Serial on purpose: Mapillary is throttled and cached in the tool itself, and the
 owner asked never to hammer it. A building already captured is skipped.
 
 Each building's outcome goes to data/appearance/dataset/captures.jsonl — how many frames, which files, and the
@@ -26,7 +26,7 @@ ap.add_argument('--to', type=int, default=200)
 # the whole city's buildings of one priority tier (tools/appearance/tiers.py), in a seeded random order so that a capture
 # stopped part way has covered the tier evenly (owner, 2026-10-24: "focus on tier 1 buildings")
 ap.add_argument('--tier')
-ap.add_argument('--population', default='tools/cache/appearance-population.jsonl')
+ap.add_argument('--population', default='cache/appearance-population.jsonl')
 ap.add_argument('--seed', type=int, default=20261024)
 args = ap.parse_args()
 
@@ -56,7 +56,7 @@ env = {**os.environ, 'PHOTO_STRICT': '1', 'PHOTO_ORIGINAL': '1'}
 # several failures in a row, wait and try again, longer each time, rather than burn through the list (2026-10-24)
 fails = 0
 for r in todo:
-    folder = f"tools/cache/appearance-r2/{r['osm'].replace('/', '-')}"
+    folder = f"cache/appearance-r2/{r['osm'].replace('/', '-')}"
     t0 = time.time()
     if not os.path.exists(f'{folder}/photos.csv'):
         try:

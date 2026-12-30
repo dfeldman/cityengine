@@ -1,5 +1,5 @@
 # Adds "keepOut" to the hand-written list of herds: the buildings and motor roads inside each herd's paddock, which its animals keep off.
-# Copied from port/tools/zoo-keepouts.py, which did all cities at once and wrote into its own input.
+# Copied from runtime/tools/zoo-keepouts.py, which did all cities at once and wrote into its own input.
 import json, math, os, subprocess
 import job, osm, places
 

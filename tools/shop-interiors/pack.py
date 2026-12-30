@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """pack.py -- tone.py's pictures -> what the game loads: public/shop-interiors/<city>.webp (the layers, room * 3 + layer, COLS across), <city>-depth.webp (one cell a room, lossless),
-<city>-m.webp / -m-depth.webp (a phone's, half the size), and port/geo/shop_rooms.hpp (which rooms there are).   python3 tools/shop-interiors/pack.py DIR [--partial] [--q=84]"""
+<city>-m.webp / -m-depth.webp (a phone's, half the size), and runtime/geo/shop_rooms.hpp (which rooms there are).   python3 tools/shop-interiors/pack.py DIR [--partial] [--q=84]"""
 import json, os, subprocess, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.normpath(HERE + '/../..'); OUT = f'{REPO}/public/shop-interiors'; D = sys.argv[1]; Q = next((a[4:] for a in sys.argv if a.startswith('--q=')), '84'); QM = '80'
@@ -36,7 +36,7 @@ for city in NAMES:
         e = '-m' if m == 2 else ''; webp(sh, city + e, '-q', Q if m == 1 else QM, '-alpha_q', '90', '-exact', '-sharp_yuv'); webp(dp, city + e + '-depth', '-near_lossless', '60', '-exact')
 w, h, aw, ah = size
 run = lambda c, runs=runs: ', '.join(f'{{"{k}", {a}, {n}}}' for k, a, n in runs[c]) or '{"", 0, 0}'
-open(f'{REPO}/port/geo/shop_rooms.hpp', 'w').write(f'''// shop_rooms.hpp -- written by tools/shop-interiors/pack.py: the rooms in public/shop-interiors/<city>.webp, by kind. Do not edit.
+open(f'{REPO}/runtime/geo/shop_rooms.hpp', 'w').write(f'''// shop_rooms.hpp -- written by tools/shop-interiors/pack.py: the rooms in public/shop-interiors/<city>.webp, by kind. Do not edit.
 #pragma once
 #include <string>
 #include <utility>

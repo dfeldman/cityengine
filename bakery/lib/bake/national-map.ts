@@ -9,7 +9,7 @@
  *
  *   node --experimental-strip-types national-map.ts          # fetch the box (cached per tile) and summarise
  *
- * Caches the DOWNLOADS only, one raw page a file under tools/cache/bdtopo/ (tile and page in the name); the index is built
+ * Caches the DOWNLOADS only, one raw page a file under cache/bdtopo/ (tile and page in the name); the index is built
  * fresh each bake.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -19,7 +19,7 @@ import { type CitySpec, detailBboxOf } from './map-spec.ts'
 import { ROOT } from './root.ts'
 
 const WFS = 'https://data.geopf.fr/wfs/ows'
-const DIR = resolve(ROOT, 'tools', 'cache', 'bdtopo')
+const DIR = resolve(ROOT, 'cache', 'bdtopo')
 /** tile size in degrees (~1.1 km × 0.75 km); a dense the old city tile holds ~4 000 buildings, two or three pages */
 const TILE = 0.01
 const PAGE = 2000

@@ -53,7 +53,7 @@ frames dark; rails white/light grey.
 
 ## How
 
-- Read `docs/sf-batches/BRIEF.md` (general brief; its "Your files" is replaced below), `templeEmanuEl` in
+- Read `docs/archive/sf-batches/BRIEF.md` (general brief; its "Your files" is replaced below), `templeEmanuEl` in
   `src/render/landmarks/sf/districts/notable.ts` (helpers, plan alignment, comment style), `src/render/models.ts`
   (`box`, `prism`), and `src/render/landmarks/fit.ts` (`grade`, `groundAt`).
 - Identify the west (Montgomery) edge from the plan mapped onto `fit.ring` — not by assuming the fit's "front".

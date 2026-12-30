@@ -17,7 +17,7 @@ import { decksBetweenMouths, mouthsAtDecks } from '../src/render/rail-overbridge
 const ROOT = resolve(import.meta.dirname, '..')
 const dir = mkdtempSync(resolve(tmpdir(), 'portals-'))
 const box = resolve(dir, 'box.pbf'), railsPbf = resolve(dir, 'rails.pbf')
-execFileSync('osmium', ['extract', '-b', '2.20,48.80,2.43,48.92', '--overwrite', '-o', box, resolve(ROOT, 'tools/cache/osm/ile-de-france-latest.osm.pbf')], { stdio: 'ignore' })
+execFileSync('osmium', ['extract', '-b', '2.20,48.80,2.43,48.92', '--overwrite', '-o', box, resolve(ROOT, 'cache/osm/ile-de-france-latest.osm.pbf')], { stdio: 'ignore' })
 execFileSync('osmium', ['tags-filter', box, 'w/railway=rail,light_rail,tram,subway,disused', '--overwrite', '-o', railsPbf], { stdio: 'ignore' })
 const text = execFileSync('osmium', ['export', railsPbf, '-f', 'geojsonseq'], { maxBuffer: 1 << 30 }).toString()
 rmSync(dir, { recursive: true, force: true })
@@ -25,7 +25,7 @@ const X = (lon: number): number => (lon - 2.332) * 73270
 const Z = (lat: number): number => (lat - 48.8605) * 111320
 
 interface Way { id: number; a: number; b: number; kind?: string; name?: string; width: number; foot?: boolean; tunnel?: boolean; bore?: boolean; points: number[]; heights?: number[] }
-const tileDir = resolve(ROOT, 'tools/cache/bake/paris-centre/tiles')
+const tileDir = resolve(ROOT, 'cache/bake/paris-centre/tiles')
 const railsById = new Map<number, { kind: string; points: number[]; heights?: number[] }>()
 const edgesById = new Map<number, Way>()
 const outlinesById = new Map<number, { ring: number[] }>()

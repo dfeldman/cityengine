@@ -4,7 +4,7 @@
   "reads": {"texts": "product:shader-texts", "programs": "product:shader-programs"},
   "writes": ["*.json", "glsl300es-rest/*.json?"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:scripts.py", "repo:port/engine/tools/bake_shaders.py", "repo:port/engine/tools/lite_shaders.py", "repo:port/engine/shaders/*.txt", "repo:port/engine/shaders/variants/*.gdshader",
-           "repo:port/engine/shaders/*.gdshader*", "repo:port/shaders/*.gdshader*", "repo:port/godot/shaders/*.gdshader*"],
-  "path": ["port/engine/tools"]
+  "code": ["main.py", "lib:scripts.py", "repo:runtime/engine/tools/bake_shaders.py", "repo:runtime/engine/tools/lite_shaders.py", "repo:runtime/engine/shaders/*.txt", "repo:runtime/engine/shaders/variants/*.gdshader",
+           "repo:runtime/engine/shaders/*.gdshader*", "repo:runtime/shaders/*.gdshader*", "repo:runtime/godot/shaders/*.gdshader*"],
+  "path": ["runtime/engine/tools"]
 }

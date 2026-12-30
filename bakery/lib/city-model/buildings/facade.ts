@@ -30,7 +30,7 @@
  * turns a plan into meshes and `tools/facadegen` paints the atlas the cells point at. That split is what makes
  * the grammar testable, which for the part of the game that decides whether it looks good is the point.
  */
-import stylesData from '../../../../src/city/styles.json' with { type: 'json' }
+import stylesData from '../../../../runtime/data/buildings/styles.json' with { type: 'json' }
 
 export type StyleId =
   | 'haussmann' | 'brownstone' | 'classical' | 'brick' | 'bauhaus' | 'brutalist' | 'skyscraper' | 'marais'
@@ -211,7 +211,7 @@ export interface Dress {
   /** a label's garage door colour: the paintings' doors are dark, and a white roll-up door is half of a stucco front */
   garageTint?: string
   /** the window glass's colour (#rrggbb), multiplying the room behind it and a little of the reflection: a pale building's
-   *  dark-blue or green glazing (plans/paris-restyle-panoramax.md). Packed into the vertex alpha (buildings.ts glassCode). */
+   *  dark-blue or green glazing (docs/archive/plans/paris-restyle-panoramax.md). Packed into the vertex alpha (buildings.ts glassCode). */
   glassTint?: string
   /** how ornamented the front is (a label's): `rich` puts hoods over the windows of any style */
   ornament?: 'plain' | 'some' | 'rich'

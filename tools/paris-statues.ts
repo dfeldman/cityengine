@@ -33,7 +33,7 @@ interface Work {
   town?: string
 }
 
-/** Not in OSM by name, or known to the owner: the owner's own finds, and the last list's (docs/landmarks/statues.md) that stand on something else. */
+/** Not in OSM by name, or known to the owner: the owner's own finds, and the last list's (docs/archive/landmarks/statues.md) that stand on something else. */
 const HAND: Partial<Work>[] = [
   { name: 'Fontaine de la place Gambetta', kind: 'fountain', lat: 48.86491, lon: 2.398468, note: "The owner's find: pale green blades fanning out of a low round stone basin, dark ribs at their feet, tall jets in the middle.",
     own: '/private/tmp/claude-501/-Users-dfeldman-cityengine/254d1912-69ea-4514-9468-4bf3e6f3c0f2/images/3.webp' },
@@ -56,7 +56,7 @@ const VERSAILLES_BOX = '2.06,48.79,2.145,48.83'
 function readOsm(bbox: string): Work[] {
   const dir = mkdtempSync(resolve(tmpdir(), 'statues-'))
   try {
-    const pbf = resolve(ROOT, 'tools', 'cache', 'osm', 'ile-de-france-latest.osm.pbf')
+    const pbf = resolve(ROOT, 'cache', 'osm', 'ile-de-france-latest.osm.pbf')
     const box = resolve(dir, 'box.pbf')
     execFileSync('osmium', ['extract', '-b', bbox, '--overwrite', '-o', box, pbf], { stdio: 'ignore' })
     const art = resolve(dir, 'art.pbf')

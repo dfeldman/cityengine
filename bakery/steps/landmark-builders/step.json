@@ -5,5 +5,5 @@
   "reads": {"rows": "data:landmarks/*.json"},
   "writes": ["names.json"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "repo:port/godot/src/landmarks_port.cpp", "repo:port/geo/landmarks/*.hpp"]
+  "code": ["main.py", "repo:runtime/godot/src/landmarks_port.cpp", "repo:runtime/geo/landmarks/*.hpp"]
 }

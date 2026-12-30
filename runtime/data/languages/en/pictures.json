@@ -1,0 +1,9 @@
+{
+ "_": "Pictures with words. posters: public/affiches/<posters>.webp and its list; boards: runtime/assets/signs/boards-<boards>.png; graffiti: runtime/assets/litter/tags-<graffiti>.png; vans: runtime/assets/cars/sides-<vans>.webp. A city may name its own in its words/pictures.json. magazines, magazinesRound: public/affiches/<name>.webp, the covers in the racks of a news kiosk and of a round stand (their cells differ; so far one page is drawn for each: the first French, the second English)",
+ "posters": "sf",
+ "boards": "en",
+ "graffiti": "en",
+ "vans": "en",
+ "magazines": "kiosk",
+ "magazinesRound": "kiosk-round"
+}

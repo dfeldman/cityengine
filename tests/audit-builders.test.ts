@@ -47,7 +47,7 @@ for (const id of AUDITED) describe.skipIf(!baked(id))(`landmark builders reach a
   })
 
   /*
-   * The manifest's precedence is FIRST ENTRY WINS (docs/LADDER.md, and the Landmarks constructor): two
+   * The manifest's precedence is FIRST ENTRY WINS (docs/archive/LADDER.md, and the Landmarks constructor): two
    * districts modelled in parallel can both claim a building on their boundary, and the second is dropped.
    * A builder can be registered AND named AND still never run.
    */

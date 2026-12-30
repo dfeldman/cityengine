@@ -6,7 +6,7 @@
     "terrain-tiles": "source:terrain-tiles/{map}/**",
     "ign-lidar": "source:ign-lidar/{map}/**?",
     "nrcan-lidar": "source:nrcan-lidar/{map}/**?",
-    "hand": ["hand:src/city/regions.json#default", "hand:src/city/regions.json#{region}?"]
+    "hand": ["hand:bakery/lib/city-model/regions.json#default", "hand:bakery/lib/city-model/regions.json#{region}?"]
   },
   "writes": ["ground.json", "coarse.bin", "fine.bin", "lidar-posts.bin"],
   "params": {
@@ -14,7 +14,7 @@
     "without": {"type": "list", "default": [], "does": "sources this map has nothing of; anything else that is missing is an error (downloads.ts)"},
     "passes": {"type": "list", "default": ["place", "survey"], "does": "its passes in order (bakery/lib/bake/ground-measured/passes.ts)"},
     "pass-changes": {"type": "object", "default": {}, "does": "what a recipe has otherwise: bakery/lib/bake/passes.ts"},
-    "cog": {"type": "object", "default": {}, "does": "for the pass lidar-from-cog: {files: address with {square}, folder: in tools/cache (bakery/lib/bake/downloads.json), credit: the maker's words, for the map's attribution, lambert: the projection, squares: {metres, west, south}: of the grid of files}"}
+    "cog": {"type": "object", "default": {}, "does": "for the pass lidar-from-cog: {files: address with {square}, folder: in cache (bakery/lib/bake/downloads.json), credit: the maker's words, for the map's attribution, lambert: the projection, squares: {metres, west, south}: of the grid of files}"}
   },
   "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
   "code": ["imports:main.ts"],

@@ -96,7 +96,7 @@ export class StreetGrade {
 
   /**
    * Take a street out again (City.forget, once no ingested tile carries it): the corridors were kept for every
-   * street ever loaded, so jumping round Paris grew the cells by ~20 MB (docs/MAP-MEMORY.md). True when it was filed.
+   * street ever loaded, so jumping round Paris grew the cells by ~20 MB (docs/archive/MAP-MEMORY.md). True when it was filed.
    */
   remove(id: number): boolean {
     const segs = this.segsOf.get(id)

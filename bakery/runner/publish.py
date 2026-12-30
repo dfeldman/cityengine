@@ -12,7 +12,7 @@ import json, os, re
 
 import store as stores
 
-SITE = "port/build/site/"   # what stands under it in a bake is published
+SITE = "runtime/build/site/"   # what stands under it in a bake is published
 NAMED = re.compile(r"(?:^|[/-])[0-9a-f]{16}\.[\w.]+$")
 FOREVER, ASK = "public, max-age=31536000, immutable", "no-cache"
 TYPES = {"zip": ("application/zip", ""), "json": ("application/json", "")}   # besides what a head says under "headers"

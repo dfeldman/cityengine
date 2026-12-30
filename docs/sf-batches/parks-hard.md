@@ -4,7 +4,7 @@
 | Fort Point | relation/5504536 | 15 m (brick fort, 3 tiers of casemates) | 37.8107, -122.4772 (under the Golden Gate Bridge) | Same relation-geometry fetch problem as de Young (Overpass timeouts on every mirror tried). Also genuinely hard geometry even with a footprint: a square brick fort with three tiers of open brick arcades (casemates) on every face, corner turrets, a parade ground inside — `arcade` could do one tier but not the fort's whole distinctive tiered-arcade elevation without a lot of new geometry. | https://en.wikipedia.org/wiki/Fort_Point,_San_Francisco |
 | Letterman Digital Arts Center | relation/10219643 | not fetched | 37.7989, -122.4472 (Presidio, off Lombard) | Same relation-geometry fetch problem. Also a multi-block campus (several separate red-brick buildings around a courtyard) rather than one building, so once the geometry is in hand this may want per-block restyle entries rather than one procedural model — worth deciding after the footprints are actually seen. | https://en.wikipedia.org/wiki/Letterman_Digital_Arts_Center |
 
-Retry note: `tools/cache/overpass-parks-manual.json` already holds the successfully-fetched ways (Conservatory,
+Retry note: `cache/overpass-parks-manual.json` already holds the successfully-fetched ways (Conservatory,
 Academy, Tea Garden x3, both windmills, Beach Chalet, Spreckels Temple, Officers' Club, five Main Post
 barracks blocks) so re-fetching only needs the three relations above, e.g.:
 
@@ -14,4 +14,4 @@ barracks blocks) so re-fetching only needs the three relations above, e.g.:
     out geom;
     Q
 
-and merge the resulting `elements` into the same cache file (or a new `overpass-*.json` in `tools/cache/`).
+and merge the resulting `elements` into the same cache file (or a new `overpass-*.json` in `cache/`).

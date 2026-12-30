@@ -9,7 +9,7 @@
  * as they are painted (SF_PLAN.md §3).
  */
 import type { StyleId } from '../facade.ts'
-import DISTRICTS from './districts.json' with { type: 'json' }
+import DISTRICTS from '../../../runtime/data/cities/san-francisco/districts.json' with { type: 'json' }
 import ZONES from '../../../data/zones/san-francisco.json' with { type: 'json' }
 
 export type Archetype =

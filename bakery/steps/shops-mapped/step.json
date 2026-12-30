@@ -9,6 +9,6 @@
   "params": {"without": {"type": "list", "default": [], "does": "\"overture-places\": nobody took this city from Overture Maps; OpenStreetMap alone"}},
   "writes": ["pois.bin", "pois.LICENSE.txt"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:shops.py", "lib:osm.py", "repo:port/tools/poi-bake.py", "repo:port/assets/signs/glyphs.json"],
+  "code": ["main.py", "lib:shops.py", "lib:osm.py", "repo:runtime/tools/poi-bake.py", "repo:runtime/assets/signs/glyphs.json"],
   "programs": ["osmium"]
 }

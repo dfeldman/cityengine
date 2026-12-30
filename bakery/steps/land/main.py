@@ -1,7 +1,7 @@
 # The planner draws the city at 2 m a pixel as the game does and puts containers where a pixel is railway ground and no track runs over it.
 # `bake` reads only the tiles. The planner's other half, `measure`, compares them with a cut of OpenStreetMap and infrared pictures from the
 # air; it makes no file, so neither is an input here, and the folder it would look for them in is empty.
-# File, read by geo/land.hpp: port/assets/land/<map>.txt, one thing a line.
+# File, read by geo/land.hpp: runtime/assets/land/<map>.txt, one thing a line.
 import os
 import job, planner
 

@@ -4,7 +4,7 @@
   "reads": {
     "package": ["product:package/place.json", "product:package/city.json", "product:package/edges.json", "product:package/areas.json", "product:package/quay-walls-found.json"],
     "osm": "source:osm/{map}/**",
-    "hand": ["hand:src/city/regions.json#default", "hand:src/city/regions.json#{region}?"]
+    "hand": ["hand:bakery/lib/city-model/regions.json#default", "hand:bakery/lib/city-model/regions.json#{region}?"]
   },
   "writes": ["walls.json", "quay-walls.json"],
   "params": {

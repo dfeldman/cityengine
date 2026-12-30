@@ -2,7 +2,7 @@
  * Which commercial (non-government) Paris buildings to model next (owner, 2026-11-04: "we have budget to render about 1000
  * additional buildings ... not obvious which ones"). Scores every OSM building in the box that no manifest models, on what a
  * rider sees and what the generic Haussmann front cannot say; excludes worship, schools, museums, government, palaces, park
- * buildings, stations. Writes docs/landmarks/PARIS-COMMERCIAL-PRIORITY.md and tools/cache/paris-commercial-rank.json.
+ * buildings, stations. Writes docs/landmarks/PARIS-COMMERCIAL-PRIORITY.md and cache/paris-commercial-rank.json.
  *   node --experimental-strip-types tools/paris-commercial-rank.ts [--top 1000]
  */
 import { execFileSync } from 'node:child_process'
@@ -54,7 +54,7 @@ const segDist = (p: P, a: P, b: P): number => {
 // ---- OSM ----
 const dir = mkdtempSync(resolve(tmpdir(), 'crank-'))
 const box = resolve(dir, 'box.pbf'), flt = resolve(dir, 'f.pbf'), seq = resolve(dir, 'f.geojsonseq')
-execFileSync('osmium', ['extract', '-b', BOX, '--overwrite', '-o', box, resolve(ROOT, 'tools/cache/osm/ile-de-france-latest.osm.pbf')], { stdio: 'ignore' })
+execFileSync('osmium', ['extract', '-b', BOX, '--overwrite', '-o', box, resolve(ROOT, 'cache/osm/ile-de-france-latest.osm.pbf')], { stdio: 'ignore' })
 execFileSync('osmium', ['tags-filter', box, 'a/building', 'w/highway', 'nwa/place=square', 'a/leisure=park,garden', 'a/landuse=cemetery', '--overwrite', '-o', flt], { stdio: 'ignore' })
 execFileSync('osmium', ['export', flt, '-f', 'geojsonseq', '--add-unique-id=type_id', '--overwrite', '-o', seq], { stdio: 'ignore' })
 
@@ -194,7 +194,7 @@ const top = rows.slice(0, TOP)
 
 // ---- out ----
 const toLL = (b: B): string => `${(CENTRE.lat + b.cz / 111320).toFixed(5)}, ${(CENTRE.lon + b.cx / 73270).toFixed(5)}`
-writeFileSync(resolve(ROOT, 'tools/cache/paris-commercial-rank.json'), JSON.stringify(top.map((r) => ({ osm: r.b.ref, name: r.b.tags.name ?? null, score: Math.round(r.score), height: Math.round(r.b.h) || null, area: Math.round(r.b.area), at: toLL(r.b), why: r.why, wikidata: r.b.tags.wikidata ?? null })), null, 1))
+writeFileSync(resolve(ROOT, 'cache/paris-commercial-rank.json'), JSON.stringify(top.map((r) => ({ osm: r.b.ref, name: r.b.tags.name ?? null, score: Math.round(r.score), height: Math.round(r.b.h) || null, area: Math.round(r.b.area), at: toLL(r.b), why: r.why, wikidata: r.b.tags.wikidata ?? null })), null, 1))
 const esc = (s: string): string => s.replace(/\|/g, '/')
 const md = [
   '# Commercial buildings to model next in Paris',

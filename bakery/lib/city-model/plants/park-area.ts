@@ -9,7 +9,7 @@
  * THE DEFAULTS INVERT, and that is the whole reason this file exists rather than a chain of `if (inPark)`
  * tests threaded through `render/city.ts`. In the city a way HAS pavements, kerbs, furniture and signs
  * unless something says otherwise. In a park it has NONE of those unless something says otherwise. Writing
- * the second as a long negation of the first is how the present mess arose (docs/PARKS.md), and every
+ * the second as a long negation of the first is how the present mess arose (docs/archive/PARKS.md), and every
  * suppression so written is one a future city change can step on.
  *
  * WHAT IT IS SELECTED BY: AREA, not city. A park is any `park`/`wood` polygon the bake already paints, over
@@ -29,7 +29,7 @@
  */
 import type { PackedArea, PackedEdge } from '../package.ts'
 import type { ParkStyle } from '../region.ts'
-import PARK_ROADS from '../../../../src/city/park-roads.json' with { type: 'json' }
+import PARK_ROADS from '../../../../runtime/data/roads/park-roads.json' with { type: 'json' }
 
 /**
  * Which baked area kinds count as open country.

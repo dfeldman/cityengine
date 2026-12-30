@@ -7,7 +7,7 @@ of the garden's centre (48.8556179 N, 2.3655421 E), like the Vendôme entry.
 
 ## Sources
 
-1. **OSM**, read off tools/cache/osm/ile-de-france-latest.osm.pbf with osmium (`extract -s smart`). The square is 140 m between its garden-facing
+1. **OSM**, read off cache/osm/ile-de-france-latest.osm.pbf with osmium (`extract -s smart`). The square is 140 m between its garden-facing
    fronts, turned 13.8° to the grid. OSM maps each arcade as a `building:part` strip (min_level 1) 5 m deep over an open gallery, while the
    building outlines start at the garden-side edge of the strip: the fronts are the strips' inner edges, fitted per side and crossed for the corners
    (141.1 / 140.2 / 140.0 / 141.9 m). Strip widths show nine houses to a side (south 15.7 m, west 14.5 m, east 14.7 m, north 15.6 m); the Roi and the

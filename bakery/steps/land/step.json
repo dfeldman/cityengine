@@ -13,6 +13,6 @@
   },
   "writes": ["*.txt"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:planner.py", "includes:repo:port/tools/land/land-bake.cpp", "repo:public/facades/atlas.json"],
-  "c++": {"headers": ["repo:port/base", "repo:port/geo", "repo:port/geo/ride", "repo:port/geo/sim", "repo:port/engine/include"], "libraries": ["z"]}
+  "code": ["main.py", "lib:planner.py", "includes:repo:runtime/tools/land/land-bake.cpp", "repo:public/facades/atlas.json"],
+  "c++": {"headers": ["repo:runtime/base", "repo:runtime/geo", "repo:runtime/geo/ride", "repo:runtime/geo/sim", "repo:runtime/engine/include"], "libraries": ["z"]}
 }

@@ -1,5 +1,5 @@
 /**
- * Score a building FOOTPRINT for forms the slot kit cannot express (PLAN.md §Soon.0, docs/LADDER.md §3c).
+ * Score a building FOOTPRINT for forms the slot kit cannot express (PLAN.md §Soon.0, docs/archive/LADDER.md §3c).
  *
  * This is the scoring half of `tools/ring-forms.ts`, lifted out unchanged so the BAKE can run it on every
  * building in every city instead of a person running it over one box by hand. The tool still exists and

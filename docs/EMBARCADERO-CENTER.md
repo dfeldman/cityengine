@@ -319,7 +319,7 @@ BUGS.md #136) but they ARE already graph-connected, and fixing their geometry is
 brief says is separate — not touched here.
 
 **The one gap found with NO OSM way of any kind: Embarcadero 3↔4** (nothing crosses x≈1327→1358, z≈230–260
-in the query). Closed with one `Region.stairways` entry in `src/city/regions.json` (san-francisco region,
+in the query). Closed with one `Region.stairways` entry in `bakery/lib/city-model/regions.json` (san-francisco region,
 added after the existing `signals` field) — the mechanism at `src/city/region.ts:79` / `tools/bake.ts:229`,
 which turns a hand-authored `[lat, lon]` polyline into a real `highway=steps` way that feeds the ride graph
 exactly as an OSM one would.

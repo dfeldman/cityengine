@@ -23,7 +23,7 @@
     ]
   },
   "game": {
-    "packs": "port/build/site/packs",
-    "web": "port/build/site/g"
+    "packs": "runtime/build/site/packs",
+    "web": "runtime/build/site/g"
   }
 }

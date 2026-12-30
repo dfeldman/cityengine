@@ -4,7 +4,7 @@
   "reads": {"pictures": "source:flux-truck-sides/*.png"},
   "writes": ["sides-*.webp"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "repo:port/tools/truck-sides.py", "repo:port/tools/truck-sides.txt", "repo:port/engine/third_party/fonts/*.ttf"],
+  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "repo:runtime/tools/truck-sides.py", "repo:runtime/tools/truck-sides.txt", "repo:runtime/engine/third_party/fonts/*.ttf"],
   "programs": ["fribidi"],
   "python": ["PIL"]
 }

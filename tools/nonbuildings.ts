@@ -624,7 +624,7 @@ export async function nonbuildingsOf(city: string): Promise<CityNonbuildings> {
     }
   }
   if (!bake) {
-    issues.push({ check: 'ground', name: city, kind: '-', detail: `no fresh bake at tools/cache/bake/${city} (not baked here, or not the bake that shipped) — every positional check SKIPPED` })
+    issues.push({ check: 'ground', name: city, kind: '-', detail: `no fresh bake at cache/bake/${city} (not baked here, or not the bake that shipped) — every positional check SKIPPED` })
   }
 
   // ---------------- per item

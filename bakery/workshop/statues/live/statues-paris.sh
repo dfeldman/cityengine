@@ -1,4 +1,4 @@
-cd /Users/OWNER/cityengine/.claude/worktrees/port-traced/port; rm -f build/live/sp.txt
+cd /Users/OWNER/cityengine/runtime; rm -f build/live/sp.txt
 until grep -q "^OPEN\|GAVE" build/live/so.txt; do sleep 4; done
 python3 build/live/statue-shots.py paris-centre build/live/sp1.jpg louis-xiv la-renommee-montee-sur-pegase brest strasbourg le-tibre le-nil la-comedie rhinoceros standing-woman jeanne-darc-pyramides trocadero-hercule trocadero-apollon-musagete >> build/live/sp.txt 2>&1
 python3 build/live/statue-shots.py paris-centre build/live/sp2.jpg 48.867498,2.363817,180,22 48.848387,2.395915,270,11 48.853166,2.369139,250,48 48.8660272,2.3198951,130,7 48.85326,2.34361,20,20 henri-iv danton balzac le-baiser-rodin pl-mangin auguste-comte george-sand >> build/live/sp.txt 2>&1

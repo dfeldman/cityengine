@@ -1,6 +1,6 @@
 {
   "name": "bdcom-2023",
-  "what": "BDCOM 2023, the walked survey of every ground-floor shop of Paris: sign, activity, address, place; the columns port/tools/poi/build.py --fetch asks for.",
+  "what": "BDCOM 2023, the walked survey of every ground-floor shop of Paris: sign, activity, address, place; the columns runtime/tools/poi/build.py --fetch asks for.",
   "maker": "Apur, Ville de Paris, CCI Paris Île-de-France",
   "license": "ODbL-1.0",
   "credit": "BDCOM 2023: Apur, Ville de Paris, CCI Paris Île-de-France",

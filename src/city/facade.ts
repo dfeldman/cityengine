@@ -30,7 +30,7 @@
  * turns a plan into meshes and `tools/facadegen` paints the atlas the cells point at. That split is what makes
  * the grammar testable, which for the part of the game that decides whether it looks good is the point.
  */
-import stylesData from './styles.json' with { type: 'json' }
+import stylesData from '../../runtime/data/buildings/styles.json' with { type: 'json' }
 
 export type StyleId =
   | 'haussmann' | 'brownstone' | 'classical' | 'brick' | 'bauhaus' | 'brutalist' | 'skyscraper' | 'marais'

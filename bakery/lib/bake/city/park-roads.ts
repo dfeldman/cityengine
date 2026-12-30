@@ -10,7 +10,7 @@ import type { Given, State } from './state.ts'
 
 export function pass(s: State, _given: Given): void {
   /*
-   * ---- OPEN COUNTRY, AT SOURCE (docs/PARKS.md; BUGS.md #201, #202).
+   * ---- OPEN COUNTRY, AT SOURCE (docs/archive/PARKS.md; BUGS.md #201, #202).
    *
    * The park already has its own rendering path (`lib/city-model/plants/park-area.ts`), applied per tile as it streams
    * in, and it will stay: it is what makes the rule true of a package baked before the rule existed. But a

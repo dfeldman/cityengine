@@ -2,7 +2,7 @@
  * IVY ON GENERIC BUILDINGS (owner, 2026-11-28: "add ivy on select buildings"). The mantle is the landmarks' own
  * (render/landmarks/ivy.ts ivyWall, the cartoon `foliage` surface); this file only decides WHICH walls get it:
  *
- *  - PICKS: buildings the Panoramax look pass (src/city/paris-looks.json) saw ivy-covered, with how much of them;
+ *  - PICKS: buildings the Panoramax look pass (bakery/lib/city-model/buildings/paris-looks.json) saw ivy-covered, with how much of them;
  *  - a small RANDOM share by style: Boston ivy up the blind side and back walls — a party wall left bare when its
  *    neighbour came down, a courtyard flank — and now and then up the front of a low house with no shops.
  *

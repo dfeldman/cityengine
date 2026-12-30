@@ -33,9 +33,9 @@ ap.add_argument('--out', default='data/appearance/dataset/buildings.jsonl')
 ap.add_argument('--all', action='store_true')
 args = ap.parse_args()
 if args.all and args.out == 'data/appearance/dataset/buildings.jsonl':
-    args.out = 'tools/cache/appearance-population.jsonl'
+    args.out = 'cache/appearance-population.jsonl'
 
-pkg = json.load(open('tools/cache/bake/san-francisco/package.json'))
+pkg = json.load(open('cache/bake/san-francisco/package.json'))
 origin = pkg['origin']
 K = math.pi / 180 * 6371000
 
@@ -59,7 +59,7 @@ for p in glob.glob('public/landmarks/san-francisco*.json') + glob.glob('public/l
 specials = {int(k) for k in json.load(open('data/appearance/specials.json'))}
 
 # ---- districts: the nearest seed (src/city/sf/btype.ts)
-DIST = json.load(open('src/city/sf/districts.json'))['districts']
+DIST = json.load(open('runtime/data/cities/san-francisco/districts.json'))['districts']
 seeds = [(d, s[0], s[1]) for d, v in DIST.items() for s in v['seeds']]
 
 
@@ -77,7 +77,7 @@ def district(lat, lon):
 
 
 # ---- the Assessor roll: [lon, lat, year, stories, units, use, construction], matched by parcel point in footprint
-rolls = json.load(open('tools/cache/sf-rolls-2025-37.7476_-122.5284_37.8815_-122.3558.json'))
+rolls = json.load(open('cache/sf-rolls-2025-37.7476_-122.5284_37.8815_-122.3558.json'))
 grid = {}
 for r in rolls:
     grid.setdefault((round(r[1], 3), round(r[0], 3)), []).append(r)

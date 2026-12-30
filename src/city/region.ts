@@ -4,7 +4,7 @@
  */
 import type { ModelWalkSpec } from './model-walks.ts'
 import type { TerrainTweakSpec } from './terrain-tweaks.ts'
-import regions from './regions.json' with { type: 'json' }
+import regions from '../../bakery/lib/city-model/regions.json' with { type: 'json' }
 import type { Palette, StyleId } from './facade.ts'
 import type { ShopLanguage } from './shopnames.ts'
 import type { Roofscape } from '../render/roofs.ts'

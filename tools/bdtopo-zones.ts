@@ -9,7 +9,7 @@
  *   - ways: each OSM way inside matched by geometry to BD TOPO troncons (BT_MATCH_D, BT_MATCH_DEG) and graded along their z
  *     (a `ramps` entry per way, ends from BD TOPO), so a road climbing to a slip follows the survey not a flat tier;
  *   - the hand zone's _doc, drop, free and pin entries win (pins name levels: they map to the generated tier nearest their alt).
- * See plans/bridgeheads/NOTES.md "BD TOPO pilot".
+ * See docs/archive/plans/bridgeheads/NOTES.md "BD TOPO pilot".
  */
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -78,7 +78,7 @@ export function segIndex(segs: BtSeg[]): SegIndex {
   }
 }
 
-const DIRS = { troncon_de_route: resolve(import.meta.dirname, 'cache', 'bdtopo-roads'), construction_lineaire: resolve(import.meta.dirname, 'cache', 'bdtopo-lines'), troncon_de_voie_ferree: resolve(import.meta.dirname, 'cache', 'bdtopo-rails'), surface_hydrographique: resolve(import.meta.dirname, 'cache', 'bdtopo-water') }
+const DIRS = { troncon_de_route: resolve(import.meta.dirname, '..', 'cache', 'bdtopo-roads'), construction_lineaire: resolve(import.meta.dirname, '..', 'cache', 'bdtopo-lines'), troncon_de_voie_ferree: resolve(import.meta.dirname, '..', 'cache', 'bdtopo-rails'), surface_hydrographique: resolve(import.meta.dirname, '..', 'cache', 'bdtopo-water') }
 export type BtLayer = keyof typeof DIRS
 export type BtFeature = { id: string; coords: number[][][]; props: Record<string, unknown> }
 

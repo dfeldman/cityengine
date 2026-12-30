@@ -3,12 +3,12 @@
  *
  * `src/city/ring-forms.ts` runs inside the bake on every building in every city (tools/bake.ts) and flags
  * the ones the slot kit cannot express, so they are routed to from-scratch modelling instead of being
- * flattened into it (docs/LADDER.md §3c, PLAN.md §Soon.0). The sweep that justified it scored 621 downtown
+ * flattened into it (docs/archive/LADDER.md §3c, PLAN.md §Soon.0). The sweep that justified it scored 621 downtown
  * San Francisco buildings and flagged four; three of those are in here, with five ordinary right-angled
  * blocks that must NOT flag.
  *
  * The rings are a FIXTURE (tests/fixtures/ring-forms.json), lifted from the Overpass cache once. Reading
- * `tools/cache` here would pass on this machine and fail on a clean checkout.
+ * `cache` here would pass on this machine and fail on a clean checkout.
  *
  * The path under test is the BAKE's, not the tool's: lat/lon → `Projection.toLocal` → closing vertex
  * dropped → `ccw` → `ringForm`. Testing the tool's own lat/lon conversion would leave the thing that

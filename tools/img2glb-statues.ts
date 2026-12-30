@@ -10,7 +10,7 @@
  *    metres inside a building wall or a carriageway is moved out onto open ground (said so in its note); one deep inside
  *    a building, or on a procedural landmark's façade, is skipped.
  *  - FACING (`bearing`): the model's +z is the side seen in the photograph it was made from (img2glb's clean stage), so
- *    the best bearing is from the statue to that photo's camera (Commons GPS, cached in tools/cache/commons-camera.json).
+ *    the best bearing is from the statue to that photo's camera (Commons GPS, cached in cache/commons-camera.json).
  *    Otherwise away from a wall right behind it, otherwise towards the nearest street or path. The method is in the note.
  *  - PEDESTAL, SIZE, MATERIAL: not written here; statues.ts reads them from the index (`extra.model.plinth`, `scale`,
  *    `material`), so the review page's values stay the one source. An override may still give `plinth`/`plinthColour`.
@@ -38,8 +38,8 @@ const arg = (n: string): string | undefined => process.argv.find((a) => a.starts
 const OUT = resolve(ROOT, 'public', 'landmarks', 'paris-statues-img2glb.json')
 const OVERRIDES = resolve(ROOT, 'data', 'statues', 'paris-img2glb-overrides.json')
 const CREDITS = resolve(ROOT, 'docs', 'credits', 'paris-img2glb-statues.md')
-const CAMERA_CACHE = resolve(ROOT, 'tools', 'cache', 'commons-camera.json')
-const PBF = resolve(ROOT, 'tools', 'cache', 'osm', 'ile-de-france-latest.osm.pbf')
+const CAMERA_CACHE = resolve(ROOT, 'cache', 'commons-camera.json')
+const PBF = resolve(ROOT, 'cache', 'osm', 'ile-de-france-latest.osm.pbf')
 // (west to the Parc de Versailles: its detail regions are modelled too)
 const PARIS_BOX = '2.06,48.78,2.43,48.92'
 const CELL = 100

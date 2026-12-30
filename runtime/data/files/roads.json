@@ -1,0 +1,21 @@
+{
+ "_": "Ground and roads: painted and scanned surfaces, road signs, litter, posters on columns.",
+ "files": [
+  {"name": "park-roads", "path": "runtime/data/roads/park-roads.json", "pack": "shared", "when": "start", "by": ["tile_full.hpp"]},
+  {"name": "surfaces", "path": "public/roads/*.png", "not": ["sheet.png"], "pack": "shared", "by": ["ground_port.h", "studio_port.cpp"], "literals": ["roads/<s>.png"]},
+  {"name": "scan-list", "path": "public/traced/lib/layers.txt", "pack": "shared", "by": ["materials.inl"]},
+  {"name": "scans", "rule": "scans", "index": "public/traced/lib/layers.txt", "pack": "shared", "by": ["materials.inl"]},
+  {"name": "bridge-masks", "path": "runtime/assets/bridges/masks.bin", "pack": "shared", "when": "start", "by": ["bridge_masks_file.hpp"]},
+  {"name": "road-signs", "rule": "road-signs", "only": "*.json", "base": "runtime/assets/roadsigns", "pack": "city", "when": "start", "by": ["road_signs_port.cpp"]},
+  {"name": "road-sign-pictures", "rule": "road-signs", "only": "*.png", "base": "runtime/assets/roadsigns", "pack": "city", "by": ["road_signs_port.cpp"]},
+  {"name": "litter", "path": "runtime/assets/litter/litter.json", "pack": "shared", "by": ["ride_port.cpp"]},
+  {"name": "graffiti", "path": "runtime/assets/litter/tags-{words:pictures.graffiti}.png", "pack": "city", "by": ["ride_port.cpp"]},
+  {"name": "metro-sign", "path": "runtime/assets/metrosign.png", "pack": "shared", "by": ["ground_port.h"]},
+  {"name": "kiosk", "path": ["public/affiches/kiosk.webp", "public/affiches/kiosk-lo.webp", "public/affiches/kiosk-round.webp", "public/affiches/kiosk-round-lo.webp"], "pack": "shared", "by": ["ground_port.h"]},
+  {"name": "posters", "path": "public/affiches/{words:pictures.posters}.webp", "pack": "city", "by": ["ground_port.h"]},
+  {"name": "poster-list", "path": "runtime/data/posters/{words:pictures.posters}.json", "pack": "city", "by": ["affiches_port.h"]},
+  {"name": "poster-plan", "path": "runtime/assets/ad-plan-{city}.bin", "pack": "city", "optional": true, "by": ["ground_port.h"]},
+  {"name": "mosaics", "path": "runtime/assets/mosaics/atlas.json", "if": "mosaics", "pack": "city", "when": "start", "by": ["mosaics_port.cpp"]},
+  {"name": "mosaic-pictures", "path": "runtime/assets/mosaics/atlas.png", "if": "mosaics", "pack": "city", "by": ["mosaics_port.h"]}
+ ]
+}

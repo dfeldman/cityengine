@@ -19,7 +19,7 @@
       "sourceUrl": "https://polyhaven.com/models",
       "artist": "Rico Cilliers, James Ray Cock, Amal Kumar, Rob Tuytel, Jenelle van Heerden (Poly Haven)",
       "generator": {
-        "script": "port/tools/greens-bake.py",
+        "script": "runtime/tools/greens-bake.py",
         "hash": "f2df617e464a20fbd95de1432f3b82b2b9296cd7397b9871605bd13a9af481dd"
       },
       "assetFiles": [
@@ -33,7 +33,7 @@
             "shapes"
           ],
           "isProd": true,
-          "localPath": "port/assets/greens/greens.bin"
+          "localPath": "runtime/assets/greens/greens.bin"
         },
         {
           "filename": "asset-e29c9189b0-greens-colour.png",
@@ -45,7 +45,7 @@
             "colour"
           ],
           "isProd": true,
-          "localPath": "port/assets/greens/greens-c.png"
+          "localPath": "runtime/assets/greens/greens-c.png"
         },
         {
           "filename": "asset-bf7f3fa0d3-greens-normals.png",
@@ -57,7 +57,7 @@
             "normals"
           ],
           "isProd": true,
-          "localPath": "port/assets/greens/greens-n.png"
+          "localPath": "runtime/assets/greens/greens-n.png"
         }
       ],
       "extra": {

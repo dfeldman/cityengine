@@ -6,7 +6,7 @@ A whole city, tile by tile, resumable, without keeping the point cloud.
 The ride box is cut into 1 km tiles (500 m tiles with the same margin re-read twice the points). Each tile is fetched with a margin (thinned as it streams in, the LAZ
 discarded), reconstructed, and only the buildings whose representative point lies in the tile's CORE are kept,
 so a building on a seam is built once, whole, by the tile that owns it (anything under `margin` from the core).
-Each tile writes tools/cache/lidar/out/<city>-tiles/tiles/<i>_<j>.json and is skipped when that file exists — a
+Each tile writes cache/lidar/out/<city>-tiles/tiles/<i>_<j>.json and is skipped when that file exists — a
 long run can be stopped and started again. The last step merges the tiles into buildings.json.
 
 --estimate prints the tile count, the octree points to be read and the time/disk it implies, and fetches
@@ -35,7 +35,7 @@ def main():
     ap.add_argument('--only', help='i0,j0,i1,j1 tile index range (inclusive)')
     ap.add_argument('--dataset', default='CA_SanFrancisco_1_B23')
     ap.add_argument('--estimate', action='store_true')
-    ap.add_argument('--out', help='default tools/cache/lidar/out/<city>-tiles')
+    ap.add_argument('--out', help='default cache/lidar/out/<city>-tiles')
     a = ap.parse_args()
     frame, meta = ept.city_frame(a.city)
     b = meta['box']

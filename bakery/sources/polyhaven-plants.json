@@ -1,6 +1,6 @@
 {
   "name": "polyhaven-plants",
-  "what": "Potted plants, pots and weeds, glTF with 1K pictures; got.tsv names the makers of each. Read by port/tools/greens-bake.py.",
+  "what": "Potted plants, pots and weeds, glTF with 1K pictures; got.tsv names the makers of each. Read by runtime/tools/greens-bake.py.",
   "maker": "Rico Cilliers, James Ray Cock, Amal Kumar, Rob Tuytel, Jenelle van Heerden (Poly Haven)",
   "license": "CC0-1.0",
   "url": "https://polyhaven.com/models",

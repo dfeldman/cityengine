@@ -1,0 +1,14 @@
+{
+  "id": "sully-mini",
+  "name": "Pont de Sully test area (Seine band)",
+  "note": "A test area: the Pont de Sully, its lower quais both banks (docs/archive/plans/bridgeheads/NOTES.md).",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.8503, "lon": 2.3573},
+  "radius": 400,
+  "wide": false,
+  "ground": "grass",
+  "datum": 32.94,
+  "styles": [{"id": "haussmann", "weight": 1}]
+}

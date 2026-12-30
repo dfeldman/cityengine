@@ -2,12 +2,12 @@
 
 Scripts and lists that stood only there, and what they say about gaps in the other folders of the workshop. A record, like the rest: nothing here runs. Home folders are written `/home/OWNER`.
 
-## People (`port/assets/people/cast.bin`)
+## People (`runtime/assets/people/cast.bin`)
 The chain from the dressed people on is whole now, each step compared by hash:
 1. `cast-dressed.bin` + `cast-run-clips.bin` (source `cityengine-cast-bakes`), `../people-clips/addclips.py` -> `cast-before.bin` (source `cityengine-cast-before`). Done again on 29 December: the same bytes.
 2. `../clothes-mending` -> `cast-before-hands.bin` -> `cast.bin` of the game.
 
-`cast-run-clips.bin`: a bake of 23 December, 18:27, with a `people-bake-run.cpp` that is `port/tools/people/people-bake.cpp` as it was in commit `d064a14c`; its `dress-bake.cpp` is that of `77c78916`. Still not known: with which files `cast-dressed.bin` was baked. `people/one.sh` is a test of single outfits.
+`cast-run-clips.bin`: a bake of 23 December, 18:27, with a `people-bake-run.cpp` that is `runtime/tools/people/people-bake.cpp` as it was in commit `d064a14c`; its `dress-bake.cpp` is that of `77c78916`. Still not known: with which files `cast-dressed.bin` was baked. `people/one.sh` is a test of single outfits.
 
 ## Shop rooms (`public/shop-interiors`)
 - `rooms/rooms-ml.sh`: first round. `rooms-more-*.sh`: second (`draft2`, `d3` are trials; `final2`, `tables` = final3; final4 is `../rooms/new.sh`). `rooms-sf-go.sh`, `rooms-sf-pk.sh`: bars and hotels. `rooms-fast-pk.sh`: joins all with the fast-food rooms and packs. Its eight sheets are byte for byte the game's (`paris` is now `french`, `sf` is `american`).

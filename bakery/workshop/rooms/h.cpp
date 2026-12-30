@@ -5,7 +5,7 @@
 using namespace geo;
 static std::string rd(const std::string& p) { std::ifstream f(p, std::ios::binary); std::stringstream s; s << f.rdbuf(); return s.str(); }
 int main(int n, char** a) {
-  loadStyles("src/city/styles.json"); loadHandLooks(rd("src/city/paris-looks.json")); loadSpecials(rd("data/appearance/specials.json"));
+  loadStyles("runtime/data/buildings/styles.json"); loadHandLooks(rd("bakery/lib/city-model/buildings/paris-looks.json")); loadSpecials(rd("data/appearance/specials.json"));
   CityData city; city.load(".", a[1], atof(a[2]), atof(a[3]), 60); BuildingsEnv env; env.city = &city;
   auto t = std::make_shared<building_use::Table>(); t->parse(rd(std::string(a[4]))); env.uses = t; pois::Index ix; ix.parse(rd(std::string(a[4]).substr(0, std::string(a[4]).size() - 8) + ".bin")); poi_fronts::Decider dec; dec.init(ix, a[1][0] == 'p', city.region.palettes); env.poi = &dec; std::fprintf(stderr, "places %zu\n", ix.count);
   std::string at; for (auto& kv : city.buildingsIn) for (auto& b : kv.second) { const int u = t->at(b.id); const bool home = u == 1 && std::fmod(b.id, 400) < 1; if (!home && u != 2 && u != 3 && u != 4 && u != 5 && u != 6 && u != 7 && u != 9 && u != 10) continue; if (b.height.value_or(0) < 9) continue;

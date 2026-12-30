@@ -1,5 +1,5 @@
 /**
- * The user's Tripo animals, packed for the game: from `animal_experiments/` (gitignored, never modified) to
+ * The user's Tripo animals, packed for the game: from `local/animal_experiments/` (gitignored, never modified) to
  * `public/models/common/<id>.glb` (gitignored, like the statues). Per animal:
  *
  * - cut down to `tris` triangles by Blender's decimator (tools/animals/decimate.py; a Tripo animal is ~2 M);
@@ -21,7 +21,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 const ROOT = resolve(import.meta.dirname, '..', '..')
-const IN = resolve(ROOT, 'animal_experiments')
+const IN = resolve(ROOT, 'local', 'animal_experiments')
 const TEX = 256
 /** the coat's mean brightness after neutralising: high, so a pale breed can still be pale */
 const COAT = 0.86

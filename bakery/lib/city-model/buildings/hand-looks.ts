@@ -1,13 +1,13 @@
 /**
  * Hand-picked looks for generic buildings, always on (unlike appearance.ts's experimental labels): OSM's footprints
- * are right but the bake's dark modern palette is not (plans/boulogne-recolour.md, owner 2026-11-05: Boulogne-
+ * are right but the bake's dark modern palette is not (docs/archive/plans/boulogne-recolour.md, owner 2026-11-05: Boulogne-
  * Billancourt is mostly light). Palettes are named once here so a cluster is retuned in one place.
  */
 import type { RoofShape } from '../package.ts'
 import type { Dress, Palette, StyleId } from './facade.ts'
 import { labelPostwar } from './facade.ts'
 import { Projection, type LatLon } from '../geo.ts'
-import labelled from '../../../../src/city/paris-looks.json' with { type: 'json' }
+import labelled from './paris-looks.json' with { type: 'json' }
 
 /** how a building is drawn, where something is known of it; every answer is optional */
 export interface Look {
@@ -77,7 +77,7 @@ const ENTRIES: Entry[] = [
     ids: [74145607, 74145736, 74145695, 74145513, 74145562, 74145753, 74145876, 74145344, 73206122, 73206594,
       73206463, 73206466],
   },
-  // Paris outskirts trial (plans/paris-restyle-panoramax.md), Panoramax read by Haiku, confidence 2
+  // Paris outskirts trial (docs/archive/plans/paris-restyle-panoramax.md), Panoramax read by Haiku, confidence 2
   { name: 'Les Mercuriales, Levant and Ponant (Bagnolet)', palette: 'blueGlass', style: 'skyscraper', dress: { belts: true, glassTint: '#3d5c70' }, ids: [483056039, 26129669] },
   { name: 'Orange Eastview (Bagnolet)', palette: 'tealGlass', style: 'skyscraper', dress: { belts: true, glassTint: '#3f6a6e' }, ids: [81617496] },
   { name: 'Ivry 1953 Chevallier block: rails every floor', palette: 'terracotta', style: 'parismodern', dress: { balconies: true, belts: true, glassTint: '#3d4a55' }, ids: [79153407] },
@@ -95,7 +95,7 @@ const ENTRIES: Entry[] = [
 const BY_ID = new Map<number, Look>()
 
 /**
- * Haiku's labels of tall/modern Paris generics from Panoramax (tools/paris-looks.py; plans/paris-restyle-panoramax.md).
+ * Haiku's labels of tall/modern Paris generics from Panoramax (tools/paris-looks.py; docs/archive/plans/paris-restyle-panoramax.md).
  * The ways were chosen by tools/paris-restyle-list.ts, which drops anything a landmark claims, so these never reach a
  * custom renderer; a hand entry below still wins. Tune the mapping here.
  */

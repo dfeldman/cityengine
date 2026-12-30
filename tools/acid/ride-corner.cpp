@@ -2,7 +2,7 @@
 #define main other_main
 #include "free_rider_test.cpp"
 #undef main
-int main(int argc, char** argv) { std::string r = ENGINE_REPO; tune::load(r + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream t; t << f.rdbuf(); o = t.str(); return true; });
+int main(int argc, char** argv) { std::string r = ENGINE_REPO; tune::load(r + "/runtime/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream t; t << f.rdbuf(); o = t.str(); return true; });
   Town c("acidcity1", 0); int n = 0, bad = 0, falls = 0; const double mins = argc > 1 ? std::atof(argv[1]) : 10; std::vector<int> here;
   auto in = [](double x, double y) { return x > 1000 && x < 1490 && y > -900 && y < -180; };
   for (auto& e : c.rides.edgeList) { c.nav->placeAt({e.id, e.length / 2, false}); if (!in(c.nav->at().x, c.nav->at().z)) continue; here.push_back((int)e.id);

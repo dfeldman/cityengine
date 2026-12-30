@@ -2,8 +2,8 @@
 
 The 100 largest or most important buildings in Paris proper (no La Défense, no Versailles), matched to manifest
 entries, shot in the city and scored against real photographs by Sonnet reviewers (10 per batch).
-Data: `docs/landmarks/paris-top100.json`. Shots: `npx tsx tools/top100-shots.ts --sites=docs/landmarks/paris-top100.json --out=<dir> --medres`
-(resumes; `BUILD_WAIT=25000` for a slow machine). Reviewer brief: `docs/landmarks/PARIS-TOP100-REVIEW-BRIEF.md`.
+Data: `docs/archive/landmarks/paris-top100.json`. Shots: `npx tsx tools/top100-shots.ts --sites=docs/archive/landmarks/paris-top100.json --out=<dir> --medres`
+(resumes; `BUILD_WAIT=25000` for a slow machine). Reviewer brief: `docs/archive/landmarks/PARIS-TOP100-REVIEW-BRIEF.md`.
 
 ## Summary
 - **Coverage:** 96/100 have a custom procedural builder. No custom builder: **Hôtel Matignon**, **Hôtel de la Monnaie**,

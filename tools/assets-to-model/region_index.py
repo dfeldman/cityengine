@@ -4,7 +4,7 @@ of the region's communes — made by this region's pass (meta.json `commune`) or
 outlines.json) — then the region's candidates with no usable photo, grouped by commune and, inside the estates
 (Versailles gardens, Saint-Cloud…), by estate. Nothing here is in the game yet.
 
-  python3 -I tools/assets-to-model/region_index.py assets_to_model assets_to_model/_data/versailles "Paris → Versailles" assets_to_model/LIST-versailles.md
+  python3 -I tools/assets-to-model/region_index.py assets_to_model local/assets_to_model/_data/versailles "Paris → Versailles" local/assets_to_model/LIST-versailles.md
 """
 import json, os, sys
 

@@ -21,7 +21,7 @@ that got no roof are listed as `unseen`.
 LOOKS. The lidar has no colour. A record that is not an OSM building (every add) gets one generated look
 (`simple.l`, §5.3.1): its STYLE is drawn from the styles of the OSM buildings around it (within 150 m,
 weighted by how close their height is to its own), and its colours from one of that style's palettes in
-src/city/styles.json — statistically like its neighbourhood, seeded by its ref so a re-run agrees. An
+runtime/data/buildings/styles.json — statistically like its neighbourhood, seeded by its ref so a re-run agrees. An
 override carries no look and is drawn with its OSM building's own style and palette.
 
 A building simple.encode refuses (over a size limit, or geometry it cannot guarantee) is listed in `refused`

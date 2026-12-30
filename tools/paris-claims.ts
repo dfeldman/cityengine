@@ -28,7 +28,7 @@ const inside = (r: Ring, x: number, z: number): boolean => {
 // every building's outline in OSM, by ref: the bake has dropped the outlines its parts supersede
 const dir = mkdtempSync(resolve(tmpdir(), 'claims-'))
 const box = resolve(dir, 'box.pbf'), bld = resolve(dir, 'b.pbf')
-execFileSync('osmium', ['extract', '-b', '2.05,48.77,2.47,48.92', '--overwrite', '-o', box, resolve(ROOT, 'tools/cache/osm/ile-de-france-latest.osm.pbf')], { stdio: 'ignore' })
+execFileSync('osmium', ['extract', '-b', '2.05,48.77,2.47,48.92', '--overwrite', '-o', box, resolve(ROOT, 'cache/osm/ile-de-france-latest.osm.pbf')], { stdio: 'ignore' })
 execFileSync('osmium', ['tags-filter', box, 'a/building', 'a/building:part', 'a/man_made', 'a/amenity', 'a/tourism', 'a/historic', '--overwrite', '-o', bld], { stdio: 'ignore' })
 const seq = resolve(dir, 'b.geojsonseq')
 execFileSync('osmium', ['export', bld, '-f', 'geojsonseq', '--add-unique-id=type_id', '--overwrite', '-o', seq], { stdio: 'ignore' })
@@ -56,7 +56,7 @@ const refOf = (id: number): string => (id > 2e11 ? `relation/${(id - 1) / 2}` : 
 const all = [...[...files.values()].flat(), ...top].filter((e) => e.osm !== undefined)
 const taken = new Set(all.flatMap((e) => refsOf(e).map(packed)))
 
-const pkg = JSON.parse(readFileSync(resolve(ROOT, 'tools/cache/bake/paris-centre/package.json'), 'utf8')) as { origin: { lat: number; lon: number }; buildings: { id: number; ring: number[]; partOf?: number; height?: number }[] }
+const pkg = JSON.parse(readFileSync(resolve(ROOT, 'cache/bake/paris-centre/package.json'), 'utf8')) as { origin: { lat: number; lon: number }; buildings: { id: number; ring: number[]; partOf?: number; height?: number }[] }
 const mx = 111320 * Math.cos((pkg.origin.lat * Math.PI) / 180)
 const toX = (x: number): number => X(pkg.origin.lon + x / mx)
 const toZ = (z: number): number => Z(pkg.origin.lat + z / 111320)

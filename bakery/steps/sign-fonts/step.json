@@ -4,7 +4,7 @@
   "reads": {"fonts": "source:google-sign-fonts/*/*.ttf"},
   "writes": ["glyphs-shop.png", "glyphs-shop.json"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "repo:port/tools/sign-fonts.py"],
+  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "repo:runtime/tools/sign-fonts.py"],
   "programs": ["c++", "fribidi"],
   "python": ["PIL"]
 }

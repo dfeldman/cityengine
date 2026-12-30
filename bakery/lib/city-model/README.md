@@ -12,6 +12,6 @@ Copied from the browser game on 30 December 2026, before it is retired: the modu
 | `tiles/` | cutting into tiles, the file format v3, writing and reading it, patches |
 | `places/` | landmarks, sports grounds |
 
-- `...-paris.ts` and `...-sf.ts` are rules of one city. New rules of a city go into a recipe or into `port/data`, not here.
+- `...-paris.ts` and `...-sf.ts` are rules of one city. New rules of a city go into a recipe or into `runtime/data`, not here.
 - Comments that name `render/...`, `game.ts` or `ui/...` mean files of the browser game.
-- Tables still read from the browser game's folder: [RETIRE.md](../../../plans/bake-refactor/RETIRE.md).
+- Tables still read from the browser game's folder: [RETIRE.md](../../../todo/RETIRE-OLD-GAME.md).

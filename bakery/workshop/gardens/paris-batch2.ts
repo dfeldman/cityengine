@@ -1,5 +1,5 @@
 /**
- * Batch 2's gardens (2026-10-31; docs/landmarks/PARIS-BATCHES.md; owner, 2026-10-30: "A special focus should be park gardens, since in a cycling game they are very obvious"). Traced from IGN's aerial
+ * Batch 2's gardens (2026-10-31; docs/archive/landmarks/PARIS-BATCHES.md; owner, 2026-10-30: "A special focus should be park gardens, since in a cycling game they are very obvious"). Traced from IGN's aerial
  * (tools/ortho.ts) read off a metre grid, north up, round each park's own origin. Two of these parks have no register behind them, so the trees come from the photograph too (paris-batch2-trees.ts): the plan's `rows`
  * here are single trees, and wait for a real bake. What a plan can't say (water, follies, glasshouses, rock) is a landmark entry in public/landmarks/paris/batch2.json. The Jardin Atlantique is not here: it lies on a deck 19 m up, where
  * a plan can't reach (paris/batch2/atlantique.ts); nor is the Coulée verte, on its viaduct.

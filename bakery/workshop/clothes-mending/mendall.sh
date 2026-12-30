@@ -1,8 +1,8 @@
 # mendall.sh [who:pose:level,…] — build, mend the backed-up cast, rank before and after, strip of both rows (run through tools/job.py)
-P=/Users/OWNER/cityengine/.claude/worktrees/port-traced/port; B=$P/build/live/clothes-tools; W=${1:-20:plaina1:0,3:plaina1:0,6:run1:0,1:plaina1:0,18:rusheda0:0,2:run1:0,32:rusheda0:0,10:plaina1:0}
+P=/Users/OWNER/cityengine/runtime; B=$P/build/live/clothes-tools; W=${1:-20:plaina1:0,3:plaina1:0,6:run1:0,1:plaina1:0,18:rusheda0:0,2:run1:0,32:rusheda0:0,10:plaina1:0}
 zsh $B/r.sh build "tests/cloth_test tools/people/cast-mend" 2>&1 | tail -8
 scp -q $B/cast-before.bin ml1.internal:/scratch/ce/cloth/before.bin
-ssh ml1.internal "cd /scratch/ce/cloth; nice port/build/cast-mend before.bin new.bin > mend.log; tail -1 mend.log; for f in before new; do CAST=\$f.bin nice port/build/cloth_test rank r_\$f.tsv | head -1 & done; wait; CAST=before.bin CASTB=new.bin port/build/cloth_test strip=a.jpg what=$W"
+ssh ml1.internal "cd /scratch/ce/cloth; nice runtime/build/cast-mend before.bin new.bin > mend.log; tail -1 mend.log; for f in before new; do CAST=\$f.bin nice runtime/build/cloth_test rank r_\$f.tsv | head -1 & done; wait; CAST=before.bin CASTB=new.bin runtime/build/cloth_test strip=a.jpg what=$W"
 for f in a.jpg new.bin r_before.tsv r_new.tsv mend.log; do scp -q ml1.internal:/scratch/ce/cloth/$f $B/; done
 python3 -I - $B <<'Y'
 import sys,csv; B=sys.argv[1]

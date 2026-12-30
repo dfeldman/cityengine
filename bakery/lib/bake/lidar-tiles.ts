@@ -8,7 +8,7 @@
  * covered (checked 2026-10-30: the Pont Neuf, the quays, the Louvre's courts all read).
  *
  * Fetched from the Géoplateforme's WMS-R as float32 GeoTIFFs, in EPSG:4326 tiles of `TILE_DEG` at `TILE_PX` pixels
- * (≈2.9 × 4.3 m a pixel at the old city's latitude: under the bake's 4 m grid), cached in tools/cache/ign-mnt/.
+ * (≈2.9 × 4.3 m a pixel at the old city's latitude: under the bake's 4 m grid), cached in cache/ign-mnt/.
  *
  *   node --experimental-strip-types lidar-tiles.ts 48.855 2.330     # the height there, and a fetch to test
  */
@@ -18,7 +18,7 @@ import { ROOT } from './root.ts'
 
 const WMS = 'https://data.geopf.fr/wms-r/wms'
 const LAYER = 'IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93'
-const DIR_MNT = resolve(ROOT, 'tools', 'cache', 'ign-mnt')
+const DIR_MNT = resolve(ROOT, 'cache', 'ign-mnt')
 const TILE_DEG = 0.01
 const TILE_PX = 256
 
@@ -59,7 +59,7 @@ const key = (lat0: number, lon0: number): string => `${lat0.toFixed(2)}_${lon0.t
 /** the surface model (MNS: roofs, decks, viaducts) beside the bare-earth MNT, same grid; cached in its own directory */
 export const MNS_LAYER = 'IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93'
 async function fetchTile(lat0: number, lon0: number, tilePx = TILE_PX, layer = LAYER): Promise<Grid | null> {
-  const DIR = layer === LAYER ? DIR_MNT : resolve(ROOT, 'tools', 'cache', 'ign-mns-grid')
+  const DIR = layer === LAYER ? DIR_MNT : resolve(ROOT, 'cache', 'ign-mns-grid')
   const file = resolve(DIR, tilePx === TILE_PX ? `${key(lat0, lon0)}.tif` : `${key(lat0, lon0)}@${tilePx}.tif`)
   if (!existsSync(file)) {
     mkdirSync(DIR, { recursive: true })

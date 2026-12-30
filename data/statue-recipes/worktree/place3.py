@@ -2,7 +2,7 @@
 import json,re,os,math
 os.chdir(os.path.dirname(os.path.abspath(__file__)))   # its inputs lie beside it
 LION='concrete'
-W='/Users/dfeldman/cityengine/.claude/worktrees/port-traced'; KIT='/Users/dfeldman/assetkit'
+W='/Users/dfeldman/cityengine'; KIT='/Users/dfeldman/assetkit'
 def ll(x,z): return {'lat':round(z/111320+48.8605,7),'lon':round(x/73228+2.332,7)}
 O=(-4055.87,-1589.25); u=(-.8435,.5371); v=(-u[1],u[0])
 brg=lambda dx,dz: round(math.degrees(math.atan2(dx,dz))%360,1)
@@ -38,7 +38,7 @@ for r in j:
     if r['id']=='le-zouave': x,z=-2219.97+.0644*31.6+.9979*20.9,400.74-.9979*31.6+.0644*20.9; r.update({**ll(x,z),'y':-6.4,'height':5.2,'bearing':86,'pylon':[{'h':2.1,'base':[5.2,5.4],'top':[4.3,4.5],'sides':20},{'h':.35,'base':[4.4,4.6],'top':[4.4,4.6],'sides':20}],'parts':[{'at':[0,0,-4],'h':2.0,'base':[3.8,7],'top':[3.4,7]}],'range':400,'lodRanges':[60,250]})
     out.append(r)
 ind=re.match(r'\[\n( *)',raw); open(f,'w').write(json.dumps(out,ensure_ascii=False,indent=len(ind.group(1)) if ind else None)+('\n' if raw.endswith('\n') else '')); print('img2glb',len(j),'->',len(out))
-f=W+'/port/assets/statue-models-paris.json'; d=json.load(open(f))
+f=W+'/runtime/assets/statue-models-paris.json'; d=json.load(open(f))
 for r in rows: d['models'][r['asset']]={'front':'+z','axis':'y','metres':r['height'],'material':'textured','lods':2,'path':f'public/img2glb/guided/{r["asset"]}/{r["asset"]}.lod{{lod}}.glb'}
 d['models']['cavalier-gaulois-cut']={**d['models']['cavalier-gaulois'],'path':'public/img2glb/guided/cavalier-gaulois-cut/cavalier-gaulois-cut.lod{lod}.glb'}
 json.dump(d,open(f,'w'),separators=(',',':'))

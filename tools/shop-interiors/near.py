@@ -1,4 +1,4 @@
-# near.py -- the few separate things that stand right behind a shop's glass (port/geo/shop_theme.hpp says which, port/shaders/signs-port.gdshaderinc draws them as cards with depth).
+# near.py -- the few separate things that stand right behind a shop's glass (runtime/geo/shop_theme.hpp says which, runtime/shaders/signs-port.gdshaderinc draws them as cards with depth).
 #   nice -n 19 blender -b --factory-startup -P tools/shop-interiors/near.py -- --out=DIR [--spp=96] [--px=480] [--only=0,5]      then: python3 -I tools/shop-interiors/near.py --pack DIR
 # A cell a thing: seen from the front and a little from above, S metres wide and high. The list below and shop_theme.hpp THINGS must agree (the pack writes assets/signs/near.json, which the test compares).
 import sys, os, math
@@ -8,7 +8,7 @@ NAMES = [('cloth_table', 1.8), ('bistro_table', 1.8), ('check_table', 1.8), ('te
          ('palm', 1.4), ('pot_small', 0.6), ('ducks', 1.2), ('sausages', 1.2), ('garland', 1.5), ('spectacles', 0.9), ('jewels', 0.8), ('toys', 1.0)]
 if '--pack' in sys.argv:
     import json; from PIL import Image, ImageFilter
-    D = sys.argv[-1]; out = Image.new('RGBA', (COLS * PX, (len(NAMES) + COLS - 1) // COLS * PX)); R = os.path.normpath(os.path.dirname(os.path.abspath(__file__)) + '/../../port/assets/signs')
+    D = sys.argv[-1]; out = Image.new('RGBA', (COLS * PX, (len(NAMES) + COLS - 1) // COLS * PX)); R = os.path.normpath(os.path.dirname(os.path.abspath(__file__)) + '/../../runtime/assets/signs')
     for i, (n, _) in enumerate(NAMES):
         p = f'{D}/{n}.png'
         if not os.path.exists(p): print('missing', n); continue

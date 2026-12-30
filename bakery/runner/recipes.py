@@ -2,7 +2,7 @@
 
 A recipe, bakery/recipes/<map>.json:
   extends    another recipe; objects merge key by key, everything else is replaced
-  data       the folder of port/data/cities this map takes its data from (a test area names its city)
+  data       the folder of runtime/data/cities this map takes its data from (a test area names its city)
   place      where the map lies, if that is not called like the map: {place} in `data:`, and its folder in sources that keep one for each place
   maps       {map: {"lacks": [...]}}, of a recipe that is no map itself: the maps whose files it puts together, and which declarations
              (feature/name) one of them may be without. For the inputs `declared:`
@@ -23,7 +23,7 @@ RECIPE_KEYS = {"extends", "data", "place", "maps", "products", "tests", "params"
 STEP_KEYS = {"browser", "name", "does", "reads", "refines", "writes", "params", "run", "code", "path", "tests", "packages", "programs", "c++", "python", "reuses"}
 WHOLE = "bake"   # the name under `tests` for what looks at the whole bake
 KINDS = ("data", "hand", "map", "product", "source", "asset", "index", "declared", "baked")   # of what a step can read: inputs.py, and engine.py for products
-HAND = ("data/islands", "data/trees", "data/water", "data/zones", "public/landmarks", "public/patches", "src/city/affiches", "src/city/regions.json")   # of `hand:`
+HAND = ("data/islands", "data/trees", "data/water", "data/zones", "public/landmarks", "public/patches", "runtime/data/posters", "bakery/lib/city-model/regions.json")   # of `hand:`
 OF_A_PLACE = re.compile(r"\{(region|place|data|map|param:\w+)\}|#default$")
 PACKAGE = re.compile(r"(@[\w.-]+/)?[\w.-]+")
 PARAM = re.compile(r"\{param:(\w+)\}")   # in what a step reads: the value of a parameter of its own

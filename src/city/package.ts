@@ -448,7 +448,7 @@ export interface CityPackage {
   detail?: DetailOutline[]
   /** what the ground is where nothing is mapped */
   ground: 'grass' | 'sand' | 'dirt'
-  /** regional character (src/city/regions.json) */
+  /** regional character (bakery/lib/city-model/regions.json) */
   region?: string
   /**
    * The sea's surface in this package's datum frame (BUGS.md #161), or absent where nothing is sea. Baked

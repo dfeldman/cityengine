@@ -29,7 +29,7 @@
  * camera across the street from one end is well over 150 m from the middle of it.
  *
  * Rate limits are the real constraint — Commons returned 429 after about ten requests at 1.2 s spacing — so
- * every call is spaced 4.5 s, carries a descriptive User-Agent, and is cached on disk under tools/cache, as
+ * every call is spaced 4.5 s, carries a descriptive User-Agent, and is cached on disk under cache, as
  * is every downloaded image. A re-run costs nothing. Coordinates and image info for up to 50 titles come
  * back in ONE call, which is where most of the saving is.
  */
@@ -49,7 +49,7 @@ const CITY = arg('city', 'San Francisco')
 const MAX_IMAGES = Number(arg('each', '4'))
 /** `--from=3` skips the earlier steps: for checking that the geosearch path still works when nothing else ran */
 const FROM = Number(arg('from', '1'))
-const CACHE = resolve(ROOT, 'tools', 'cache', 'commons')
+const CACHE = resolve(ROOT, 'cache', 'commons')
 mkdirSync(resolve(CACHE, 'img'), { recursive: true })
 
 const sleep = (ms: number): Promise<void> => new Promise((ok) => setTimeout(ok, ms))

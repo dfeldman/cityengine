@@ -1,5 +1,5 @@
 """
-Puts each candidate's PICKED photo (pick labels: best option per sheet row) into assets_to_model/<folder>/photo.jpg
+Puts each candidate's PICKED photo (pick labels: best option per sheet row) into local/assets_to_model/<folder>/photo.jpg
 at 1920 px, with meta.json carrying the pick's review labels and the unpicked options as `alternates`. Rows the
 pick rejected (best 0), or whose object it dropped, move to _nophoto/ or _dropped/ and are listed in needs-photo.md.
 

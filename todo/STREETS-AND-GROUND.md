@@ -1,0 +1,58 @@
+# Streets and ground
+
+Collected from old docs on 30 December 2026, not checked in the game: many items, above all those marked "[status unknown]", are probably done. Look before you start on one.
+The source stands after each; its line numbers are those of the archived file.
+
+## Streets, junctions and paths
+
+- Junction corners: where two arms' crossings meet, the zebras overlap. [status unknown] (source: docs/archive/root/PLAN.md, item I, line 1017)
+- Missing road details: give-way markings, dropped kerbs, turn arrows. [status unknown] (source: docs/archive/root/PLAN.md, line 2197)
+- 53 kinks in the ride line remained at 5- and 6-way junctions, mostly Market Street diagonals; paint and ride path should share one geometry. [status unknown] (source: docs/archive/INTERSECTIONS.md, line 152)
+- Car parks are drawn as street networks, every aisle a road with its own junctions: draw one paved lot. Also drop service arms within 14 m of a junction, give a same-named street one width, and narrow overlapping one-way halves. [status unknown] (source: docs/archive/BUGFIX-2026-10-03.md, line 157)
+- A one-way street with no lanes tag and a same-named partner should get one carriageway's width, not the whole street's. [status unknown] (source: docs/archive/BUGFIX-2026-10-03.md, line 160)
+- Taylor at California: explain two dotted rows and stop a 2 m crossing stub painting its own zebra. [status unknown] (source: docs/archive/BUGFIX-2026-10-03.md, line 159)
+- Riding fast down Jones, the junction with Sacramento throws the rider off onto a side street, 37.793041, -122.401990. [status unknown] (source: docs/archive/root/BUGS.md, #65, line 1002)
+- Geary at Laguna has three parallel carriageways and a mall, 37.785027, -122.428014. [status unknown] (source: docs/archive/root/BUGS.md, #95, line 1677)
+- Market and Bush, 37.791027, -122.399278: owner to confirm the fix. [status unknown] (source: docs/archive/root/BUGS.md, #301)
+- Ride line doubles back on itself in places; same-street edges need cleaning. [status unknown] (source: docs/archive/root/BUGS.md, #194, line 6067)
+- Main-road widths near walls, to check after the bake: pavement inside buildings on Rue Gabriel Péri; roads wider than the bridge deck at Place de l'Alma, Place de Varsovie, Porte d'Orléans; one road over another at Champs-Élysées, Quai de l'Hôtel de Ville, Quai de Grenelle, Quai de la Rapée, Boulevard Brune, Porte de Châtillon; over a quay wall at Avenue de New York. [status unknown] (source: docs/archive/ROAD-WIDTHS-PENDING.md, line 58)
+- Paris parking lanes: widen a street by 2.4 m where its walls leave room. [status unknown] (source: docs/archive/root/PARIS_PARITY.md, line 72)
+- Paris surfaces: draw real cobbles from surface=sett (streets, cemetery and park paths); pavements must not go red; vary the surface by tag, not only by width. [status unknown] (source: docs/archive/root/PARIS_PARITY.md, lines 78 and 206; docs/archive/PANORAMAX-COMPARISON.md row 6)
+- Hand corrections for the ride through Étoile, Concorde, Trocadéro, Opéra, Châtelet, Saint-Michel. [status unknown] (source: docs/archive/root/PARIS_PARITY.md, §5)
+- Hydrants stand in the road at 37.785600, -122.402841. [status unknown] (source: docs/archive/root/BUGS.md, #320)
+- Straightening of streets in the bake left known problems. [status unknown] (source: docs/archive/root/DIRECTION.md, known problems)
+- Sidewalk paving: San Francisco slabs and Paris asphalt with granite kerbs were designed as shaders; squares should take their paving from the surface tag, not from chance. [status unknown] (source: docs/archive/VISUAL-UPGRADE-PLAN.md, items 6 and 6b)
+- Railway tunnel mouths by Rue de Londres: a wall stands in the road, the mouths face the wrong way and people walk on the tracks (48.878902, 2.323843; 48.878789, 2.323370; 48.882230, 2.320778, where the overpass also dips to track level). [status unknown] (source: docs/archive/PARIS_MINOR_BUGS.md, 7-9)
+- Named ways the ride should offer: the Filbert, Greenwich and Lyon Steps, promenades and trails for running; stairs drawn but six other named stairways not wired up. [status unknown] (source: docs/archive/root/SF_PLAN.md §10; docs/archive/root/BUGS.md line 8354)
+- Define recommended routes as waypoint lists: Waterfront, Golden Gate Park and Presidio, Golden Gate Bridge, Bay Bridge east span, Market, Embarcadero. [status unknown] (source: docs/ROUTES.md)
+- Every trail and park way in Golden Gate Park should be rideable; from 37.770371, -122.510892 you cannot turn onto JFK Drive, whose 40 degree exit reads as straight on. [status unknown] (source: docs/archive/root/BUGS.md, #186 and #195, line 5978)
+- Sunset Dunes ends dead at the box edge and wants invented connecting paths. [status unknown] (source: docs/archive/root/BUGS.md, #197, line 6130)
+- Marin side of the bridge: messed-up paths, an overpass to nowhere, and a staircase with cars on it at 37.800925, -122.476790 (Presidio side). [status unknown] (source: docs/archive/root/BUGS.md #207-210, line 7265; docs/archive/IMPROVEMENTS-2026-10-03.md line 326)
+- Paths run through the Sutro Baths ruins and walls. [status unknown] (source: docs/archive/BUGFIX-2026-10-03.md, line 146)
+- Access into the Versailles park by bike: open its allées, as the Tea Garden's paths were opened. [status unknown] (source: docs/archive/VERSAILLES.md, line 84)
+- Port de Javel is cobbled ("may not be reflected in OSM"). OSM: Port de Javel 2 asphalt, 8 paving_stones, 2 sett; all "Port de …" service roads in the box: 35 asphalt, 10 paving_stones, 10 sett, 1 cobblestone, 15 untagged. Fix written (Paris, "Port de …" service roads untagged, paving_stones, concrete or sett → cobblestone ... (source: docs/archive/root/PARIS_BUGS.md, #12, line 90)
+- Drop pavement footways that shadow their street before graph building (a `footway=sidewalk` running beside a street that already draws its pavement), as the centreline duplicates already are. (source: docs/archive/root/PARIS_BUGS.md, #40, line 221)
+- [P2] you can ride on the blvd peripheque, which si problematic because it's not well modeled (source: docs/archive/root/PARIS_BUGS.md, #137, line 451)
+- [P3] at 48.813957, 2.214384 road goes way out of detail area (source: docs/archive/root/PARIS_BUGS.md, #155, line 481)
+- [P2] the park roads are very narrow (coded as paths I guess) (source: docs/archive/root/PARIS_BUGS.md, #207, line 580)
+- [P3] road at 48.885047, 2.263076 is too narrow for traffic and parked cars (source: docs/archive/root/PARIS_BUGS.md, #275, line 707)
+- [P1] zigzag at 48.858224, 2.349021 — partly reproduced: a 44° vertex on edge 165010 at 1260,-253 (the Square de la Tour-Saint-Jacques node). See #295. (source: docs/archive/root/PARIS_BUGS.md, #301, line 755)
+- [P1] zigzag 48.860428, 2.342258 — REPRODUCED: the Rivoli bends ~60° within 10 m at node -7155 (Rue Perrault, 740,-10), the node ~11 m off the street's chord. See #295. (source: docs/archive/root/PARIS_BUGS.md, #304, line 758)
+- [P2] at 48.863248, 2.296260 the intersection is so complicated that the tour gets lost — a 22 m connector (edge 1067474) is a 13 m-wide S-jog at the Port Debilly / Avenue de New York node; likely what loses the tour. See #295. (source: docs/archive/root/PARIS_BUGS.md, #311, line 765)
+
+## Ground, hills and levels
+
+- San Francisco's hilltops are about 30 m too low (Twin Peaks -33, Davidson -32, Sutro -26, Grand View -33, Buena Vista -31, Corona -34, Bernal -30, Telegraph -28, Angel Island -35) because the ground filter flattens them; owner to decide, then add rock outcrops. [status unknown] (source: docs/archive/root/BUGS.md, #260, line 10389)
+- Parks and hills need the 1 m lidar ground instead of the coarse one, with finer ground between streets. [status unknown] (source: docs/archive/root/BUGS.md, line 7834; docs/LIDAR.md, line 234; docs/archive/STATUS.md #206b)
+- Kearny is bumpy, with a huge bump at 37.795302, -122.404934. [status unknown] (source: docs/archive/root/BUGS.md, #70, line 1077)
+- Wall across the road at 37.792190, -122.415121; structure half underground at 37.791994, -122.416009; ground undecided at 37.793488, -122.405218. [status unknown] (source: docs/archive/root/BUGS.md, #71, #72, #94)
+- California at Powell: four nodes levelled apart, a car sinks at 37.791993, -122.409238; Powell between Pine and Bush has a road shelf in the air, 37.790852, -122.408942. [status unknown] (source: docs/archive/root/BUGS.md, #316, #317)
+- Cars half underground at Stockton and Sacramento, 37.793223, -122.407727; not reproduced. (source: docs/archive/BUGFIX-2026-10-03.md, line 158)
+- Green Street's pavement stands 0.5 m above the ground, and tree shadows there read as grey lumps. Vallejo Street's steps (#233) stick out into the street. [status unknown] (source: docs/archive/root/BUGS.md, #233, line 9899)
+- Buildings on steep slopes end half buried; long terraces on a hill should step or follow the slope. [status unknown] (source: docs/archive/root/BUGS.md #158, line 4708; docs/archive/root/PLAN.md line 2202)
+- Retaining walls on steep hills look wrong (place not recorded), read as dark slabs in the Presidio, and Presidio housing streets should be graded on stone walls. [status unknown] (source: docs/archive/root/BUGS.md #282 line 10843, #192 line 5809; docs/archive/BUGFIX-2026-10-03.md line 2537)
+- Paths on raised decks took their height from the ground, so the rider passed inside the podium: Yerba Buena, Moscone, Embarcadero, Salesforce Park. A hand model must be able to add rideable paths at height. [status unknown] (source: docs/archive/NEXT.md job 2; docs/archive/PLAN-YB-AND-NEXT.md §5a)
+- Read OSM's `level` tag (17,000 uses in San Francisco, negative and fractional) as well as `layer`; Hallidie Plaza is the test. [status unknown] (source: docs/archive/PLAN-YB-AND-NEXT.md, §6, #141)
+- Make the elevated-walkway detector a tool and run it first in each new city: cluster every footbridge within 150 m. (source: docs/SKYPARKS.md, line 369)
+- Transit Center's bus road ends inside the building. [status unknown] (source: docs/archive/root/BUGS.md, #133, line 3315)
+- Cliffs (natural=cliff) are dropped by the map data; keep them and add boulders. [status unknown] (source: docs/archive/ARCHITECTURE-MAP.md, line 672)

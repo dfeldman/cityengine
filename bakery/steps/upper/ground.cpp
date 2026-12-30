@@ -1,5 +1,5 @@
 // ground CITY LAT,LON,METRES … : every surface round those places, cell by cell, from the tiles as the game builds them.
-// The MAP half of the former port/tools/upper/dump.cpp.
+// The MAP half of the former runtime/tools/upper/dump.cpp.
 // MAP: metres a cell. DUMP: the file, added to: cell x z, lat, lon, height, raw height, lid's level, then height:name of each surface from above.
 // LIDID: only round that lid. ENGINE_REPO: the data's root.
 #include <cstdlib>
@@ -16,7 +16,7 @@
 using namespace geo;
 int main(int argc, char** argv) {
   if (argc < 3) return 2; const std::string name = argv[1], root = std::getenv("ENGINE_REPO") ? std::getenv("ENGINE_REPO") : ENGINE_REPO; const auto num = [](const char* k, double d) { const char* e = std::getenv(k); return e ? std::atof(e) : d; };
-  tune::load(root + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream s; s << f.rdbuf(); o = s.str(); return true; });
+  tune::load(root + "/runtime/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream s; s << f.rdbuf(); o = s.str(); return true; });
   CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); const double T = cd.TILE; std::set<std::pair<int, int>> avail, in, want; for (const Json& t : cd.index["tiles"].a) avail.insert({(int)t["tx"].n, (int)t["ty"].n});
   City city(cd.index, cd.profile, root + "/public/cities/" + name + "/v3/"); const double lat0 = cd.index["origin"]["lat"].n, lon0 = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(lat0 * M_PI / 180);
   struct Spot { double x, z, r; }; std::vector<Spot> spots; for (int i = 2; i < argc; i++) { double la, lo, r = 60; std::sscanf(argv[i], "%lf,%lf,%lf", &la, &lo, &r); spots.push_back({(lo - lon0) * KX, (la - lat0) * KZ, r}); }

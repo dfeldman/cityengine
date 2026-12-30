@@ -1,9 +1,9 @@
 #!/bin/sh
-# The inputs of the Versailles census scripts (docs/VERSAILLES.md), cut from the local extract into $DATA:
+# The inputs of the Versailles census scripts (docs/archive/VERSAILLES.md), cut from the local extract into $DATA:
 #   DATA=/some/dir sh tools/versailles/prep.sh
-#   DATA=… node tools/versailles/connect.cjs docs/versailles/regions-draft.json   # per-region buildings, road km, the bike path
-#   DATA=… node tools/versailles/fringe.cjs  docs/versailles/regions-draft.json   # fringe buildings by width
-#   DATA=… node tools/versailles/plot.cjs out.png docs/versailles/regions-draft.json
+#   DATA=… node tools/versailles/connect.cjs docs/archive/versailles/regions-draft.json   # per-region buildings, road km, the bike path
+#   DATA=… node tools/versailles/fringe.cjs  docs/archive/versailles/regions-draft.json   # fringe buildings by width
+#   DATA=… node tools/versailles/plot.cjs out.png docs/archive/versailles/regions-draft.json
 set -e
 : "${DATA:?set DATA to a scratch directory}"
 PBF="$(dirname "$0")/../cache/osm/ile-de-france-latest.osm.pbf"

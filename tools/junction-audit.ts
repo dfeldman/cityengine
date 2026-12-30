@@ -15,7 +15,7 @@
  *   overlap    a same-named one-way pair whose surfaces overlap (Powell's two halves): together wider than the street.
  *
  * It reads the map exactly as the game draws it — v3 tiles with the patches applied — through the running dev server,
- * scores each finding, and writes docs/JUNCTION-AUDIT.md plus top-down views ("JX …") for the worst, so a person can look
+ * scores each finding, and writes docs/archive/JUNCTION-AUDIT.md plus top-down views ("JX …") for the worst, so a person can look
  * at a contact sheet and decide what to patch.
  *
  *   npx vite-node tools/junction-audit.ts -- [--city=san-francisco] [--top=36] [--views] [--server=http://localhost:5200/]
@@ -191,7 +191,7 @@ ${rows.slice(0, 300).map((r) => `| ${r.rank} | ${r.score} | ${r.kinds} | ${r.lat
 `
 writeFileSync(resolve(ROOT, 'docs', 'JUNCTION-AUDIT.md'), md)
 writeFileSync(resolve(ROOT, 'docs', 'junction-audit.json'), JSON.stringify(rows, null, 1))
-console.log(`${merged.length} places; docs/JUNCTION-AUDIT.md`)
+console.log(`${merged.length} places; docs/archive/JUNCTION-AUDIT.md`)
 for (const r of rows.slice(0, 12)) console.log(`  ${r.rank}. ${r.score} ${r.kinds} ${r.lat},${r.lon}  ${r.notes.slice(0, 110)}`)
 
 if (process.argv.includes('--views')) {

@@ -48,10 +48,10 @@
     "surfaces": "public/cities/{map}/post",
     "town-heat": "public/cities/{map}/post",
     "stamp": "public/cities/{map}/post",
-    "land": "port/assets/land",
-    "ad-plan": "port/assets",
-    "shops": "port/assets/poi",
-    "building-use": "port/assets/poi"
+    "land": "runtime/assets/land",
+    "ad-plan": "runtime/assets",
+    "shops": "runtime/assets/poi",
+    "building-use": "runtime/assets/poi"
   },
   "params": {
     "ground-measured": {"elevation-credit": "Elevation from the AWS Terrain Tiles open dataset (terrarium): SRTM and NASADEM (NASA/USGS, public domain), USGS 3DEP (public domain) in the United States, EU-DEM (European Union) in Europe."},

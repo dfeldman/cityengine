@@ -7,7 +7,7 @@ import type { Look } from './appearance.ts'
 import type { Palette, StyleId } from './facade.ts'
 import { labelPostwar } from './facade.ts'
 import { Projection, type LatLon } from './geo.ts'
-import labelled from './paris-looks.json' with { type: 'json' }
+import labelled from '../../bakery/lib/city-model/buildings/paris-looks.json' with { type: 'json' }
 
 export const HAND_PALETTES: Record<string, Partial<Palette>> = {
   /** brushed stainless cladding, pale and cool */

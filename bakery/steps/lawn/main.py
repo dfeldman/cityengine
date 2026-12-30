@@ -1,3 +1,3 @@
 import job, scripts
 
-scripts.run("port/tools/lawn-bake.py", job._job["out"])
+scripts.run("runtime/tools/lawn-bake.py", job._job["out"])

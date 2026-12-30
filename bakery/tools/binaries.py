@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The game's binaries, kept by assetmgr and not by Git (plans/bake-refactor/BINARIES.md).
+"""The game's binaries, kept by assetmgr and not by Git (docs/archive/plans/bake-refactor/BINARIES.md).
 
   binaries.py lay [--to DIR] [INDEX...]   puts what the indexes list where `assetmgr upload` looks for it, DIR/assets/<folder>/<name>
                                           (default DIR: this checkout), as clones, from its place in the game or in a kit
@@ -16,7 +16,7 @@ GAME = "atlases cars city-tables food greens kiosks-posters murals people props 
 REFERENCE = "leftovers ref-docs ref-benchmark ref-plans".split()                                                                     # no game reads them
 KIT_COPIES = "nature-copies statues-webp".split()                                                                                    # lie in a kit, were never tracked here (so do the statues of statues-own; its masks.bin is here)
 INDEXES = GAME + REFERENCE + KIT_COPIES
-STAYS = {"port/engine/third_party/fonts/OpenSans-ExtraBold.ttf", "port/engine/third_party/fonts/OpenSans-SemiBold.ttf"}   # third-party source code's fonts, OFL.txt beside them
+STAYS = {"runtime/engine/third_party/fonts/OpenSans-ExtraBold.ttf", "runtime/engine/third_party/fonts/OpenSans-SemiBold.ttf"}   # third-party source code's fonts, OFL.txt beside them
 BINARY = {".jpg", ".jpeg", ".png", ".webp", ".bin", ".tif", ".glb", ".bank", ".ttf", ".otf", ".ktx2", ".ogg", ".wav", ".mp3", ".gif", ".pdf", ".zip", ".gz", ".mp4"}
 
 

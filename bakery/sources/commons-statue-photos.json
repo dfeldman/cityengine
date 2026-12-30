@@ -1,7 +1,7 @@
 {
   "name": "commons-statue-photos",
   "what": "Photographs of statues, cut out of their background by us, from which Trellis 2 made models: second-photos (credits.json has file, maker, licence and address of each), and those for the bridge masks and figures (bridges).",
-  "maker": "many; second-photos/credits.json, port/assets/credits/credits.html (bridges)",
+  "maker": "many; second-photos/credits.json, runtime/assets/credits/credits.html (bridges)",
   "license": "CC-BY-SA-4.0 AND CC-BY-SA-3.0 AND CC-BY-4.0 AND CC-BY-2.5 AND CC-BY-2.0 AND CC0-1.0",
   "url": "https://commons.wikimedia.org",
   "redistribute": true,

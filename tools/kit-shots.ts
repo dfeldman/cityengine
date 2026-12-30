@@ -1,5 +1,5 @@
 /**
- * Photograph every part of the shared building kit, for the catalogue in docs/KIT.md.
+ * Photograph every part of the shared building kit, for the catalogue in docs/archive/KIT.md.
  *
  * MODELING_IMPROVEMENT_1.md found that nine modelling runs used five of the kit's 45 functions, and that the
  * reason is that no document shows what any of them DRAW. This renders each `kit_*` builder from

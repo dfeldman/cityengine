@@ -19,7 +19,7 @@ More of the city's own records for the appearance dataset's buildings (appearanc
             roof, solar, siding, stucco, windows, facade, seismic / soft-story work, an ADU, a fire escape,
             a restaurant, or a change of use; and the year of the last new-construction permit.
 
-Each dataset is fetched once, a page at a time with a pause between pages, and cached in tools/cache/ (gitignored);
+Each dataset is fetched once, a page at a time with a pause between pages, and cached in cache/ (gitignored);
 the data is the City and County of San Francisco's, under the PDDL. buildings.jsonl is updated IN PLACE.
 
     python3 -I tools/appearance/city.py [buildings.jsonl]
@@ -34,7 +34,7 @@ import time
 import urllib.parse
 import urllib.request
 
-CACHE = 'tools/cache'
+CACHE = 'cache'
 UA = {'User-Agent': 'streetrunner-bake/0.1 (offline city bake)'}
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'data/appearance/dataset/buildings.jsonl'
 

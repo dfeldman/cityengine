@@ -2,7 +2,7 @@
 
 OSM buildings in the San Francisco bake tagged `wikidata`, `wikipedia`, `heritage`, `architect` or `historic` that no landmark
 entry claims and that stand inside no model, ranked by height x sqrt(footprint). Built from the 2026-09-22 Geofabrik extract
-(`tools/cache/osm/norcal-latest.osm.pbf`), so anything OSM tagged since is missing. Untagged notable buildings are NOT here:
+(`cache/osm/norcal-latest.osm.pbf`), so anything OSM tagged since is missing. Untagged notable buildings are NOT here:
 the `tall` restyle pass (TALL-NN batches) logs those as `model-worthy`.
 
 | # | osm | name | what (Wikidata) | bake height | footprint | tags |
