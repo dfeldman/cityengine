@@ -18,7 +18,7 @@ It grows here, on the branch `port-traced`, beside the C++ game, and has replace
     bakery/bake source                    the sources; `source add`, `source check`: below
     bakery/bake help                      the rest
     python3 bakery/tests/test_runner.py   the runner's own tests (seconds)
-    bakery/bake diagram paris-centre      the steps and what each takes from which, as a page (bake-paris-centre.html)
+    bakery/bake diagram paris-centre      the steps and what each takes from which, as a page (bake-paris-centre.html); `diagram packs`: from the maps to the packs and the web
     bakery/bake publish packs --to FOLDER packs and web files by content: below
     python3 bakery/tests/test_compiled.py steps in C++ (seconds)
     python3 bakery/tests/test_packs.py    data packs, web files, publishing (seconds)

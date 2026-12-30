@@ -18,6 +18,7 @@ svg { display: block; margin: 0 auto; max-width: 100%; min-width: 1200px; height
 text { font-size: 11.5px; fill: var(--soft); }
 .name { font-size: 14px; font-weight: 600; fill: var(--ink); }
 rect { fill: var(--sheet); stroke: var(--line); }
+.bake rect { stroke-width: 3; }
 .game rect { fill: var(--game); stroke: var(--edge); }
 .box { cursor: pointer; outline: none; }
 .box:hover rect, .box:focus-visible rect { stroke: var(--pick); stroke-width: 2; }
@@ -39,7 +40,7 @@ code { font: 12.5px ui-monospace, monospace; }
 </style>
 <header>
   <h1>Bake of [[MAP]]</h1>
-  <p>[[STEPS]] steps, [[TESTS]] tests, [[SOURCES]] outside sources</p>
+  <p>[[STEPS]] steps, [[TESTS]] tests, [[SOURCES]] outside sources.[[MORE]]</p>
   <p><span class="key game"></span>goes into the game ([[GAME]])</p>
   <p><span class="key"></span>only read by other steps ([[BETWEEN]])</p>
 </header>
@@ -71,13 +72,16 @@ function pick(n) {
     add(side, 'h2', 'How to read it')
     add(side, 'p', 'Each box is a step. It runs after everything to its left that leads into it, and again only when something it reads has changed.')
     add(side, 'p', 'Pick a box to see what it does, everything it needs, and everything that depends on it.')
+    if (Object.values(all).some((b) => b.recipe)) add(side, 'p', 'A box with a thick edge is a whole bake with its own diagram. Pick it for a list of its steps.')
+    else if (!Object.values(all).some((b) => b.outside.declared)) add(side, 'p', 'The packs for phones and the files for the web are made from the finished cities, in a bake of their own: bake diagram packs.')
     add(side, 'p', 'An arrow is left out where a longer route already shows the dependency. The list for each box is complete.', 'soft')
     return
   }
-  for (const s of b.steps) { add(side, 'h2', s.name); add(side, 'p', s.does); add(side, 'p', s.language, 'soft') }
+  for (const s of b.steps) { add(side, 'h2', s.name); add(side, 'p', s.does); if (s.language) add(side, 'p', s.language, 'soft') }
   list('Takes from other steps', Object.entries(b.takes).map(([p, files]) => (li) => { link(li, p); add(li, 'div', [...new Set(files)].join(', '), 'soft') }))
   for (const [k, files] of Object.entries(b.outside)) list(KINDS[k] ?? k, files)
   list('Read by', readers[n].map((m) => (li) => link(li, m)))
+  list('Its steps', (b.inner ?? []).map(([s, does]) => (li) => { add(li, 'strong', s); add(li, 'div', does, 'soft') }))
   list('Makes', b.steps.flatMap((s) => s.makes))
   add(side, 'p', b.game ? 'In the game: ' + b.game : 'Not a game file; it can be deleted and is made again when needed.', 'soft').style.marginBottom = '16px'
   list('Tested by', b.tests.map((t) => (li) => { add(li, 'strong', t.name); add(li, 'div', t.does, 'soft') }))

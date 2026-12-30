@@ -23,7 +23,7 @@ class Diagram(unittest.TestCase):
         shelf = store.Store()
         for name in all.names():
             e = engine.Engine(all, shelf, name, dry=True)
-            boxes = diagram.boxes(e)
+            boxes = diagram.boxes_of(e)
             takes, high = {n: list(b["takes"]) for n, b in boxes.items()}, {n: 60 for n in boxes}
             where, ways, _, _ = diagram.lay(takes, high)
             for a, b, _ in ways:
@@ -36,6 +36,17 @@ class Diagram(unittest.TestCase):
             for chain in e.recipe["products"].values():
                 for s in chain:
                     self.assertIn(f">{s}</text>", text)
+
+    def test_packs(self):
+        """the packs come after every map they name and after the shared files, which come after nothing"""
+        all, shelf = recipes.Recipes(), store.Store()
+        own = diagram.boxes_of(engine.Engine(all, shelf, "packs", dry=True))
+        first = diagram.before(lambda n: engine.Engine(all, shelf, n, dry=True), "packs", own)
+        self.assertLessEqual({*all.recipe("packs")["maps"], "shared"}, set(own["pack-lists"]["takes"]))
+        self.assertNotIn("shared-textures", own["pack-lists"]["takes"])   # (only the web version reads them)
+        self.assertIn("shared-textures", own["web-lists"]["takes"])
+        self.assertEqual({n for n in first if first[n]["takes"]} & {*all.recipe("packs")["maps"], "shared"}, set())
+        self.assertFalse({"packs", "packs-mini", "standard"} & set(first))
 
 
 def all_apart(ys, high):

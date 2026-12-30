@@ -4,6 +4,9 @@ All of it comes from the recipe and the steps' step.json; nothing is run and not
 steps that make it. Boxes stand in columns: each is to the right of all it reads. An arrow that says nothing new, because a longer way
 through other boxes leads there too, is not drawn; the list under the picture names every input. An input that a map may lack (`?`) is left
 out if this map has no file of it.
+
+A recipe that puts the files of others together (`packs`) gets those before it too, each as one box: the maps it names, and every recipe that
+makes a file which its steps take by the declarations of the game (port/data/files).
 """
 import glob, html, json, os, re
 
@@ -48,7 +51,7 @@ def there(engine, kind, rest):
     return True
 
 
-def boxes(engine):
+def boxes_of(engine):
     """{product: what the page says of it}"""
     recipe, steps, out = engine.recipe, engine.recipes.step, {}
     for product, chain in recipe["products"].items():
@@ -73,6 +76,58 @@ def boxes(engine):
         for name in recipe.get("tests", {}).get(product, []):
             box["tests"].append({"name": name, "does": steps(name)["does"]})
     return out
+
+
+def declared(repo):
+    """[(path, pack)] of all files the game declares"""
+    for f in glob.glob(os.path.join(repo, "port", "data", "files", "*.json")):
+        for d in recipe_files.load(f).get("files", []):
+            for k in ("path", "first"):
+                yield from ((p, d.get("pack")) for p in listed(d.get(k, [])) if isinstance(p, str))
+
+
+def feeds(recipes, name, asks, paths):
+    """whether steps that ask for these `declared:` files get any that this recipe makes"""
+    ends = {os.path.splitext(a)[1] for a in asks if a.partition("/")[0] in ("checkout", "made")}
+    ends = None if "" in ends else ends
+    recipe, out = recipes.recipe(name), {"program", "page"} | ({"web"} if all(a.split("/")[1:2] != ["web"] for a in asks) else set())
+    for product, folder in recipe.get("game", {}).items():
+        made = {os.path.splitext(w)[1] for w in recipes.step(recipe["products"][product][-1])["writes"]}
+        if (not ends or made & (ends | {"", ".*"})) and any(p.startswith(folder.split("{")[0].rstrip("/") + "/") for p, pack in paths if pack not in out):
+            return True
+    return False
+
+
+def before(engine_of, name, own):
+    """{recipe: box} for the recipes whose files this one puts together, and those before them; the boxes `own` learn what they take"""
+    recipes, out = engine_of(name).recipes, {}
+    every = [os.path.basename(p)[:-5] for p in sorted(glob.glob(os.path.join(recipes.folder, "*.json")))]
+    base = {recipe_files.load(os.path.join(recipes.folder, n + ".json")).get("extends") for n in every}
+    shared = [n for n in every if n not in base and not recipes.recipe(n).get("data")]
+    paths = list(declared(recipes.repo))
+
+    def link(boxes, recipe, me):
+        for box in boxes:
+            if asks := box["outside"].get("declared"):
+                for n in [*recipe.get("maps", {}), *(n for n in shared if n != me and feeds(recipes, n, asks, paths))]:
+                    if n not in out:
+                        inside = boxes_of(engine_of(n))
+                        out[n] = whole(n, recipes.recipe(n), inside)
+                        link(inside.values(), recipes.recipe(n), n)
+                        for b in inside.values():
+                            out[n]["takes"].update({p: f for p, f in b["takes"].items() if p in out})
+                    box["takes"][n] = ["what the game declares"]
+    link(own.values(), engine_of(name).recipe, name)
+    return out
+
+
+def whole(name, recipe, inside):
+    """a recipe as one box"""
+    steps, tests = [s for b in inside.values() for s in b["steps"]], [t for b in inside.values() for t in b["tests"]]
+    outside = {"source": sorted({p.split("/")[0] for b in inside.values() for p in b["outside"].get("source", [])})}
+    folders = sorted({b["game"] for b in inside.values() if b["game"]})
+    return {"product": name, "recipe": True, "takes": {}, "outside": outside, "tests": tests, "game": ", ".join(folders), "inner": [[s["name"], s["does"]] for s in steps],
+            "steps": [{"name": name, "does": f"A bake of its own, with {len(steps)} step{'s' * (len(steps) > 1)}. Its diagram: bake diagram {name}", "makes": [], "params": {}, "passes": [], "language": ""}]}
 
 
 def language(step):
@@ -159,6 +214,9 @@ def fit(text, wide=WIDE - 20):
 
 
 def lines(box, place):
+    if box.get("recipe"):
+        n, t = len(box["inner"]), len(box["tests"])
+        return [("made", f"{n} step{'s' * (n > 1)}" + (f", {t} test{'s' * (t > 1)}" if t else ""))]
     """the small print in a box: the product if it is not called like its step, its sources, its tests"""
     out, names = [], [s["name"] for s in box["steps"]]
     if names != [box["product"]]:
@@ -191,7 +249,7 @@ def draw(all, place):
         x, y = where[n]
         y -= high[n] / 2
         kind = "game" if b["game"] else "between"
-        out.append(f'<g class="box {kind}" data-n="{e(n)}" tabindex="0" role="button" aria-label="{e(n)}" transform="translate({x:.0f} {y:.1f})"><rect width="{WIDE}" height="{high[n]}" rx="5"/>')
+        out.append(f'<g class="box {kind}{' bake' * bool(b.get('recipe'))}" data-n="{e(n)}" tabindex="0" role="button" aria-label="{e(n)}" transform="translate({x:.0f} {y:.1f})"><rect width="{WIDE}" height="{high[n]}" rx="5"/>')
         at = 21
         for s in b["steps"]:
             out.append(f'<text class="name" x="10" y="{at}">{e(s["name"])}</text>')
@@ -205,11 +263,13 @@ def draw(all, place):
 
 
 def page(engine):
-    all = boxes(engine)
-    sources = {p.split("/")[0] for b in all.values() for p in b["outside"].get("source", [])}
+    own = boxes_of(engine)
+    others = before(lambda n: engine if n == engine.map else type(engine)(engine.recipes, engine.store, n, dry=True), engine.map, own) if not engine.recipe.get("data") else {}
+    all = {**others, **own}
+    sources = {p.split("/")[0] for b in own.values() for p in b["outside"].get("source", [])}
     words = {
-        "MAP": engine.map, "STEPS": sum(len(b["steps"]) for b in all.values()), "TESTS": sum(len(b["tests"]) for b in all.values()),
-        "SOURCES": len(sources), "GAME": sum(bool(b["game"]) for b in all.values()), "BETWEEN": sum(not b["game"] for b in all.values()),
+        "MAP": engine.map, "MORE": f" It puts together the files of {len(others)} other bakes." if others else "", "STEPS": sum(len(b["steps"]) for b in own.values()), "TESTS": sum(len(b["tests"]) for b in own.values()),
+        "SOURCES": len(sources), "GAME": sum(bool(b["game"]) for b in own.values()), "BETWEEN": sum(not b["game"] for b in own.values()),
     }
     with open(os.path.join(HERE, "diagram.html"), encoding="utf-8") as f:
         text = f.read()
