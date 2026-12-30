@@ -9,6 +9,7 @@ python3 $P/tools/postbake.py --check $(python3 $P/tools/postbake/city_list.py --
 B=${BUILD:-$P/build/engine}   # the build that is set aside; it must be as new as the code (30 Dec 2026: it took build/traced, six days old)
 code=$(git -C $R log -1 --format=%ct -- port/geo port/base port/godot port/engine)
 (( $(stat -f %m $B/cityride) >= code )) || { print "try-build: $B/cityride is older than the last change of the code: build it first (cmake --build $B -j 2)"; exit 1 }
+python3 $P/engine/tools/bake_shaders.py | tail -1   # (the build does not see a change in a shader that others include; seconds when nothing changed)
 G=game-$(date +%m%d-%H%M); N=$T/$G; rm -rf $N; mkdir -p $N/port/build $N/public
 cp -c $B/cityride $N/cityride
 for d in assets data shaders geo godot tune engine; do cp -cR $P/$d $N/port/$d; done
