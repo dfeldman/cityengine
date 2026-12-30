@@ -143,3 +143,11 @@ Reported by the runtime session, 29 December 2026; not checked here. Its notes w
 3. **Widths of streets without a tag.** Japan would get the default: a residential street of 7 m, of it 3.4 m road and two pavements of 1.8 m with trees and lamps. A usual street in Tokyo is 4 m from wall to wall without a pavement. The widths by class belong in the region's data (port/data/regions/japan.json), and no tree or pole is placed where there is no pavement.
 
 Test steps proposed with them: no way on the surface whose level is wholly below 0; no shop front from a node with a level other than 0.
+
+## A deck and the streets that join it get their heights in different places
+
+Reported by the runtime session, 30 December 2026, from code and numbers (no test bake). `bakery/lib/bake/bridges.ts` lifts the ends of a bridge 5.5 m for each layer and ramps the joining streets up over 60 m. The pass `listed-walkways` then lowers only the deck to `fixes/walkways.json`; streets and terrain stay up. In the test city acidcity1 that leaves steps of 5.4 m and 16.4 m. A city with stacked roads and footbridges, as Tokyo, would have it everywhere.
+
+- **Rule for the new design:** a deck and the ends of the ways that join it get their height in one place; whoever changes the one changes the other.
+- **Test step proposed:** at a node that two edges share, their heights differ by no more than 5 cm. First count how many nodes of Paris and San Francisco break it today, and start from that.
+- **Small test case:** acidcity1, (1011, 113) in game metres, a cycleway with `bridge=yes layer=1`.
