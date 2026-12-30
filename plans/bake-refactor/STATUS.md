@@ -11,6 +11,9 @@ Kept up to date after every commit of weight. The plan: PLAN.md. How the old bak
 | Places as data, Montréal test area | done, fc610dc1; NEW-MAP.md is the way for a new city |
 | paris-centre against the old bake | done, 29 December 2026 (code 2d20d2ec): of 12,783 files only tile 5_-26 differs (building b550934869, whose height was not a number in the old bake), with its size in index.json and farmass.bin; river.json is new. Bake it again from the data of the day before it goes into use |
 | san-francisco against the old bake | done, 29 December 2026: of 9,215 files only bake and baked in index.json differ, and farmass.bin, which the old tool wrote in random order (equal with one worker) |
+| Bakes for use | done, 30 December 2026: paris-centre-1-1de684e5 and san-francisco-1-331b2546 in ~/city-store; the game rode 5 minutes on each in a trial copy. `bake use` waits for the word of the runtime session (its branches compare against the maps in use) |
+| No code from src/ | done, 1565123e: both cities the same to the byte with the copy in bakery/lib/city-model. Six tables stay in src/city until they get a home (RETIRE.md) |
+| Only its own city's data | under way: landmark lists, zones, islands and water of all cities are inputs of every map |
 | Packs and web files by content | done in bakery/; the game's side is with the runtime session |
 | Planners in C++, shops, lists | in the recipes |
 | Pictures, letters, sounds, statues, browser sheets | steps in `shared`; what differs from today is not in use. MADE-ASSETS.md: what is no step |
