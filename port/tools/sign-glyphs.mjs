@@ -1,7 +1,7 @@
-// Bakes the shop-sign lettering (src/render/signs.ts draws each name into a canvas cell at runtime) into ONE glyph page for the native port:
+// Bakes the shop-sign lettering (the browser game's signs.ts drew each name into a canvas cell at runtime) into ONE glyph page for the native port:
 // port/assets/signs/glyphs.png (white letters on black, opaque; the shader reads .r as the ink's coverage) + glyphs.json (per style the advance and the
 // padded bitmap box of every glyph, measured with textBaseline 'middle' at BASE px, the same browser canvas and font stacks signs.ts uses), plus Paris's
-// wayfinding destinations (src/game/stations.ts, lat/lon). geo/sign_letters.hpp lays the glyphs out with signs.ts's own rules (fit, two lines, tracking).
+// wayfinding destinations (bakery/steps/sign-letters/stations.ts, lat/lon). geo/sign_letters.hpp lays the glyphs out with signs.ts's own rules (fit, two lines, tracking).
 // Why a glyph page and not per-name cells: no main-thread page uploads or cell releases, no page exhaustion, any number of tiles, one static texture.
 // Styles: 0-7 signs.ts LETTERING, 8 the 600-weight sans (street blades, a plaque's small line), 9 the landmark plates' Georgia 600.
 // The charset: every name in every bake's index dict (upper-cased too), ASCII, Latin-1, the invented names (shopnames.ts);
@@ -24,12 +24,12 @@ for (const city of readdirSync('public/cities')) {
   const d = JSON.parse(readFileSync(f, 'utf8')).dict ?? {}
   for (const v of Object.values(d)) if (Array.isArray(v)) for (const s of v) if (typeof s === 'string') add(s)
 }
-add(readFileSync('src/city/shopnames.ts', 'utf8'))
+add(readFileSync('bakery/steps/sign-letters/shopnames.ts', 'utf8'))
 const latin = [...chars].filter((c) => c.codePointAt(0) < 0x2000 && !/\p{Cc}/u.test(c)).sort()
 const other = [...chars].filter((c) => c.codePointAt(0) >= 0x2000 && !/\p{Cc}|\p{Zl}|\p{Zp}/u.test(c)).sort()
 
-const stationsJs = (await build({ entryPoints: ['src/game/stations.ts'], bundle: true, write: false, format: 'iife', globalName: 'st' })).outputFiles[0].text
-const stations = new Function(`${stationsJs}; return st.stationsFor('paris')`)().map((s) => ({ name: s.name, lat: s.lat, lon: s.lon }))
+const stationsJs = (await build({ entryPoints: ['bakery/steps/sign-letters/stations.ts'], bundle: true, write: false, format: 'iife', globalName: 'st' })).outputFiles[0].text
+const stations = new Function(`${stationsJs}; return st.PARIS_STATIONS`)().map((s) => ({ name: s.name, lat: s.lat, lon: s.lon }))
 
 const SANS7 = (px) => `700 ${px}px ui-sans-serif, Helvetica, Arial, sans-serif`
 const STYLES = [

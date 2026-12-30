@@ -1,6 +1,6 @@
 /**
  * Paints a set of street ads (src/city/affiches/<set>.json) into its atlas page, public/affiches/<set>.webp, cell by
- * cell where src/render/affiches-layout.ts puts them: each ad an HTML card — real type in the Mac's own faces,
+ * cell where bakery/steps/posters/layout.ts puts them: each ad an HTML card — real type in the Mac's own faces,
  * gradients, the pictograms of tools/affiches/art.ts — laid out by one of twenty templates, photographed once by
  * headless Chromium. The game only ever samples the picture.
  *
@@ -13,7 +13,7 @@ import { existsSync, readFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 import sharp from 'sharp'
-import { CELL, FAMILIES, GUTTER, PAGE_W, packAffiches, type AfficheFamily, type AfficheRect } from '../../src/render/affiches-layout.ts'
+import { CELL, FAMILIES, GUTTER, PAGE_W, packAffiches, type AfficheFamily, type AfficheRect } from '../../bakery/steps/posters/layout.ts'
 import { artSvg } from './art.ts'
 
 interface Entry {

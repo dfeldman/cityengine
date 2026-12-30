@@ -1,4 +1,4 @@
-// Bakes the LANDMARK sign lettering (src/render/landmarks/signage.ts: sign() with a `face`, `weight`, `italic`; src/render/sign-plates.ts draws each name into
+// Bakes the LANDMARK sign lettering (bakery/steps/landmark-letters/faces.ts; a sign has a `face`, `weight`, `italic`; the browser game's sign-plates.ts drew each name into
 // a canvas with the browser's own font engine) into ONE glyph page for the native port: port/assets/signs/glyphs-lm.png (white letters on black, the
 // shader reads .r as coverage) + glyphs-lm.json. A sibling of sign-glyphs.mjs (the shop signs' page, unchanged) with the same box format, plus per style:
 //   cap   the height of a capital H above the ALPHABETIC baseline (sign-plates.ts capPixels), px at BASE
@@ -18,7 +18,7 @@ for (let c = 0xa0; c < 0x100; c++) chars.add(String.fromCodePoint(c))
 for (const c of '’‘“”–—…œŒ€•·ᵉᵗ°½×→↓−≈≤⁄古岡州廟東華醫院') chars.add(c)
 const set = [...chars].sort()
 
-const src = (await build({ entryPoints: ['src/render/landmarks/signage.ts'], bundle: true, write: false, format: 'iife', globalName: 'sg' })).outputFiles[0].text
+const src = (await build({ entryPoints: ['bakery/steps/landmark-letters/faces.ts'], bundle: true, write: false, format: 'iife', globalName: 'sg' })).outputFiles[0].text
 const FACES = new Function(`${src}; return sg.FACES`)()
 // every (face, weight, italic) a builder can ask for: both weights of every face, and the italic roman the Wharf uses
 const combos = []

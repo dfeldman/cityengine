@@ -3,7 +3,7 @@
   "does": "The word on the old entrances of the Métro, as Guimard drew it.",
   "writes": ["metrosign.png"],
   "run": ["node", "main.mjs"],
-  "code": ["imports:main.mjs", "repo:port/tools/metrosign-atlas.mjs", "repo:src/render/metrosigns.ts", "repo:src/render/*/guimard-lettering.ts"],
+  "code": ["imports:main.mjs", "repo:port/tools/metrosign-atlas.mjs", "imports:sign.ts"],
   "packages": ["playwright", "esbuild"],
   "browser": "chromium-headless-shell"
 }

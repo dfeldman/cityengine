@@ -4,7 +4,7 @@
   "reads": {"fonts": ["source:macos-fonts/drawn/Georgia Bold.ttf"]},
   "writes": ["atlas.png"],
   "run": ["node", "main.mjs"],
-  "code": ["imports:main.mjs", "repo:port/tools/flags-atlas.mjs", "repo:src/render/flags.ts"],
+  "code": ["imports:main.mjs", "repo:port/tools/flags-atlas.mjs", "flags.ts"],
   "packages": ["playwright", "esbuild"],
   "browser": "chromium-headless-shell"
 }

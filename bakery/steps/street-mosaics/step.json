@@ -4,7 +4,7 @@
   "reads": {"fonts": ["source:macos-fonts/drawn/Arial Bold.ttf"]},
   "writes": ["atlas.png", "atlas.json"],
   "run": ["node", "main.mjs"],
-  "code": ["imports:main.mjs", "repo:port/tools/mosaics-atlas.mjs", "imports:repo:src/render/street-mosaics-designs.ts"],
+  "code": ["imports:main.mjs", "repo:port/tools/mosaics-atlas.mjs", "designs.ts"],
   "packages": ["playwright", "esbuild"],
   "browser": "chromium-headless-shell"
 }
