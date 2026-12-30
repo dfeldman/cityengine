@@ -84,6 +84,7 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - [O] Captions from people, small riddles ("finds"), food carts, a prettier map: wanted? | L | LN, OL H10
 
 ## 3. Surfaces: plazas, holes, decks, tunnels (10)
+- Splashes in tunnels, asked for by the owner on 24 December, are off since 30 December (`tunnels.SEEP` = 1 brings them back): the puddles mirror the lamps so brightly that they look like torn white patches. Constants in tunnel-port.gdshaderinc change nothing in the picture; look at the film and pool of road-material.gdshaderinc:811 or at the precompiled variants | S | T
 - Streets that cross a square stand up to .9 m over it (Civic Center, Ghirardelli, Concorde): lower them in geo/grade.hpp first | M | SF
 - Large squares by hand as polygons with a level (Concorde); count only areas that have a plane | M | SF
 - Plazas switch (geo/surfaces/plaza.hpp PLAZAS) is off: turn on only after the three above | S | SF
