@@ -13,8 +13,9 @@ Kept up to date after every commit of weight. The plan: PLAN.md. How the old bak
 | Packs and web files by content | done in bakery/; the game's side is with the runtime session |
 | Planners in C++, shops, lists | in the recipes |
 | Pictures, letters, sounds, statues, browser sheets | steps in `shared`; what differs from today is not in use. MADE-ASSETS.md: what is no step |
-| Web textures, shaders, posters | under way |
-| Old bake's modules into bakery/, RETIRE.md | under way |
+| Web textures, shaders | steps are there; full bakes of `shared-textures` (~1 GB) and `shared-shaders` not run yet. Posters and sign letters stay as they are |
+| Old bake's modules into bakery/ | done; the old bake goes by RETIRE.md once both cities agree |
+| Binaries out of Git | done: 384016a2, 1,969 files; BINARIES.md |
 | Old bake deleted | after the two cities agree |
 | Binaries out of Git | to do: needs the index files uploaded and the game's checkout step |
 
