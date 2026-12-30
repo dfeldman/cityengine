@@ -695,8 +695,20 @@ const n = import(s)
 
 # what still knows a city: the modules copied from the browser game when it was retired (rules on the houses of two cities, bridges, ways by
 # hand; most of the rest are comments), and drawings that are of one city. New code has no place here.
-KNOW_A_CITY = ("lib/city-model/", "steps/flags/flags.ts", "steps/litter/amounts.ts", "steps/litter/tags.ts", "steps/posters/layout.ts",
-               "steps/sign-letters/shopnames.ts", "steps/sign-letters/stations.ts", "steps/street-mosaics/designs.ts")
+# What was copied from the browser game with its cities' names in the code (RETIRE.md). The list may only get shorter: such a rule belongs in a recipe or in port/data.
+MODEL = "lib/city-model/"   # (here comments may name a city)
+KNOW_A_CITY = ("steps/flags/flags.ts", "steps/litter/amounts.ts", "steps/litter/tags.ts",
+               "steps/posters/layout.ts", "steps/sign-letters/shopnames.ts", "steps/sign-letters/stations.ts",
+               "steps/street-mosaics/designs.ts",
+               *(MODEL + f for f in ("buildings/btype-paris.ts", "buildings/btype-sf.ts", "buildings/building-types.ts",
+                                     "buildings/facade.ts", "buildings/hand-looks.ts", "buildings/house-paris.ts",
+                                     "plants/plantings.ts", "plants/trees-sf.ts", "region.ts",
+                                     "streets/overrides.ts", "streets/ridefile.ts")))
+
+
+def without_comments(text):
+    text = re.sub(r"/\*.*?\*/", lambda m: "\n" * m[0].count("\n"), text, flags=re.S)
+    return re.sub(r"(?<![:'\"])//.*", "", text)
 
 
 class Rules(unittest.TestCase):
@@ -712,7 +724,10 @@ class Rules(unittest.TestCase):
                     if os.path.relpath(os.path.join(d, f), BAKERY).startswith(KNOW_A_CITY):
                         continue
                     with open(os.path.join(d, f), encoding="utf-8") as h:
-                        hits += [f"{f}:{n}: {line.strip()[:80]}" for n, line in enumerate(h, 1) if names.search(line)]
+                        text = h.read()
+                    if os.path.relpath(d, BAKERY).startswith(MODEL.rstrip("/")):
+                        text = "" if f == "README.md" else without_comments(text)
+                    hits += [f"{f}:{n}: {line.strip()[:80]}" for n, line in enumerate(text.split("\n"), 1) if names.search(line)]
         self.assertEqual(hits, [])
 
     def test_every_recipe_is_sound(self):
