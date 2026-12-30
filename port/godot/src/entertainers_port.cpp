@@ -99,6 +99,7 @@ void EntertainersBuilder::tile(const std::string& key, int tx, int tz, TileGroun
   geo::Terrain& terrain = *m.city->terrain;
   const se::HeightFn hAt = [&terrain](double x, double z) { return terrain.heightAt(x, z); };
   std::vector<se::Spot> spots = se::layerBuild(near, around, rect, m.hot, m.acts, hAt);
+  spots.erase(std::remove_if(spots.begin(), spots.end(), [&](const se::Spot& s) { return se::overHole(s.x, s.z, [&](double x, double z) { return m.city->rules.holes.open(x, z); }); }), spots.end());
   // :861 clear: the act's nine vertical rays, against this tile's own drawn parts (the scene's meshes in the TS); a blocked act is dropped, a clear one stands on its floor
   if (!envOn("GP_NOENTCLEAR") && !spots.empty()) {
     TileRays rays(out.parts, rect.x0 - 8, rect.z0 - 8, rect.x1 + 8, rect.z1 + 8);

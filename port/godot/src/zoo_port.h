@@ -6,10 +6,11 @@
 #include <string>
 #include <vector>
 #include "places/zoo_herds.hpp"
+#include "../../geo/surfaces/holes.hpp"
 namespace geo { class Projection; struct WaterBody; class Terrain; }
 namespace godot { class Node3D; }
 namespace gp {
-void zooInit(godot::Node3D* root, const std::string& repo, const geo::Projection& proj, const geo::places::ZooHerds& herds, const std::vector<geo::WaterBody>& water, geo::Terrain& terrain, double riverDrop);
+void zooInit(godot::Node3D* root, const std::string& repo, const geo::Projection& proj, const geo::places::ZooHerds& herds, const std::vector<geo::WaterBody>& water, geo::Terrain& terrain, double riverDrop, const geo::surfaces::Holes& holes);
 bool zooHas(godot::Node3D* root);   // zooInit has run for this ride
 void zooTick(godot::Node3D* root, double dt, double x, double z, double fwdX, double fwdZ);
 }  // namespace gp

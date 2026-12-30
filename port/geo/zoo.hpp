@@ -45,7 +45,8 @@ struct Pen { std::vector<Bar> bars; const Herd* herd; const Species* sp; std::ve
 struct Box { double sx, sy, sz, x, y, z, yaw, pitch; };   // a unit box: scaled, turned (yaw then pitch as RotationYawPitchRoll), placed
 
 struct Zoo {
-  std::vector<Pen> pens; double time = 0; Wet wet; Surface surface; Height rawHeightAt; std::map<std::string, std::vector<ClipInfo>> clips;
+  std::vector<Pen> pens; double time = 0; Wet wet; Surface surface; Height rawHeightAt; Wet hole;   // is the ground open there (surfaces/holes.hpp)
+  std::map<std::string, std::vector<ClipInfo>> clips;
   std::vector<Herd> herds;   // its own copy: the pens point into it
   Zoo(const Projection& proj, const places::ZooHerds& list) : herds(list.herds) {
     const auto& hs = herds; for (size_t i = 0; i < hs.size(); i++) { if (skipOffMap && hs[i].offMap) continue; Pen p{{}, &hs[i], &speciesOf(hs[i].species), {}, {}, {}, false, Mulberry(0x9e3779b9u ^ (uint32_t)(hs[i].draw * 7919)), {}, {}, INFINITY, -INFINITY, INFINITY, -INFINITY}; double sx = 0, sz = 0;
@@ -55,9 +56,10 @@ struct Zoo {
   bool fits(const Pen& pen, const Point& p) const { const std::string& h = habitat(pen); return h.empty() || wet(p.x, p.z) == (h == "water"); }
   bool fitsAlong(const Pen& pen, const Point& a, const Point& b) const { if (pen.sp->habitat.empty()) return true; const double n = std::ceil(dist(a, b) / 2); for (int i = 1; i < n; i++) if (!fits(pen, {a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n})) return false; return true; }
   bool pastRocks(const Pen& pen, const Point& a, const Point& b) const { const double dx = b.x - a.x, dz = b.z - a.z, L = jsOr1(dx * dx + dz * dz); for (const Rock& r : pen.rocks) { const double t = jsMax(0, jsMin(1, ((r.x - a.x) * dx + (r.z - a.z) * dz) / L)); if (!(jsHypot({a.x + dx * t - r.x, a.z + dz * t - r.z}) > r.r + ROCK_CLEAR)) return false; } return true; }
-  bool barred(const Pen& pen, const Point& p, double gap) const { for (const Bar& b : pen.bars) { if (!b.road) { if (inside(p, b.pts) || edgeDist(p, b.pts) < gap) return true; continue; }
+  bool barred(const Pen& pen, const Point& p, double gap) const { if (hole) { const double g = std::max(0.0, gap); if (hole(p.x, p.z) || hole(p.x + g, p.z) || hole(p.x - g, p.z) || hole(p.x, p.z + g) || hole(p.x, p.z - g)) return true; }
+    for (const Bar& b : pen.bars) { if (!b.road) { if (inside(p, b.pts) || edgeDist(p, b.pts) < gap) return true; continue; }
     for (size_t i = 0; i + 1 < b.pts.size(); i++) if (edgeDist(p, {b.pts[i], b.pts[i + 1]}) < b.road + gap) return true; } return false; }
-  bool barredAlong(const Pen& pen, const Point& a, const Point& b, double gap) const { if (pen.bars.empty()) return false; const double n = std::ceil(dist(a, b)); for (int i = 1; i <= n; i++) if (barred(pen, {a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n}, gap)) return true; return false; }
+  bool barredAlong(const Pen& pen, const Point& a, const Point& b, double gap) const { if (pen.bars.empty() && !hole) return false; const double n = std::ceil(dist(a, b)); for (int i = 1; i <= n; i++) if (barred(pen, {a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n}, gap)) return true; return false; }
   double sinkAt(const Pen& pen, const Point& p) const { if (!pen.herd->sink || !wet(p.x, p.z)) return 0; const double ground = rawHeightAt(p.x, p.z); double s = ground; if (surface) surface(p.x, p.z, s); return ground - s + pen.herd->sink; }
   bool spot(Pen& pen, const Point* from, Point& out) {   // zoo.ts:573
     for (int k = 0; k < 300; k++) {

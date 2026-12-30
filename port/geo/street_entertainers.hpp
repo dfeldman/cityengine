@@ -106,6 +106,13 @@ inline double roomOf(Act act) { return act == unicycle ? UNI_R + 1.5 : act == sl
 // ---- entertainer-spots.ts: the pitches
 // :376 this.hot: the hotspots in local metres
 struct Hot { std::string name; double x, z; std::vector<Act> acts; double r; std::string way; bool hasWay; };
+TUNE(double, ENT_HOLE_ROOM, 4);   // m an act and those who watch it keep from an opening in the ground
+/** is the ground open under an act at (x, z), or where its watchers would stand */
+template <class Open> inline bool overHole(double x, double z, Open&& open) {
+  if (open(x, z)) return true;
+  for (int k = 0; k < 8; k++) if (open(x + ENT_HOLE_ROOM * std::cos(k * 0.7853981633974483), z + ENT_HOLE_ROOM * std::sin(k * 0.7853981633974483))) return true;
+  return false;
+}
 inline std::vector<Hot> hotsFor(const places::Entertainers& list, const Projection& proj) {
   std::vector<Hot> out;
   for (const auto& h : list.hotspots) {
