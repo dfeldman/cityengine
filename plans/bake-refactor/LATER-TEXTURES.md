@@ -18,6 +18,6 @@ Written 30 December 2026. The owner: the way it is now works, so it stays for no
 ## Who has relief in the C++ game (read from the shaders, 30 December 2026; not judged from pictures)
 - **From scans or pictures with relief:** walls, roads, landmarks (landmark-surface), street furniture, stone pots, bark near by, potted greens.
 - **Computed in the shader:** rocks (from the photograph's grain), people (cloth from the brightness of its picture, pores of the skin), rider's bicycle, Louvre stone, facades.
-- **None, lit by the shape alone:** statues (7 of 8 have a picture for it that is not used), props of public/props and food (their files have none; it would have to be made, from the high model before thinning), fountains' statues where they are statue models, goods in shops, motorbikes, cars' paint (rightly smooth), signs and murals (flat).
+- **None, lit by the shape alone:** statues (about 93 % of the model files have a picture for it that is not used), props of public/props and food (their files have none; it would have to be made, from the high model before thinning), fountains' statues where they are statue models, goods in shops, motorbikes, cars' paint (rightly smooth), signs and murals (flat).
 - **Pictures that lie there unused:** clothes 258 and skin 60 in avatarkit (half of them the small `.lo` ones). Folds of clothes would gain most.
 - **Order by what a rider sees:** statues, then clothes, then props (rocks, planters and benches first). Test: one of each from 2, 10 and 30 m with and without, in low sun.
