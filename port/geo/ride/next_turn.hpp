@@ -11,12 +11,20 @@ namespace ride {
 
 constexpr double TURN_SLIGHT = 30 * JS_PI / 180;   // less than this is straight on
 constexpr double TURN_SAME = 50 * JS_PI / 180;     // the same street's name goes on: less than this is its bend
+constexpr double TURN_CLEAR = 15 * JS_PI / 180;    // no names: the straightest way on by this much is the street going on
 
 struct NextTurn {
   bool ok = false, round = false;   // round: back the way he came
   double ahead = 0, angle = 0;      // metres; from straight ahead, right positive, radians
   Id node = 0; std::string street;
 };
+
+/** is this way out of a junction announced? */
+inline bool turnSaid(const std::vector<Exit>& xs, const Exit& go, const RideEdge& on, const RideEdge& to) {
+  const double a = std::fabs(go.angle); bool same = !to.name.empty() && std::string(to.name) == std::string(on.name);
+  if (to.name.empty() && on.name.empty()) { same = true; for (const Exit& x : xs) if (x.edgeId != go.edgeId && std::fabs(x.angle) < a + TURN_CLEAR) same = false; }
+  return xs.size() > 1 && a >= (same ? TURN_SAME : TURN_SLIGHT);
+}
 
 /** `within`: metres looked ahead. `last`: the edge the route ends on (nothing is said of what lies behind the goal) */
 inline NextTurn nextTurn(const Navigator& nav, const RideGraph& g, double within, std::optional<Id> last = std::nullopt) {
@@ -37,8 +45,7 @@ inline NextTurn nextTurn(const Navigator& nav, const RideGraph& g, double within
       first = false;
     }
     const RideEdge* to = g.findEdge(go->edgeId); if (!to) return t;
-    const double a = std::fabs(go->angle); const bool same = !to->name.empty() && std::string(to->name) == std::string(on->name);
-    if (xs.size() > 1 && a >= (same ? TURN_SAME : TURN_SLIGHT)) { t.ok = true; t.ahead = ahead; t.angle = go->angle; t.node = node; t.street = to->name; return t; }
+    if (turnSaid(xs, *go, *on, *to)) { t.ok = true; t.ahead = ahead; t.angle = go->angle; t.node = node; t.street = to->name; return t; }
     ahead += to->length; node = go->to; on = to;
   }
   return t;

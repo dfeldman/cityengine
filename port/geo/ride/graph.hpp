@@ -243,6 +243,21 @@ inline void markSlips(RideGraph& g) {
   for (bool more = true; more;) { more = false; for (RideEdge& e : g.edgeList) if (!e.slip && plain(e) && (at.count(e.a) || at.count(e.b))) mark(e), more = true; }
 }
 
+constexpr double STUB = 40;   // m: a nameless way shorter than this that ends in nothing is no exit of a busy junction
+/** (port) nameless, short, and nothing goes on from it (followed through the nodes where one way only continues) */
+inline bool STUBS_ONLY = true;   // (false: every short nameless way is left out, as before; tests/nameless_test.cpp counts the difference)
+inline bool stubToNowhere(const RideGraph& g, const Exit& x) {
+  const RideEdge* e = &g.edge(x.edgeId); if (!e->name.empty()) return false;
+  Id node = x.to; double length = e->length;
+  while (length < STUB) {
+    const Node* n = g.findNode(node); const RideEdge* next = nullptr; int on = 0;
+    if (n) for (Id id : n->edges) if (id != e->id) if (const RideEdge* f = g.findEdge(id)) { next = f; on++; }
+    if (on == 0) return true;
+    if (on > 1 || !next->name.empty()) return false;
+    e = next; length += e->length; node = e->a == node ? e->b : e->a;
+  }
+  return false;
+}
 // ridegraph.ts:2553 What the rider may do at a ride-graph node.
 inline std::vector<Exit> rideExits(const RideGraph& g, Id nodeId, std::optional<Id> arrivedOn) {
   const std::vector<Exit> every = exits(g, nodeId, arrivedOn);
@@ -270,7 +285,8 @@ inline std::vector<Exit> rideExits(const RideGraph& g, Id nodeId, std::optional<
   });
   std::vector<Exit> real;
   for (const Exit& x : pref) { const RideEdge& e = g.edge(x.edgeId); if (!e.name.empty() || e.length >= 40) real.push_back(x); }
-  const std::vector<Exit>& offered = real.size() >= 3 ? real : pref;
+  std::vector<Exit> there; if (real.size() >= 3) for (const Exit& x : pref) if (STUBS_ONLY ? !stubToNowhere(g, x) : (!g.edge(x.edgeId).name.empty() || g.edge(x.edgeId).length >= STUB)) there.push_back(x);   // (port) only a stub to nowhere is left out, not every short nameless way
+  const std::vector<Exit>& offered = real.size() >= 3 ? there : pref;
   std::vector<Exit> chosen;
   for (const Exit& x : offered) {
     const RideEdge& e = g.edge(x.edgeId);

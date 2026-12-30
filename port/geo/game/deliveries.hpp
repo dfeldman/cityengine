@@ -108,9 +108,36 @@ class DeliveryGlue {
     }
   }
 
+  // (port) Streets without names (most of Tokyo): where few streets about a place have one, two different STREETS make a junction, not two
+  // names: one goes on through a node, and an edge left over is another.
+  static constexpr double NAMED_SHARE = 0.2;       // of the street length about a place: under this, its streets count without names
+  static constexpr const char* NOWHERE = "a doorstep across town";
+  std::map<std::pair<int, int>, std::pair<double, double>> nameShare;   // cell -> named length, all length
+  static bool street(const ride::RideEdge& e) { return !e.foot && e.kind != "service" && e.kind != "alley"; }
+  void buildNameShare() {
+    nameShare.clear();
+    for (const ride::RideEdge& e : graph.edgeList) {
+      if (!street(e) || e.points.empty()) continue;
+      auto& q = nameShare[{(int)std::floor(e.points[0].x / 100), (int)std::floor(e.points[0].z / 100)}];
+      if (!e.name.empty()) q.first += e.length;
+      q.second += e.length;
+    }
+  }
+  bool nameless(double x, double z) const {
+    const int cx = (int)std::floor(x / 100), cz = (int)std::floor(z / 100); double named = 0, all = 0;
+    for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (auto it = nameShare.find({cx + i, cz + j}); it != nameShare.end()) { named += it->second.first; all += it->second.second; }
+    return all > 0 && named < NAMED_SHARE * all;
+  }
+  /** three streets or more meet: a street that goes on (two edges) and another */
+  bool twoStreets(const ride::Node& n) const {
+    int count = 0; for (ride::Id id : n.edges) { const ride::RideEdge* e = graph.findEdge(id); if (e && street(*e)) count++; }
+    return count >= 3;
+  }
+
   // game.ts:2013 namedJunctions (rebuilt by refresh() when the streamed graph has grown)
   struct J { double x, z; std::string name; };
   void buildJunctions() {
+    buildNameShare();
     for (const ride::Node& n : graph.nodeList) {
       struct Q { std::string name; double w; };
       std::vector<Q> named;
@@ -122,7 +149,7 @@ class DeliveryGlue {
         for (const Q& q : named) if (q.name == nm) { have = true; break; }
         if (!have) named.push_back({nm, e->width});
       }
-      if (named.size() < 2) continue;
+      if (named.size() < 2) { if (twoStreets(n) && nameless(n.at.x, n.at.z)) junctionGrid[{(int)std::floor(n.at.x / 100), (int)std::floor(n.at.z / 100)}].push_back({n.at.x, n.at.z, named.empty() ? NOWHERE : named[0].name}); continue; }
       std::stable_sort(named.begin(), named.end(), [](const Q& a, const Q& b) { return (b.w - a.w) < 0; });
       junctionGrid[{(int)std::floor(n.at.x / 100), (int)std::floor(n.at.z / 100)}].push_back({n.at.x, n.at.z, named[0].name + " & " + named[1].name});
     }
@@ -219,6 +246,7 @@ class DeliveryGlue {
     return bestE ? std::optional<std::string>(bestE->name) : std::nullopt;
   }
   size_t junctionCells() const { return junctionGrid.size(); }
+  size_t junctionCount() const { size_t n = 0; for (const auto& c : junctionGrid) n += c.second.size(); return n; }
   bool builtAt(double x, double z) const { return built.count({(int)std::floor(x / TILE), (int)std::floor(z / TILE)}) > 0; }  // game.ts:2106
 
   DeliveryWorld world() const {
