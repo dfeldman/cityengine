@@ -1,15 +1,17 @@
 # Surfaces: what one can stand on
-The ground is a height field; plazas, holes, decks and tunnels are not. `geo/surfaces/` holds them in one list with one question. Today plazas (behind a switch, OFF), roof parks and holes use it; the rest is data and the plan below.
+The ground is a height field; plazas, holes, decks and tunnels are not. `geo/surfaces/` holds them in one list with one question. Today plazas (behind a switch, OFF), holes and every deck (bridges, roof parks, models' levels) use it; the rest is data and the plan below.
 
 ## Who answers "how high is it at x, z" today
 | Who asks | Answer comes from | Knows decks and tunnels? |
 |---|---|---|
 | everything that is drawn (ground, pavement, houses, props) | `City::terrain` -> `Terrain::heightAt` (geo/terrain.hpp:191), hooks set in geo/ground_rules.hpp | no; decks are drawn by city_bridges.hpp and foot_bridges.hpp on the street's own heights |
 | the rider on the map's streets | geo/ride/frame.hpp:211-216: the ride edge's heights, else `rideCity`'s terrain (geo/city_data.hpp:225) | yes, by the edge |
-| the free rider and his wheels | `CityFreeWorld::ground` (geo/ride/free_world.hpp:191): tubes, then streets, the terrain, roof parks, model levels (model_walks.hpp) | yes, five rules in a row |
+| the free rider and his wheels | `CityFreeWorld::ground` (geo/ride/free_world.hpp:191): tubes, then streets, the terrain and the list of decks (`floors`), then the rider's own streets (`level`) | yes |
 | camera | `floorAt`, `hard` in free_world.hpp, asked from geo/ride/free_rider.hpp:108-135 | yes |
-| people, cars, trams | their lane's `y` if it has one, else `rideCity.heightAt` (godot/src/ride_port.cpp:597) | only by the lane |
-| parked scooters, buskers, beacons, blobs under feet | `rideCity.heightAt` alone (ride_port.cpp:603-718) | no |
+| people, cars | their lane's `y` if it has one; feet and shadows `CityFreeWorld::standAt(x, z, y)` (ride_port.cpp drawSims) | yes |
+| trams | their lane's `y`, else `rideCity.heightAt` | only by the lane |
+| parked scooters, cars and buskers | `standAt` with the ground's own height, for they carry none: a deck within .6 m of the ground, never a high bridge | nearly no |
+| beacons | `rideCity.heightAt` alone | no |
 | plants | `buildCity.heightAt`, or a deck's own `y` (geo/veg/plants.hpp:333, ride_port.cpp:1284) | planters on decks only |
 | lawns | `Terrain::grassHeightAt` (terrain.hpp:205) | no |
 | traced shadows, rain, leaves | the drawn meshes as a raster, `TraceGrid::ground(x, z, nearY)` (geo/trace_grid.hpp:610) | the top and one cover |
@@ -47,8 +49,11 @@ Traps met: ground written by hand is not in the baked posts (terrainTweaks: left
 
 ## Moving the other kinds over
 **Holes** (done, two in Paris: the inverted pyramid of the Louvre, the Canyoneaustrate in Bercy). The height field runs on over a hole at the height of its rim; no pit in terrainTweaks. What is drawn is cut along the ring (`surfaces/hole_cut.hpp`: `drop` for loose pieces, quays and bridges), a wall and a floor are added, the distant ground is cut too. Wheels meet an invisible rail (`CityFreeWorld::rims`). Furniture, fine marks, trees and plants keep out (`offDeck`, `clearFurniture`, `groundRings`). A way for walkers is shut when it goes through a hole's air more than 1 m from its floor (`Holes::bars`, `Crowd::shut`): the map's flat tunnels of the Louvre mall do. Check: `world_snap holes CITY` lists all that is inside a ring, `free_rider_test holes CITY 20` rides at it. Not there: a visible railing at the canyon (its model has none), a way down.
-**Decks**. 1 (done): roof parks. 2: `modelWalks` levels as decks, then `modelLevel` goes. 3: the free rider's street rules (deck part) ask `at`; keep the edge's `heights` as the truth while the ribbons are the bake's own. 4: `deck_cap`, `underpass::roofAt`, `wall_ground` ask `over`. 5: people, scooters, props pass their `y` as nearY. Traps: ribbons overlap at joints (take the highest within a step, never the nearest); a deck's end must meet the plaza at the same height; the ramp's last metres are both street and deck; La Defense's slab has not been looked at: probably polygons by hand.
+**Decks**. 1, 2, 3 done, 5 in part. `CityFreeWorld::floors` holds them all: bridges and hand decks from post/surfaces.bin (kind Deck only), roof parks and models' levels added by roof_slabs.hpp. `ground()` asks it once. A way within DECK_SAME of a deck lies on it and keeps its own height; where no way covers the place, the deck carries. A ribbon's round cap goes on at its grade, downwards only, and a lift's line carries nobody (surface.hpp). The camera's `solid` still asks the added decks alone: under a low bridge it needs room for the rider's head (step 4).
+Where the ride graph's edge and the ribbon part by over 5 cm: `decks_ask_test compare CITY`. Paris 1,335 of 19,004 places in 300 squares of 100 m, San Francisco 136 of 8,235 in 38; no ribbon at 3,670 and 968. Worst: Avenue Ibsen (5978,744) 6.0 m, (-6608,2980) 4.6, (-3670,2133) 3.9, Passerelle de l'Aigle (-5780,2990) 3.8, Avenue Jean Jaures (441,-5525) 3.3; 20th Street (1676,-3647) 2.5, Market Street (-2762,-4768) 1.7, Harrison Street (1804,-642) 1.6. Part of these are two decks that cross, not one with two heights: not told apart. For the bake to heal.
+Measure: `tools/deck-rides.sh OUT [BIN]` (hands off and six seeds from every deck), `decks_ask_test dump|at|cost`. Hand-ridden drops off a parapet or a hillside count as "fell": look at the place first.
+Left: 4: `deck_cap`, `underpass::roofAt`, `wall_ground` ask `over`. 5: things without a height of their own (parked scooters, buskers, beacons) need their deck's from the bake. Traps: ribbons overlap at joints (take the highest within a step, never the nearest); the ramp's last metres are both street and deck; plazas in the list are dear to ask, so ask a list of one kind.
 **Tunnels**. 1: the tube rule at the top of `CityFreeWorld::ground` (`e.tube`) asks `at` (kind Tunnel). 2: tunnels.hpp and sf_tunnels.hpp draw from the ribbon with its `clear`, one builder. 3: `bore_cut` asks `cutsGround`, which knows a mouth as the place where the roof would stand out of the ground. 4: the hand list gets the tunnels that the bake has only as cut streets (San Francisco: MacArthur and Geary are in; Paris: none yet, see RUNTIME-LEFT.md, groups 3 and 8). Traps: a street above must not lose its ground (compare with clear, never with the floor); a bus needs 4.5 m; ribbons of the two directions touch.
 
 ## Order for the next helper
-See "Plazas" for what keeps the switch off; then decks 2 to 5, then tunnels. After each: `world-snap.sh check --quick`, `free_rider_test`, a ride in both cities.
+See "Plazas" for what keeps the switch off; then decks 4 and the rest of 5, then tunnels. After each: `world-snap.sh check --quick`, `free_rider_test`, a ride in both cities.

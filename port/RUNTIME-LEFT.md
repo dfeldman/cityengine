@@ -82,11 +82,12 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - [?] Keys Z, N, Backspace, ?: built, never pressed in a test | S | D
 - [O] Captions from people, small riddles ("finds"), food carts, a prettier map: wanted? | L | LN, OL H10
 
-## 3. Surfaces: plazas, holes, decks, tunnels (9)
+## 3. Surfaces: plazas, holes, decks, tunnels (10)
 - Streets that cross a square stand up to .9 m over it (Civic Center, Ghirardelli, Concorde): lower them in geo/grade.hpp first | M | SF
 - Large squares by hand as polygons with a level (Concorde); count only areas that have a plane | M | SF
 - Plazas switch (geo/surfaces/plaza.hpp PLAZAS) is off: turn on only after the three above | S | SF
-- Decks, steps 2 to 5: model walks, free rider, deck caps, people and props ask the one query | L | SF
+- Decks: caps, roofs over streets and wall feet ask `over` (step 4); parked scooters, buskers and beacons on bridges have no height of their own (step 5). Done: model walks, free rider, people | M | SF
+- Ride edge and deck ribbon part by over 5 cm at 1,335 places in Paris, 136 in San Francisco (list: `decks_ask_test compare`), worst 6 m at Avenue Ibsen (5978,744) | S | SF, bake
 - Tunnels: one builder from ribbons; Paris tunnels by hand (none yet); mouths cut by `cutsGround` | L | SF
 - Walls at unmapped ground steps are off (geo/step_walls.hpp ON): 13 ride edges cross, gaps open (Bercy) | M | T, D
 - [?] Toothed holes on steep Paris ground (105,000 m2 of ragged edge), 11 holes at SF tunnel mouths, 225 pits under covered roads: place by place | L | T, notes/ragged

@@ -596,13 +596,16 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   using namespace geo::sim;
   const double t0 = nowMs();
   geo::CityData* rc = &m.rideCity;
+  // Who stands where: the deck or the ground at the height `feet` of the one being drawn (the decks: CityFreeWorld::standAt). NAN: his height is not known, the ground
+  double feet = NAN; const geo::ride::CityFreeWorld* decks = m.freeWorld.get();
+  const auto stand = [rc, decks, &feet](double x, double z) { const double T = rc->heightAt(x, z); return decks ? decks->standAt(x, z, std::isnan(feet) ? T : feet) : T; };
   auto ground = [rc](const std::optional<double>& y, double x, double z) { return y ? *y : rc->heightAt(x, z); };
   m.fCar.n = m.fBus.n = m.fTwo.n = m.fWalk.n = m.fCycle.n = 0;
   for (auto& t : m.fTwoM) t.n = 0; for (auto& t : m.fMotoFar) t.n = 0; m.fKickFar.n = 0; for (auto& q : m.fLook) for (auto& t : q) t.n = 0;
   // life.ts:483 blob: lay one under something `height` tall, `long` by `wide` on the ground (a carkit car lays its own, spec-sized, in CarFleet::draw: street-fleet.ts:381;
   // the box stand-ins and two-wheelers use the vehicle's size and the TS fallback heights)
   const double blobR = gq::cfg().blobRange;
-  const auto blobGround = [rc](double x, double z) { return rc->heightAt(x, z); };
+  const auto& blobGround = stand;
   const auto nearCam = [&](double x, double z) { return std::hypot(x - m.camX, z - m.camZ) < blobR; };  // street-fleet.ts:110 BLOB_M
   // GP_PROFILE: where a slow draw went (printed when the whole draw passes 30 ms)
   char dsmBuf[256]; int dsmLen = 0; double dsmT = nowMs();
@@ -613,7 +616,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   for (auto& vp : m.traffic->all()) {
     Vehicle& v = *vp;
     if (m.gmats.L && gp::layersHides(*m.gmats.L, v.edgeId)) continue;  // game.ts:4167 life.update(traffic.all.filter(!tunnels.hides(v.edgeId)))
-    const double y = ground(v.y, v.at.x, v.at.z), pitch = v.slope ? std::atan(*v.slope) : 0;
+    const double y = feet = ground(v.y, v.at.x, v.at.z), pitch = v.slope ? std::atan(*v.slope) : 0;
     if (gq::cfg().splash > 0 && nearCam(v.at.x, v.at.z)) { const bool two = v.ride != TwoWheel::None; const Size q = v.size ? *v.size : v.kind == VehicleKind::Bus ? SIZE_bus : two ? TWO_SIZE[(int)v.ride] : SIZE_car; m.splash.movers.push_back({(long)v.id, two ? 0 : 1, v.at.x, y, v.at.z, v.heading, v.speed, q.len, q.wid}); }
     if (m.rain.splashes() && nearCam(v.at.x, v.at.z)) { const bool bus = v.kind == VehicleKind::Bus; const Size q = v.size ? *v.size : bus ? SIZE_bus : v.ride != TwoWheel::None ? TWO_SIZE[(int)v.ride] : SIZE_car; m.rain.cars.push_back({v.at.x, v.at.z, y, v.heading, v.speed, q.len, q.wid, bus ? 3.1 : v.ride != TwoWheel::None ? 1.0 : 1.45}); }   // roofs that drops burst on, wheels that throw spray
     if (m.blobs.on() && nearCam(v.at.x, v.at.z) && !(m.cars && v.ride == TwoWheel::None)) {  // life.ts:518 (a carkit car lays its own, spec-sized: CarFleet::draw, street-fleet.ts:381)
@@ -623,7 +626,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
     }
     const float cr = (float)v.colour[0], cg = (float)v.colour[1], cb = (float)v.colour[2];
     if (m.cars && v.ride == TwoWheel::None) {  // street-fleet.ts: carkit near the camera, the box stand-in beyond FAR_M
-      if (m.cars->draw(v, [rc](double x, double z) { return rc->heightAt(x, z); })) continue;
+      if (m.cars->draw(v, stand)) continue;
       const float* pc = m.cars->paint(); const Size sz = *v.size;
       putInstance(m.cars->tall() ? m.fBus : m.fCar, v.at.x, y, v.at.z, v.heading, pitch, sz.wid, 1, sz.len, pc[0], pc[1], pc[2], 0);
       continue;
@@ -646,12 +649,12 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   }
   m.lean.endFrame();   // two-wheelers.ts:258
   if (m.motos && m.haveCam) for (auto& kv : m.parkedTwos) for (const auto& q : kv.second) {   // the parked ones (scooters.hpp)
-    const double d = std::hypot(q.x - m.camX, q.z - m.camZ); if (d > PARKED_TWO_RANGE) continue; const double tx = std::sin(q.yaw) * .65, tz = std::cos(q.yaw) * .65, yf = rc->heightAt(q.x + tx, q.z + tz), yb = rc->heightAt(q.x - tx, q.z - tz), y = (yf + yb) / 2 + PARKED_TWO_UP;   // (both wheels down on a slope)
+    const double d = std::hypot(q.x - m.camX, q.z - m.camZ); if (d > PARKED_TWO_RANGE) continue; feet = NAN; const double tx = std::sin(q.yaw) * .65, tz = std::cos(q.yaw) * .65, yf = stand(q.x + tx, q.z + tz), yb = stand(q.x - tx, q.z - tz), y = (yf + yb) / 2 + PARKED_TWO_UP;   // (both wheels down on a slope)
     putInstance(machineFleet(m, q.kind, q.look, d < PARKED_TWO_NEAR), q.x, y, q.z, q.yaw, std::atan2(yf - yb, 1.3), 1, 1, 1, (float)q.paint[0], (float)q.paint[1], (float)q.paint[2], -1, q.roll); if (m.blobs.on() && nearCam(q.x, q.z)) m.blobs.push(q.x, q.z, q.yaw, 1.8, .6, 1.1, blobGround);
   }
   DSM("cars.draw");
   if (m.cars && m.buildCity.profile->surface.longDecks) m.bridgeCars.each(dtDraw, m.camX, m.camZ, [&](Vehicle& v) { m.cars->draw(v, [&v](double, double) { return *v.y; }); });   // the Golden Gate's lanes
-  if (m.cars) { m.cars->drawParked([rc](double x, double z) { return rc->heightAt(x, z); }, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ); m.cars->end(); }
+  feet = NAN; if (m.cars) { m.cars->drawParked(stand, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ); m.cars->end(); }
   DSM("parked.draw");
   if (m.crowdF) m.crowdF->begin(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ);
   if (m.scoot && m.crowdF && !m.ridersFitted) {   // two-wheelers.ts:151 the machines fitted to the first body of each pose: rebuilt (stand-in rider boxes gone) once all three poses have their body
@@ -682,11 +685,11 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   const bool dressed = m.castR && m.castF && m.castF->ready() && (m.castR->begin(dtDraw), m.castR->ready());   // people: everybody who rides, too
   if (m.crowdF) { if (dressed) m.crowdF->castUp(); for (const auto& r : m.ridePending) if (dressed) m.castR->drive(r.kind, r.id, r.x, r.y, r.z, r.heading, r.pitch, r.roll); else m.crowdF->drawRide(r.kind, r.id, r.x, r.y, r.z, r.heading, r.pitch, r.roll); }
   m.ridePending.clear();
-  const cityport::CastFleet::Ground castGround = [rc](double x, double z) { return rc->heightAt(x, z); };   // people
+  const cityport::CastFleet::Ground castGround = stand;   // people
   for (auto& wp : m.crowd->all()) {
     const Walker& w = *wp;
     if (m.gmats.L && gp::layersHides(*m.gmats.L, w.edgeId)) continue;  // game.ts:4155 crowd.all.filter(!tunnels.hides(w.edgeId))
-    const double y = ground(w.y, w.at.x, w.at.z), k = w.height > 0 ? w.height / 1.75 : 1;
+    const double y = feet = ground(w.y, w.at.x, w.at.z), k = w.height > 0 ? w.height / 1.75 : 1;
     if (gq::cfg().splash > 0 && nearCam(w.at.x, w.at.z)) m.splash.movers.push_back({-1 - (long)w.id, w.kind == WalkerKind::Cycle ? 0 : 2, w.at.x, y, w.at.z, w.heading, w.speed, 1.7, 0.3});
     if (m.castF) if (const auto* b = m.castF->draw(w, y, castGround)) { if (m.blobs.on() && nearCam(b->x, b->z)) m.blobs.push(b->x, b->z, b->yaw, 1.0, 0.8, 1.7 * w.height, blobGround); if (m.crowdF && w.dog) { Walker held = w; held.at.x = b->x; held.at.z = b->z; held.heading = b->yaw; m.crowdF->dog(held, y); if (dressed) m.castR->note(19, b->x, b->z, b->yaw); } continue; }   // people
     if (double at[3]; dressed && m.castR->walker(w, y, (bool)w.y, castGround, at)) { if (m.blobs.on() && nearCam(at[0], at[1])) m.blobs.push(at[0], at[1], at[2], w.kind == WalkerKind::Cycle ? 1.8 : 1.0, 0.7, 1.7 * w.height, blobGround); continue; }
@@ -699,7 +702,8 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   }
   if (static const bool dl = std::getenv("GP_DECKLOG") != nullptr; dl && m.haveOut) { static double left = 0; if ((left -= dtDraw) < 0) { left = 2; int n = 0, near = 0, view = 0, wheels = 0; const double hs_ = std::sin(m.out.pose.heading), hc_ = std::cos(m.out.pose.heading); const Walker* q = nullptr; double best = 1e9; for (auto& wp : m.crowd->all()) { const auto& e = m.mapGraph->edge(wp->edgeId); if (!m.crowd->longDeck(e)) continue; n++; const double d = std::hypot(wp->at.x - m.out.at.x, wp->at.z - m.out.at.z); if (d < 60) near++; { const double f_ = (wp->at.x - m.out.at.x) * hs_ + (wp->at.z - m.out.at.z) * hc_; if (d < 120 && f_ > 0.8 * d) { view++; if (wp->kind == WalkerKind::Cycle) wheels++; } } if (d < best) best = d, q = wp.get(); }
     std::printf("decklog all %d deck %d within60 %d nearest %.1f y %.2f ground %.2f rider %.1f %.1f y %.2f walker %.1f %.1f kind %d view %d wheels %d speed %.2f tumble %d\n", (int)m.crowd->all().size(), n, near, best, q && q->y ? *q->y : -999., q ? rc->heightAt(q->at.x, q->at.z) : 0., m.out.at.x, m.out.at.z, m.out.groundY, q ? q->at.x : 0., q ? q->at.z : 0., q ? (int)q->kind : -1, view, wheels, m.out.state.speed, m.loop && m.loop->tumbleRoll() ? 1 : 0); std::fflush(stdout); } }
-  if (m.crowdF) gp::courtPlayersTick(m.simRoot, dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, [&](const Walker& w) { if (m.blobs.on() && nearCam(w.at.x, w.at.z)) m.blobs.push(w.at.x, w.at.z, w.heading, 1.0, 0.8, 1.7 * w.height, blobGround); const double cy = rc->heightAt(w.at.x, w.at.z); if (!dressed || !m.castF->draw(w, cy, castGround)) m.crowdF->draw(w, cy); else m.castR->note(20, w.at.x, w.at.z, w.heading); }, [rc](double x, double z) { return rc->heightAt(x, z); });  // game.ts:4157 the games on the courts
+  feet = NAN; if (m.crowdF) gp::courtPlayersTick(m.simRoot, dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, [&](const Walker& w) { if (m.blobs.on() && nearCam(w.at.x, w.at.z)) m.blobs.push(w.at.x, w.at.z, w.heading, 1.0, 0.8, 1.7 * w.height, blobGround); const double cy = stand(w.at.x, w.at.z); if (!dressed || !m.castF->draw(w, cy, castGround)) m.crowdF->draw(w, cy); else m.castR->note(20, w.at.x, w.at.z, w.heading); }, stand);  // game.ts:4157 the games on the courts
+  if (m.haveOut) feet = m.out.groundY;
   if (m.blobs.on() && m.haveOut) m.blobs.push(m.out.at.x, m.out.at.z, m.out.pose.heading, 2.0, 0.7, 1.6, blobGround);  // life.ts:746 the rider
   if (m.crowdF) { if (m.haveOut) m.crowdF->rider(m.out.state.crank, m.out.state.speed, m.out.state.coasting, m.out.pose.steer);
     if (dressed && m.haveOut && std::isfinite(m.out.at.x) && std::isfinite(m.out.groundY)) {   // people: the player, in the frame his node is given further down this tick
@@ -713,11 +717,11 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   DSM("trams");
   if (m.statuePool) m.statuePool->tick(dtDraw, m.haveCam ? m.camX : m.haveOut ? m.out.at.x : m.camX, m.haveCam ? m.camZ : m.haveOut ? m.out.at.z : m.camZ);  // game.ts:4343 statues.update(camera.position): the nearest figures to the camera (not the rider: a fixed shot camera kept the rider's), loaded off-thread, placed a few a tick
   { static std::vector<gp::CableCar> cars; cars.clear(); if (m.trams) for (const auto& c : m.trams->sim().transitBodies) cars.push_back({c.x, c.y, c.z, c.heading, c.pitch, c.len, (double)c.seed, (int)c.kind});  // beach-crowd.ts, buskers.ts, cable-riders.ts update
-    gp::peopleTick(m.simRoot, dtDraw, m.haveCam || !m.haveOut ? m.camX : m.out.at.x, m.haveCam || !m.haveOut ? m.camZ : m.out.at.z, cars, /* round the eye, as the cast (a picture, a film or a tour away from the rider had an empty beach) */ [rc](double x, double z) { return rc->heightAt(x, z); }); }
+    gp::peopleTick(m.simRoot, dtDraw, m.haveCam || !m.haveOut ? m.camX : m.out.at.x, m.haveCam || !m.haveOut ? m.camZ : m.out.at.z, cars, /* round the eye, as the cast (a picture, a film or a tour away from the rider had an empty beach) */ stand); }
   if (m.simRoot && m.ground.city && rc->terrain && rc->proj) {   // zoo.ts, game.ts:1162
     if (!gp::zooHas(m.simRoot)) gp::zooInit(m.simRoot, m.root, *rc->proj, m.ground.city->profile->places<geo::places::ZooHerds>(), m.ground.city->water, *rc->terrain, m.ground.city->profile->water.riverDrop);
     gp::zooTick(m.simRoot, dtDraw, m.haveCam ? m.camX : m.out.at.x, m.haveCam ? m.camZ : m.out.at.z, m.haveCam ? m.camFx : 0, m.haveCam ? m.camFz : 0); }
-  gp::entTick(m.simRoot, dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, [rc](double x, double z) { return rc->heightAt(x, z); });  // street-entertainers.ts update
+  feet = NAN; gp::entTick(m.simRoot, dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, stand);  // street-entertainers.ts update
   if (dressed) m.castF->lineup(castGround), m.castR->end(); if (m.castF) { m.castF->end(castGround); if (m.castF->ready() && m.crowdF) m.crowdF->dinersElsewhere(); }   // people: after everybody has been posed
   DSM("statues");
   if (m.skyLife) { cityport::SkyCam sc; sc.have = m.haveCam; sc.x = m.camX; sc.y = m.camY; sc.z = m.camZ; sc.fx = m.camFx; sc.fy = m.camFy; sc.fz = m.camFz; m.skyLife->update(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, sc); }  // game.ts:4159 birds.update / :4177 aircraft.update(dt, at)
