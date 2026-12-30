@@ -54,7 +54,10 @@ newest-mounted first, so advanced overrides basic overrides shared. The loose re
 
 ## Index on R2
 
-`index.json` lists the available packs:
+`https://dash.dfeldman.org/packs/index.json` (`INDEX_URL`, engine/app/packs.cpp; `--pack-index=` another) lists the available
+packs: from an id to the file that is named by its content, `<id>-<version>.zip`. `version` is the hash; the game fetches a
+pack when it differs from the installed one's. Nothing is published yet: without an answer (20 s of silence at most) there are no packs. `bakery/bake publish` writes the
+index (bakery/README.md, "Packs and the web"); `tools/packs.sh` writes one like it, with plain names, for tests here.
 
 ```json
 {"format": 1, "updated": "...", "packs": [
@@ -95,7 +98,7 @@ Packs repackage existing files as they are. Converting tiles to a binary format 
 ## Declared files (2026-12-29)
 
 What the game reads is written down, one small file per feature: `port/data/files/<feature>.json`. Nobody runs the game to
-find out. The packs, the page's start lists and the browser's index are all made from it by `port/tools/files.py`.
+find out. The packs, the page's start lists and the browser's lists are all made from it by `port/tools/files.py`.
 
 An entry has
 - `name`, and either `path` (one or several; `*`, `{city}`, `{region}`, `{profile:shops.rooms.set}`, `{words:pictures.boards}`),
@@ -103,7 +106,7 @@ An entry has
   `tools/files_rules.py`: a catalogue, the landmark list with its includes, the placed statues, tree species, ...
 - `pack`: `shared`, `city` (with `level`: basic, or `advanced` = desktop only), `web` (only the browser asks), `program`
   (comes with the program or is only for developers: in no pack), or `page` (the splash page round the browser game);
-- `when`: `start` puts it in `web-site/start-<city>.txt`, which the page fetches before the first picture;
+- `when`: `start` puts it in the start list of the city, which the page fetches before the first picture (`web-site/start-<city>.txt` shows it; a packed picture stands there as `PATH|WAY`);
 - `by`: the sources that hold the path. `why`, where it is not obvious. `optional`: a city may lack it. `if`: a module of
   the profile. `not`, `only`: names left out or taken. `images`: also the pictures that its GLBs name. `made`: made by a
   build, so it may be absent.
@@ -121,10 +124,26 @@ a literal that is only an ending (".png"). The guard is for those: with `GP_DECL
 ```
 python3 port/tools/files.py check | start | lists | sizes | why <file>
 bash port/tools/packs.sh [OUT]         # check, lists, zips; the game is not run, nothing is uploaded
-bash port/tools/pack-verify.sh [OUT]   # test: rides from those packs alone
-bash port/tools/web-version.sh [OUT]   # the web version, whole (web-pack.py puts it together); nothing is uploaded
-node port/engine/tools/web-start.mjs --dir=OUT   # test: from the splash page into a ride in each city
+bash port/tools/pack-verify.sh [OUT]   # test: rides from those packs alone (OUT, or FOLDER/packs of a publish)
+bakery/bake packs; bakery/bake publish packs --to FOLDER   # the files of the web version and the packs, named by content
+bash port/tools/web-version.sh FOLDER  # the program and the page beside them (web-pack.py); nothing is uploaded
+node port/engine/tools/web-start.mjs --dir=FOLDER [--again] [--city=cite-mini]   # test: a ride in each city; what a second visit asks for
+OUT=FOLDER zsh port/tools/web-upload.sh files | check | heads | pages   # only with the owner's yes; TO=<folder> to try it here
 ```
+
+### The web version's files
+
+A file of the game lies at `g/files/<hash>.<ending>`: one name, one content, kept by browsers for ever. So a changed file is
+always fetched and nothing else is. Only the heads are asked for again at each visit: `g/manifest.json` and the pages.
+- `ride.html` reads the manifest, then fetches at once what it names under `maps.<map>.start`, and the lists `all`, `paths`
+  and (for a ride) `tiles`: lines `size name path`.
+- The program takes `all` at its start and the map's two lists when its ride begins (`platformMap`, engine/src/platform_web.cpp).
+  `base/datafs.hpp` keeps each as one text with the places of its paths. What no list has is not there, and no request is made.
+- A picture packed ahead is looked up in `port/build/texweb/index.txt` (`NAME PATH|WAY`, made by the bake's step `web-textures`)
+  without fetching the picture itself: `tc::packed(path, way)`, godot/src/tex_compress.h. A new way of reading a picture needs a rule in
+  `engine/tools/tex-pack.py` or a line in that step. Without the index the old names (by path and size) are tried.
+- The development server (`engine/tools/serve.mjs`) has no manifest: there each file is asked for by its path, and
+  `port/build/web/index.txt` gives sizes and folders.
 
 | Pack (files as they are, not zipped) | 18 December | Declared |
 |---|---|---|

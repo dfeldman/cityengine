@@ -115,9 +115,9 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - [?] Web in Safari loses its context at 35 s; Firefox hardly tried | M | T
 - [?] Web: some Paris trees white; mirrors and lobbies cut on every preset; KERB 2 and TRAIL 3 texts missing | M | SH, T, D
 - [?] Web: memory grew from 1,526 to 1,782 MB over restarts | S | T
-- Web pack: 1,681 MB, 617 of it shaders and packed pictures; two pictures a city encoded at the start; no-ASTC browsers load both | M | T
+- Web pack: 1,681 MB, 617 of it shaders and packed pictures; two pictures a city encoded at the start (people's eyes: no `.lo.` file and no rule in tex-pack.py; truck sides come with the bake's textures); no-ASTC browsers load both | M | T
 - `tools/phone-pack.py` has its own list instead of files.py; are the sound banks in the phone and data packs, does a podcast keep playing [?] | S | T, SO
-- `packs::INDEX_URL` is localhost (engine/app/packs.cpp:13); needs an address and the owner's yes to upload [O] | S | T
+- `packs::INDEX_URL` is https://dash.dfeldman.org/packs/index.json; nothing lies there yet: needs the owner's yes to upload [O] | S | T
 - Builds: `assets/cars/sides-*.webp` and other pictures are not in git, a fresh checkout lacks them; a try build made while headers change crashes, build from a frozen commit | S | T
 - [?] Linux: trees and leaves white where the card has no ASTC | S | P
 

@@ -191,7 +191,7 @@ std::shared_ptr<Download> platformDownload(const std::string& url, const std::st
   { NSURL* folder = [NSURL fileURLWithPath:@(to.c_str())].URLByDeletingLastPathComponent; [folder setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nil]; }   // (they can be fetched again)
 #endif
   auto d = std::make_shared<Download>(); d->file = to; NSURL* u = [NSURL URLWithString:@(url.c_str())]; FILE* f = u ? std::fopen(to.c_str(), "wb") : nullptr; if (!f) { d->error = u ? "cannot write " + to : "not an address: " + url; d->done = true; return d; }
-  PackFetch* p = [PackFetch new]; p->d = d; p->out = f; NSURLSessionConfiguration* c = NSURLSessionConfiguration.ephemeralSessionConfiguration; c.requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData; [[[NSURLSession sessionWithConfiguration:c delegate:p delegateQueue:nil] dataTaskWithURL:u] resume]; [p release]; return d;   // (no ARC here: the session holds it)
+  PackFetch* p = [PackFetch new]; p->d = d; p->out = f; NSURLSessionConfiguration* c = NSURLSessionConfiguration.ephemeralSessionConfiguration; c.requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData; constexpr double SILENT_S = 20; c.timeoutIntervalForRequest = SILENT_S; [[[NSURLSession sessionWithConfiguration:c delegate:p delegateQueue:nil] dataTaskWithURL:u] resume]; [p release]; return d;   // (no ARC here: the session holds it)
 }
 #if TARGET_OS_IPHONE
 void platformAudioMix() { [[AVAudioSession sharedInstance] setCategory:AVAudioSessionCategoryAmbient withOptions:AVAudioSessionCategoryOptionMixWithOthers error:nil]; }

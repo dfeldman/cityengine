@@ -25,7 +25,7 @@ The bake: BAKE-CHOICES.md, on hold. Notes per subject: build/live/notes/*.md (on
 - ml1: while /scratch/ce/game/gpu-busy exists no game or studio starts there. /scratch runs full: prune the compile cache cc/ (files over 2 h old).
 - Rented machine: after a far jump the city needs more than 120 s; an empty city there is the machine, not a fault.
 - After every bake, and after new posters: `tools/ad-plan.sh`. After every props pack.py: `tools/stones.py`.
-- Web upload: `tools/web-upload.sh files`, `check` (0 differences), `pages`; only with the owner's yes. The token in .env could not deploy Workers on 24 December.
+- Web upload: `tools/web-upload.sh files` (checks at its end), `heads`, `pages`; only with the owner's yes. The token in .env could not deploy Workers on 24 December.
 - Local branch `port-b-packs-draft` (1d982adf, not merged): drafts of city_files.py, start-lists.py, splash and trainer from the city's data.
 
 ## Driving on the left (before Tokyo)

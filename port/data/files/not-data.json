@@ -7,7 +7,7 @@
   {"literal": "/args.txt", "by": ["app.cpp"], "why": "developer: arguments sent to a phone"},
   {"literal": "/public/cities", "by": ["app.cpp"], "why": "asks whether the repo lies there"},
   {"literal": "/port/build/map-shots/", "by": ["map_test.cpp"], "why": "written by a test"},
-  {"literal": "http://127.0.0.1:8765/index.json", "by": ["packs.cpp"], "why": "the packs' own list"},
+  {"literal": "https://dash.dfeldman.org/packs/index.json", "by": ["packs.cpp"], "why": "the packs' own list"},
   {"literal": "/settings.json", "by": ["settings.cpp"], "why": "the player's settings, written by the game"},
   {"literal": "/usr/share/glvnd/egl_vendor.d/10_nvidia.json", "by": ["platform_linux.cpp"], "why": "the system's"},
   {"literal": "data/", "by": ["platform_web.cpp"], "why": "the site's folder for all keys"},

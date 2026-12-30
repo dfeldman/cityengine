@@ -1,13 +1,15 @@
 #!/bin/bash
 # TEST: rides from the built packs alone (packs.sh), with an empty folder for the repo: whatever is missing on the disk's
 # side and lies in the repo is a hole in the packs. Statue models are in the advanced pack: a phone's ride without it may miss them.
+# PACKS/index.json says which file is which pack: of tools/packs.sh, or FOLDER/packs of bakery/bake publish (named by content).
 #   bash port/tools/pack-verify.sh [PACKS] [city ...]    (default port/build/packs, every city; SECS=60 a ride)
 cd "$(dirname "$0")/../godot" || exit 1
 B=../build; P=$(cd "${1:-$B/packs}" && pwd) || exit 1; shift; want=" $* "; empty=$(mktemp -d); bad=0
 while IFS=$'\t' read -r c id _; do
   [ "$want" != "  " ] && [[ "$want" != *" $c "* ]] && continue
   for q in mobile desktop; do
-    zips=$P/shared.zip:$P/$id-basic.zip; [ $q = desktop ] && zips=$zips:$P/$id-advanced.zip
+    packs_="shared $id-basic"; [ $q = desktop ] && packs_="$packs_ $id-advanced"
+    zips=$(python3 -c 'import json,os,sys; f={p["id"]: p.get("file") or os.path.basename(p["url"]) for p in json.load(open(sys.argv[1]+"/index.json"))["packs"]}; print(":".join(sys.argv[1]+"/"+f[i] for i in sys.argv[2:]))' "$P" $packs_) || { echo "BAD $c $q: not all in $P/index.json: $packs_"; bad=1; continue; }
     log=$B/packs-only-$c-$q.log; tc=$(mktemp -d)
     GP_TEXCACHE=$tc GP_FILELOG=1 bash ../tools/capped.sh $((${SECS:-60} + 300)) 180 "$log" $B/engine/cityride --headless --ride-smoke="${SECS:-60}" --city="$c" --quality=$q --packs="$zips" --packs-only --repo="$empty"; code=$?
     rm -rf "$tc"; holes=$(python3 ../tools/files.py holes "$log" "$q"); ok=OK

@@ -10,7 +10,7 @@
 #include "platform.hpp"
 #include "render.hpp"
 namespace app::packs {
-const char* const INDEX_URL = "http://127.0.0.1:8765/index.json";   // (the published index once there is one)
+const char* const INDEX_URL = "https://dash.dfeldman.org/packs/index.json";   // from an id to the file named by its content (bakery/bake publish); without an answer: no packs, as before
 constexpr int REQUIRES_DEPTH = 8, FORMAT = 1;
 struct Pack { std::string id, version, url, sha256; int64_t bytes = 0; };
 struct Zip { std::string file, id, version, kind, city; };
