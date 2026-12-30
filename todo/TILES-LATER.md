@@ -1,4 +1,4 @@
-> A study by the runtime's side, 29 December 2026, kept here from `runtime/build/live/notes/tile-simplify.md`. For later: see PLAN.md section 11. Corrected since: road signs DO follow the driving side (`road_signs.hpp:276, :293`).
+> A study by the runtime's side, 29 December 2026, kept here from `local/helper-notes-2026-12.md, tile-simplify`. For later: see PLAN.md section 11. Corrected since: road signs DO follow the driving side (`road_signs.hpp:276, :293`).
 
 # Tiles: what could be merged, and which places could be baked (study, 29 December 2026; nothing changed)
 
@@ -97,7 +97,7 @@ All rules below are seeded by place, not by chance of the moment, unless marked 
 **Driving side**: baked bays (`geo/city_roads.hpp:237`) and signs belong to one side; it must be in the step's key. `geo/road_signs.hpp` has no reading of it today: look before Tokyo.
 
 ### Would it save time while tiles load?
-- Kerb things: 3 to 14 ms a tile on ml1 (`build/live/notes/kerb.md:16`). Night lights: at most 50 ms, 64 to 75 on the worst Paris tile, partly rastering (`lights.md:11,32`).
+- Kerb things: 3 to 14 ms a tile on ml1 (`local/helper-notes-2026-12.md, kerb:16`). Night lights: at most 50 ms, 64 to 75 on the worst Paris tile, partly rastering (`lights.md:11,32`).
 - A whole Paris tile takes 0.9 to 1.7 s (`facades.md:34`, `facades-now.md:110`; houses and their meshes). Placing is a few per cent (G, from the two lines above; different machines).
 - Kiosks, terraces, entertainers, benches, signs, pots: **not measured**. The rays for entertainers and buskers need all of the tile's triangles, so are the first to time.
 - All of it runs on the tile thread, not in the frame. **The reason to bake is one fixed answer that can be tested and corrected by hand, not speed.**
@@ -136,7 +136,7 @@ Test steps proposed with them, for a baked city:
 
 ## Map data that the bake reads wrongly, and that would show most in Tokyo
 
-Reported by the runtime session, 29 December 2026; not checked here. Its notes with counts: runtime/build/live/notes/tokyo-audit.md (not in Git). To do as a step of its own after Paris and San Francisco are in use, since both cities change, and before Tokyo is baked.
+Reported by the runtime session, 29 December 2026; not checked here. Its notes with counts: local/helper-notes-2026-12.md, tokyo-audit (not in Git). To do as a step of its own after Paris and San Francisco are in use, since both cities change, and before Tokyo is baked.
 
 1. **`level` is ignored.** Only `tunnel` and `layer` are read (bakery/lib/bake/street-tags.ts:77-102). Round the Forum des Halles 121 footways and stairs that lie wholly under the ground pass as ways on the surface, and 87 shops and eateries under the ground are in pois.bin (runtime/tools/poi-bake.py:216-245; also named-places.ts:28-48, and benches, bins and toilets in furniture.ts). Cure: one shared test "not at street level" (highest level below 0, `location=underground`, or indoor without a level 0) that all of them use.
 2. **Shops on upper floors** are not told from those on the ground floor, so a bar upstairs can take the front of the shop below it. Cure: ground floor first, upper floors left out; keep the level in the record if that costs nothing.

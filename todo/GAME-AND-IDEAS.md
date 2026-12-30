@@ -48,5 +48,5 @@ No open item found in these files.
 - 331 Paris buildings with a road passing under or through them and no model: check that one can ride through [status unknown] (source: docs/landmarks/PARIS-OVER-ROADS.md)
 - About 90 SF parks, gardens and plazas marked to do (Fort Mason, Marina Green, Alta Plaza, Lafayette Park, Alamo Square, Washington Square, Huntington Park, South Park, Embarcadero Plaza, ...); garden work may have covered some [status unknown] (source: docs/sf-buildings.csv)
 - Powell Street and Union Square/Market Street stations: street entrances [status unknown] (source: docs/sf-buildings.csv)
-- Bois de Vincennes: gardens never seen in a baked map [status unknown] (source: docs/landmarks/MODEL-VINCENNES.md)
+- Bois de Vincennes: gardens never seen in a baked map [status unknown] (source: docs/archive/MODEL-BRIEFS-PARIS.md, MODEL-VINCENNES)
 - Junctions found faulty by the junction audit: run it again on the new road code [status unknown] (source: docs/junction-audit.json)

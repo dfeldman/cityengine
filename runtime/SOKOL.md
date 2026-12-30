@@ -113,7 +113,7 @@ Measured in Chromium (Playwright, headless, 1280x800, M4, ride of 50 s with seed
 | high (0.8) | 28.0 / 50.0 | 72 | 1936 | 238 | 25.7 / 50.0 | 36 | 1827 | 222 |
 
 The worst frame reads 100 ms everywhere: the step is cut there, the true one may be longer. Pictures already encoded in `texweb`; without them the first load is longer.
-**Since 24 December** (same Mac; what was slow and how it was cured: build/live/notes/web.md): seconds to the first street, then to the sharp surfaces.
+**Since 24 December** (same Mac; what was slow and how it was cured: local/helper-notes-2026-12.md, web): seconds to the first street, then to the sharp surfaces.
 | | Paris low | Paris middle | San Francisco low | San Francisco middle |
 |---|---|---|---|---|
 | before (Mac load 21 to 41) | 40 / - | 69 / - | 38 / - | 57 / - |

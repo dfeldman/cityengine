@@ -23,6 +23,11 @@ docs/archive is out of date: do not work from it.
 No binaries in Git (pictures, models, sounds, data blobs):
 they are assets (assetmgr, indexes/). Downloads go to cache/.
 
+No loose notes files (handovers, reports, findings, briefs).
+A helper's handover is its final message. What must last goes
+into the project's file in todo/, or the doc that exists for
+the subject. A new .md needs a subject none of them covers.
+
 No git submodules: if another repository is needed, a script
 makes an explicit symlink to it.
 
@@ -34,7 +39,7 @@ Delegate to the `helper` agent (Haiku for routine work,
 Sonnet or Opus for advanced coding, try to keep
 under 100k context). One task per helper: message it only to
 correct or finish that task. For anything new, start a fresh
-one with handover note. Run long jobs in the background 
+one, with the handover in its prompt. Run long jobs in the background 
 using the jobs system to avoid polling.
 
 When context passes 150k, or the task changes, remind the

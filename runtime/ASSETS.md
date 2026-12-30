@@ -282,7 +282,7 @@ All furniture, goods, lamps, pictures and labels are our own, modelled in Python
 To make them again: `tools/shop-interiors/make.sh DIR` (render and tone; the notes in it say how on ml1), then `python3 tools/shop-interiors/pack.py DIR`; rebuild, since the header changes with the sheets. A sheet and a header that do not match are refused (plain rooms).
 
 ## Magazines and goods at San Francisco's kiosks (`public/affiches/kiosk-sf.webp`, `kiosk-sf-lo.webp`, made by `tools/kiosk/covers_sf.py`)
-Pictures: FLUX.2 klein on the rented machine (71; prompts in `tools/kiosk/covers_sf.txt` and the note `build/live/notes/kiosk.md`), ours. 60 magazines, 8 papers, all titles invented; lettering as the Paris page. Places: list of the city's kiosks by San Francisco Public Works (18 June 2018, planning packet 2017-009220PTACOA-02), corners found in OpenStreetMap (ODbL).
+Pictures: FLUX.2 klein on the rented machine (71; prompts in `tools/kiosk/covers_sf.txt` and the note `local/helper-notes-2026-12.md, kiosk`), ours. 60 magazines, 8 papers, all titles invented; lettering as the Paris page. Places: list of the city's kiosks by San Francisco Public Works (18 June 2018, planning packet 2017-009220PTACOA-02), corners found in OpenStreetMap (ODbL).
 
 ## Magazines at the Paris news kiosks (`public/affiches/kiosk.webp`, `kiosk-lo.webp`, made by `tools/kiosk/`)
 

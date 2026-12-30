@@ -132,7 +132,7 @@ The game reads no KTX2: it reads WebP/PNG/JPG and packs ASTC/BC itself or takes 
 
 ## Not checked
 - No script was run, so determinism and "ver" are from reading. Times are given only where stated.
-- ml1, builder and R2 contents. Some missing inputs may be on ml1. An inventory of 23 December (`port/build/live/notes/assets-inventory.md`) lists copies there; parts of it are already outdated.
+- ml1, builder and R2 contents. Some missing inputs may be on ml1. An inventory of 23 December (`port/local/helper-notes-2026-12.md, assets-inventory`) lists copies there; parts of it are already outdated.
 - Whether Mac-font outputs may be redistributed; licences in general.
 - That plant/tree/rock index copies differ only in texture paths (the index notes say so).
 - How cemeteries, flag poles, vases and fountains lists are really made; the origin of the `-web` room sheets, splash pictures and og.jpg.
