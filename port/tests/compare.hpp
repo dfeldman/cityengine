@@ -25,11 +25,11 @@ inline bool numEq(const double& a, double b, double eps) {   // a: the golden's 
 constexpr size_t DIGEST_FROM = 48;   // numbers in a list from which a golden holds only its digest
 
 struct Digest {
-  size_t n = 0; double lo = INFINITY, hi = -INFINITY, sum = 0; uint64_t h = 1469598103934665603ULL;
+  size_t n = 0, nan = 0; double lo = INFINITY, hi = -INFINITY, sum = 0; uint64_t h = 1469598103934665603ULL;
   void word(uint64_t v) { h = (h ^ v) * 0x9E3779B97F4A7C15ULL; h ^= h >> 29; }
   void add(const Json& j) {
     // (+ 0.3183: map numbers end in round decimals, and a value halfway between two steps would round one way on one machine and the other way on the next)
-    if (j.type == Json::Num) { n++; lo = std::min(lo, j.n); hi = std::max(hi, j.n); sum += j.n; word((uint64_t)std::llround(!std::isfinite(j.n) ? 9e15 : std::fabs(j.n) < 1e12 ? j.n * 1e5 + 0.3183 : j.n)); }
+    if (j.type == Json::Num) { n++; lo = std::min(lo, j.n); hi = std::max(hi, j.n); if (std::isfinite(j.n)) sum += j.n; else if (std::isnan(j.n)) nan++; word(std::isnan(j.n) ? ~0ull : (uint64_t)std::llround(!std::isfinite(j.n) ? 9e15 : std::fabs(j.n) < 1e12 ? j.n * 1e5 + 0.3183 : j.n)); }
     else if (j.type == Json::Str) for (char c : j.s) word((unsigned char)c);
     else if (j.type == Json::Bool) word(j.b);
     word(j.a.size() * 8 + j.type);
@@ -38,10 +38,10 @@ struct Digest {
   }
 };
 inline std::string digest(const Json& j) {
-  Digest d; d.add(j); char b[160];
-  std::snprintf(b, sizeof b, "~%zu %.6g %.6g %.6g %016llx", d.n, d.n ? d.lo : 0, d.n ? d.hi : 0, std::isnan(d.sum) ? std::fabs(d.sum) : std::fabs(d.sum) < 1e-6 ? 0 : d.sum,   // (a NaN has another sign on x86)
+  Digest d; d.add(j); char b[192];
+  std::snprintf(b, sizeof b, "~%zu %.6g %.6g %.6g %016llx", d.n, d.n ? d.lo : 0, d.n ? d.hi : 0, std::fabs(d.sum) < 1e-6 ? 0 : d.sum,   // (of the finite ones: "nothing ahead" is an infinity on both sides)
        (unsigned long long)d.h);
-  return b;
+  return b + (d.nan ? " NaN:" + std::to_string(d.nan) : "");
 }
 /** what the golden keeps of a value: long lists as their digest */
 inline Json shrink(const Json& j) {
