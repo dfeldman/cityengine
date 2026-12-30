@@ -275,6 +275,18 @@ export const PASSES: Passes = {
     takes: ['proj', 'bandAt', 'streetRegion', 'kept'],
     leaves: [],
   },
+  'short-underpasses': {
+    load: () => import('./short-underpasses.ts'),
+    takes: ['kept'],
+    leaves: [],
+    after: ['tunnels', 'lids-over-underpasses', 'sunk-tunnel-mouths'],
+  },
+  'false-links': {
+    load: () => import('./false-links.ts'),
+    takes: ['kept'],
+    leaves: [],
+    after: ['sunk-tunnel-mouths', 'short-underpasses'],
+  },
   'bridge-models': {
     load: () => import('./bridge-models.ts'),
     takes: ['bandAny', 'kept', 'groundAt'],

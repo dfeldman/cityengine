@@ -23,7 +23,7 @@ After every cut `tools/bake.ts` is not touched: the code is **copied into `baker
 
 **C as it stands**: `ground-measured` (elevation tiles, lidar where the recipe adds it) comes before `city`; `plants`, `walls`, `furniture`, `name-plates` and `sports-grounds` after it, `tiles` reads them all. Each is a list of passes like `city`, with its own table (`bakery/lib/bake/<step>/passes.ts`) and its own `pass-changes`: a change for a pass that moved goes to the step that has it now. The name of the map stands only at `ground-measured`; the others get it from their files. A new source of heights is a step that writes the same four files (`ground-measured/files.ts`).
 
-What the leaves choose from is `HANDED` in parts.ts. Furniture and name plates stand by the streets as they were in mid-bake (`laid-streets.json`), not as they ship: later passes move streets under and over the ground. `furniture` narrows the roads of parks on its own copy, with the same pass `park-roads` that `city` has.
+What the leaves choose from is `HANDED` in parts.ts. The order of everything against the old bake: PASS-ORDER.md. Furniture and name plates stand by the streets as they were in mid-bake (`laid-streets.json`), not as they ship: later passes move streets under and over the ground. `furniture` narrows the roads of parks on its own copy, with the same pass `park-roads` that `city` has.
 
 Still in `city`, and why:
 - `bridge-outlines`: the level of a lid comes from the streets on it, and `bridges-cleared` then takes buildings away and lifts footways: it is in the middle of streets and buildings, not after them.

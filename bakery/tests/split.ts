@@ -4,7 +4,9 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { KIT as CITY } from '../lib/bake/city/passes.ts'
-import { startState, type State } from '../lib/bake/city/state.ts'
+import { pass as dropFalse } from '../lib/bake/city/false-links.ts'
+import { pass as openShort } from '../lib/bake/city/short-underpasses.ts'
+import { type Given, startState, type State } from '../lib/bake/city/state.ts'
 import { KIT as FURNITURE } from '../lib/bake/furniture/passes.ts'
 import { measuredOf, measuredParts } from '../lib/bake/ground-measured/files.ts'
 import { KIT as GROUND } from '../lib/bake/ground-measured/passes.ts'
@@ -28,6 +30,7 @@ import { splitPackage } from '../../src/city/tiles.ts'
 import type { CitySpec } from '../lib/bake/map-spec.ts'
 import { writeV3 } from '../lib/bake/tile-writer.ts'
 
+const NOTHING = {} as Given
 function check(name: string, f: () => void): void {
   try { f(); console.log(`ok ${name}`) } catch (e) { console.log(`FAILED ${name}: ${(e as Error).stack}`) }
 }
@@ -247,11 +250,22 @@ check('an order that cannot work is an error that says why', () => {
   throws(() => checkOrder(CITY, some({ drop: ['fringe'] })), /package takes fringe, .*\(fringe leaves it\)/)
   throws(() => checkOrder(CITY, some({ drop: ['ground-model'] })), /the finished city takes shipped/)
   throws(() => checkOrder(CITY, []), /the finished city takes ways/)
+  throws(() => checkOrder(CITY, some({ drop: ['short-underpasses'] }, { after: 'tunnels', add: ['short-underpasses'] })), /short-underpasses has to come after sunk-tunnel-mouths/)
+  throws(() => checkOrder(CITY, some({ after: 'false-links', add: ['lids-over-underpasses'] })), /short-underpasses has to come after lids-over-underpasses/)
   throws(() => some({ after: 'nowhere', add: [] }), /there is no pass nowhere in the list/)
   throws(() => some({ drop: ['cuts', 'cuts'] }), /there is no pass cuts in the list/)
   for (const bad of [{ add: ['trees'] }, { drop: 'trees' }, { drop: ['trees'], after: 'osm' }, 'trees', null]) throws(() => some(bad), /is none of after\/add, drop, replace\/with/)
   throws(() => some({ after: 'survey', add: ['lidar'] }), /there is no pass survey in the list/)   // (it is another step's now)
   throws(() => checkOrder(PLANTS, ['place', 'trees', 'lidar']), /there is no pass lidar/)
+})
+check('a short road tunnel is opened; a road up to a footbridge goes, one beside another road stays', () => {
+  const street = (id: number, a: number, b: number, x: number, heights: number[], more: object = {}): object => ({ id, a, b, points: [x, 0, x + 40, 0], heights, kind: 'residential', ...more })
+  const s = startState()
+  s.kept = [street(1, 1, 2, 0, [5, 5]), street(2, 2, 3, 40, [9, 9], { tunnel: true, layer: -1 }), street(3, 3, 4, 80, [7, 7]),
+    street(4, 4, 5, 120, [7, 7]), street(5, 5, 6, 160, [12, 12], { kind: 'footway', foot: true, bridge: true }),
+    street(6, 9, 10, 200, [3, 3], { tunnel: true, bore: true })] as unknown as State['kept']
+  openShort(s, NOTHING); dropFalse(s, NOTHING)
+  same(s.kept.map((e) => [e.id, e.tunnel ?? false, e.layer, e.heights]), [[1, false, undefined, [5, 5]], [2, false, undefined, [5, 7]], [3, false, undefined, [7, 7]], [5, false, undefined, [12, 12]], [6, true, undefined, [3, 3]]])
 })
 check('a recipe adds, drops and replaces passes', () => {
   same(changed(['a', 'b', 'c'], { x: [{ after: 'a', add: ['x', 'y'] }, { drop: ['b'] }, { replace: 'c', with: ['d'] }, { after: 'd', add: ['e'] }] }), ['a', 'x', 'y', 'd', 'e'])

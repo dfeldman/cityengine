@@ -15,13 +15,14 @@
  * In the comments "the river city" and "the bay city" are the two in which the rules were learnt.
  *
  * A new pass is a file in the folder of its step with one function `pass`, and an entry in the table there. `tests/split.ts` compares `takes` and `leaves`
- * with the code. The order is checked before anything runs: a pass must find all it takes. It cannot be checked that a list has
- * already been changed in the way a pass expects; that stands on top of each pass.
+ * with the code. The order is checked before anything runs: a pass must find all it takes. That a list has
+ * already been changed in the way a pass expects cannot be seen from the code: such a pass names the others in its entry (`after`), and
+ * each of them that is in the order has to stand before it.
  */
 import { type Pass, type State, startState } from './city/state.ts'
 
 export type Field = keyof State
-export type Passes = Record<string, { load: () => Promise<{ pass: Pass }>; takes: Field[]; leaves: Field[] }>
+export type Passes = Record<string, { load: () => Promise<{ pass: Pass }>; takes: Field[]; leaves: Field[]; after?: string[] }>
 export type Change = { after: string; add: string[] } | { drop: string[] } | { replace: string; with: string[] }
 /** the passes of a step: what they make, what its files give them to start with, and what must be there in the end */
 export type Kit = { what: string; passes: Passes; given: Field[]; result: Field[] }
@@ -63,6 +64,10 @@ export function checkOrder(kit: Kit, order: string[]): void {
     if (!Object.hasOwn(PASSES, name)) { wrong.push(`there is no pass ${name}`); return }
     if (order.indexOf(name) < i) { wrong.push(`${name} is named twice`); return }
     find(name, PASSES[name].takes, i)
+    for (const f of PASSES[name].after ?? []) {
+      if (!Object.hasOwn(PASSES, f)) wrong.push(`${name} is to come after ${f}, and there is no such pass`)
+      else if (order.indexOf(f) > i) wrong.push(`${name} has to come after ${f}`)
+    }
     for (const f of PASSES[name].leaves) {
       if (left.has(f)) wrong.push(`${name} leaves ${f}, which ${left.get(f)} has left already`)
       left.set(f, name)

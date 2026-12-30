@@ -1,0 +1,5 @@
+{
+  "_": "A test: short road tunnels with a street over them, away from the river, where the order of the passes about tunnels counts. The place of `upper` lies outside this area, and there is no river.",
+  "extends": "paris-centre",
+  "products": {"upper": [], "river": []}
+}

@@ -19,7 +19,7 @@
       "osm", "place", "ways", "building-outlines", "streets", "building-records", "buildings", "street-widths", "main-road-widths", "areas",
       "sea-and-squares", "relations", "buildings-checked", "passages", "rails", "bare-earth", "relief", "hand-levels",
       "water-beds", "datum", "sea-bed", "coarse-ground", "fine-tiles", "ground-model", "street-heights", "junctions", "water-levels", "covers",
-      "bridges", "deck-ends", "sea-walks", "tunnels", "sunk-tunnel-mouths", "bridge-models", "cuts", "rail-levels", "laid-walks", "laid-streets",
+      "bridges", "deck-ends", "sea-walks", "tunnels", "sunk-tunnel-mouths", "short-underpasses", "false-links", "bridge-models", "cuts", "rail-levels", "laid-walks", "laid-streets",
       "fringe", "mapped-trees", "park-roads", "surface-ways", "start", "buildings-inside-others", "floating-parts", "deck-zones", "trench-walls", "package",
       "bridge-outlines", "last-edits"
     ]},
