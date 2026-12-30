@@ -17,37 +17,36 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 9. Frame time again on a quiet Mac, full quality, both cities: one ride gave p95 40 -> 53 ms and nobody has settled it.
 10. A phone build of today's tree on the owner's iPhone: city modules and precompiled shaders were never on a phone, and Paris died of memory there.
 
-## 1. Faults the rider sees (37)
+## 1. Faults the rider sees (36)
 - Hands-off soak: passed on 29 December (above); `--ride-smoke` rides to destinations, the free rider with a random hand on the bars rode 4 hours (`person`, seeds 3 and 11, both cities): no wall entered, still at most 11 s, 7 falls (cause not looked at). tools/soak.sh still starts Godot: make it run the engine | S | T
 - Walls: `free_rider_test walls CITY 100 1`: still climbed from below or crossed in 7 of 336 rides (SF) and 10 of 364 (Paris; some of these only ride round by the street, which the test counts too); the ground answers with a second surface up to .6 m above again and again (seen at Noe Street -1811,-3925: 1.1 m up over flat terrain; which surface: not found). Held within 1 m over 2 s: 23 and 29 cases, longest 4.7 s. `rails paris-centre 300 1`: through 5 of 300, held 5, longest 3.0 s. TRACE=x,z prints a spot. Not seen in the game | S | 29 Dec
 - [~] Rider off the ground or camera under it, downhill (tests/steep_ride.cpp, 715 steep streets): wheels over 5 cm under ground that hides them 31.5 -> 2.0 % of samples, over 15 cm 1.26 -> .36 %, camera under it 198 -> 39 of 3.5 M looks. Left: baked steps of 2-4 m at Donahue, Minnesota, and Napa -6931,7428, Hillcrest 4241,1745, Yerba Buena 3879,2022, 21st -2489,-4181, Eagle -2814,-3852 not looked into; rider 3 m over the ground at Raccoon -3058,-3975 and Beale -5893,-30; other cyclists, walkers and cars still stand 11 cm in the flat carriageways (use CityFreeWorld::drawnOver or flatways::on where they are drawn) | M | T
-- [?] Ground over the road by more than .6 m: 37.80357,-122.47080 (1.85); 37.87508,-122.53379; Guerrero 37.75659,-122.42331; Market 37.75660,-122.44192; 37.76122,-122.39267; Crossover 37.76919,-122.47844 | M | T
+- Ground over the road: 37.80357,-122.47080 (grass and rock walls across the roadway); 37.87508,-122.53379 (slabs at different heights round a pit) | M | T
 - Raised roads: wedges where two ways meet (Paris 304, SF 69; part cured 28 Dec, not counted again), road drawn over 3 cm above ride height at about 7 % of samples | M | T, notes/bridges
 - Paris: steep bare ground painted as stone with torn top, 111 places; Tuileries x -657,z 362; 48.86375,2.29467 (geo/city_roads.hpp CLIFF_GRADE_*; tests/wall_check.cpp) | L | T
 - [?] Camera in walls: Geary underpass 37.78501,-122.43147; Palace of Fine Arts 37.80201,-122.44816 (the camera's rule was made new on 24 Dec) | S | D, OL F5
 - [?] A car met from behind downhill at 9-12 m/s (Lombard, Kearny): brakes earlier since 24 Dec, not counted again | S | T
 - [?] Transit: 3 cars (SF) and 7 people (Paris) an hour run through; a tram pushing past a parked car for good was never tried | M | T, notes/trams
 - [?] Free ride: 504 s in one downtown area at SF start 946,61; seawall steered against for minutes; 36 s stop on Broadway (geo/ride/wander.hpp) | S | T
-- [?] Shimmer and grey rods in the air at Isle House 37.819444,-122.372336 | M | OL C5, notes/gg
+- [?] Shimmer at Isle House 37.819444,-122.372336 | M | OL C5, notes/gg
 - [?] Golden Gate: people outside the rail at the south end (z 2000-2100), no walkers z 2205-2600, dark line in the air at the south tower | S | T, notes/gg
-- [?] Powell St 37.791566,-122.409110: cable-car track missing, parked car sunk to its roof; Lombard: brick edge jagged at the junction; skid marks and grates not readable | M | CK
-- [?] Paris 48.8790,2.3398: white strip and violet patch; Alma bridge: wide deck plain black, no markings, builder not known | S | D, T, notes/flatseine
+- [?] Lombard: brick edge jagged at the junction; Powell St: skid marks and grates not readable | M | CK
 - [?] Ground: jagged squares and lawn edges; kerb or edging strip round lawns | M | T, notes/ragged
-- [?] 37.8020,-122.4046: green teeth on the bank, raw wall end (the wall stands at x 648, grass is still in front) | S | D, notes/steep-ground
+- 37.8020,-122.4046: raw wall end (the wall stands at x 648, grass is still in front) | S | D, notes/steep-ground
 - Cliff House: green and brown torn patches (seen after the last cure; the bank needs finer triangles); door hangs over the ground, windows plain black slits [?] | M | D, notes/steep-ground
-- [?] Downtown glass: 37.792174,-122.401369 (facing 7), 37.790816,-122.404891 (facing 281); red box at 430 Bush; torn lobby glass at Les Miroirs | S | D, T
-- [?] Night: park paths nearly black between lamps; pale walls beside the bike too bright; Union Square, Ferry Building palm, Vendome, Tertre dark | M | T, notes/lights, notes/night
-- [?] Dusk: San Francisco purple-red all over (37.8078,-122.4750); red brick wall glows at 48.8530,2.3520; SF rain at night orange | S | T
-- [?] Streets lean: service 37.80207,-122.41899 (2 m edge to edge), Larkin 37.80349,-122.42162 | S | D
-- [?] Hills: Mount Sutro 37.75696,-122.45756 dark opening beside the path (StreetGrade has no shoulder); Telegraph Hill 37.8041,-122.4067 green streak on the wall top; Twin Peaks torn edges | M | D, T
+- [?] Downtown glass: 37.790816,-122.404891 (facing 281); red box at 430 Bush; torn lobby glass at Les Miroirs | S | D, T
+- Night: Vendome dark; Union Square and Tertre ground very dim; park paths nearly black between lamps [?]; pale walls beside the bike too bright [?] | M | T, notes/lights, notes/night
+- [?] Dusk: red brick wall glows at 48.8530,2.3520; SF rain at night orange | S | T
+- Streets lean: service 37.80207,-122.41899 (2 m edge to edge) | S | D
+- [?] Hills: Twin Peaks torn edges | M | D, T
 - [?] Signs: doubled at Fisherman's Wharf by model and sign code (not found in five views); street plate over a shop name, Galerie Nichido, rue du Faubourg Saint-Honore | S | CK
 - [?] Cone 48.881931,2.341205 and a bicycle near Mouffetard too near a lane (kerb_test still fails in Paris) | S | D
 - [O] Steel bollard 48.862568,2.310942 and 79 posts stand on the ridden line: remove or move | S | T
-- [?] Marin: distant hills flat green, water boxes with few trees, a floating bush | M | T, notes/marin
-- [?] Footbridges: low ones never seen in the game; floating one near 37.770368,-122.470508; block at 37.766721,-122.468043 | S | T
-- [?] Dark block 14 m wide at the canal, 48.87836,2.37065; roof of Bercy 2 not visible from outside | S | T, CK
-- [?] Arcades: vault flap 48.872143,2.301235; walk fronts 48.84053,2.31821 and 37.76895,-122.44960 | S | T
-- [?] Downtown houses after the sunk-window rule: Sutter-Stockton garage, Marriott, Saks: blank ground floors? | S | T
+- Marin: distant hills flat green; water boxes with few trees [?]; a floating bush [?] | M | T, notes/marin
+- [?] Footbridges: low ones never seen in the game; floating one near 37.770368,-122.470508 | S | T
+- [?] Roof of Bercy 2 not visible from outside | S | T, CK
+- Arcades: vault flap 48.872143,2.301235 (a thin beam frame hangs in the air); walk fronts 48.84053,2.31821 and 37.76895,-122.44960 | S | T
+- [?] Downtown houses after the sunk-window rule: Saks: blank ground floor? | S | T
 - [?] Home windows: nets grey by day, half-drawn drapes leave the pane dark, Sunset garage doors black with dots | S | T, notes/homes
 - [?] Water: Salesforce Park ponds from the deck; tea garden lawn triangle; torn sheets left of Strawberry Hill falls; Jardin des Plantes ground .3-.7 m over its pond | M | D
 - [?] Tuileries: spear railing inside a hedge; Luxembourg: grass through paths | S | D
