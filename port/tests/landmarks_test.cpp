@@ -3,7 +3,6 @@
 //   REMAKE=1 ONLY='landmarks_test' bash port/tools/check.sh      after a wanted change; a new builder: add a line "name 0" first.
 // (The old test compared 7 GB of the old game's meshes, too large for git. Its checks of the single primitives went with it: they show here
 // through the builders that use them.)
-#include <sys/resource.h>
 #include <cstdio>
 #include <fstream>
 #include <map>
@@ -36,10 +35,6 @@ struct Hash {
 }  // namespace
 
 int main() {
-  // Something here takes whatever memory there is (12 GB, killed, on the builder) and gives the same hashes
-  // with 1.2 GB: not found yet, so the run is held. (macOS ignores the limit.)
-  const rlimit lim{3000000000ull, 3000000000ull};
-  setrlimit(RLIMIT_AS, &lim);
   const char* path = "port/tests/golden/landmarks.txt";
   const std::vector<std::vector<double>> RINGS = {
       {-15, -10, 15, -10, 15, 10, -15, 10},                         // a plain block

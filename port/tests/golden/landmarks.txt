@@ -3963,4 +3963,4 @@ zephyrHotel 1278f32d
 zhanWangArtificialRock 5e6ca097
 zincApartments_8th_Brannan 1eaa5f11
 zuckerbergSFGH 596bb72f
-zyngaHQ_650_Townsend 3b13593e
+zyngaHQ_650_Townsend 583f14b0
