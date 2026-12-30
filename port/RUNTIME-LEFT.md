@@ -166,6 +166,7 @@ Bugs and unproven things in what exists; first the ones that are likely to show 
 - bake: steps of metres where a bridge meets its streets: bridges.ts lifts ends and joining streets, listed-walkways lowers the deck alone (AcidCity1 1011,113: 5.4 m, kept as the test case). Check to add here: `decks_ask_test compare` does not look at edge heights at a shared node; count both cities | S | T
 - AcidCity1's Tokyo corner, 30 December (CHECKLIST.md there, "Round 7"): 350 rides and 20 free ones without a fall or crash; three levels and driving on the left (99 % keep left) hold. The bake's: short bridges lift their end streets to 18 %, canals 3 m too high, short bicycle underpasses lost, roundabouts without `oneway` run both ways (told to the bake session). Not looked at: deliveries and turn plate on nameless streets, mast arms, van doors, the rider in a roundabout
 - A car floats 1.1 m over the road at (998,-173) in acidcity1; a hole whose floor lies at sea level looks like water (1145,-550), cause guessed | S | T
+- The roof over a bus station is in the tiles and not drawn: acidcity1 (886,928), cause not looked for (roofs on posts, carports and station canopies are common in Tokyo) | S | T
 - Alleys without a pavement still get a paved strip (acidcity1) | S | T
 - Forked tubes and tunnels without a hill above them are not drawn (Peripherique, MacArthur, Geary) | M | D
 - Banks of rivers and canals painted as torn stone (group "Ten", 6); Tokyo's rivers run between concrete walls | M | T
@@ -174,4 +175,4 @@ Bugs and unproven things in what exists; first the ones that are likely to show 
 - Holes: street entertainers, scooters and zoo animals still do not ask the holes; walkers, birds and park people ask but no test lists them | S | T
 - Japanese: only made-up shop names tried; `ja` lacks words for taxis, bins, vans; menus English only (group 6). | M | CM
 - A much bigger map: memory of the ride graph and lists by region (group 4, "Paris memory for phones"); Paris already dies on a phone | L | T
-Features that are missing, NOT to be built now: shops above the ground floor, upright shop signs, covered shopping streets, plazas on several levels, open-air stations in a trench, a deep Forum des Halles (its well is only as deep as the baked ground).
+Features that are missing, NOT to be built now: platforms and canopies of elevated stations, trains of the city's own (metro uses San Francisco's), more than one kind of metro entrance and bus stop a city, pads at more than the first heliport, areas of platforms and bus stations, shops above the ground floor, upright shop signs, covered shopping streets, plazas on several levels, open-air stations in a trench, a deep Forum des Halles (its well is only as deep as the baked ground).
