@@ -1,5 +1,5 @@
 {
-  "_": "The pictures of the browser's game in the shape its graphics cards read, about 1 GB. Bake the maps and shared first, and put them to use: it takes the pictures that lie where the game reads them. The names are those of today (path and size) until the game looks textures up in index.txt; then drop \"names\": \"asked\", and a changed picture of equal size gets a new name.",
+  "_": "The pictures of the browser's game in the shape its graphics cards read, about 1 GB. Bake the maps and shared first, and put them to use: it takes the pictures that lie where the game reads them. Each is named by its content; the game looks the name up in index.txt, so publish that in the same go as the pictures.",
   "maps": {
     "paris-centre": {},
     "san-francisco": {}
@@ -15,10 +15,5 @@
   "game": {
     "web-textures": "port/build/texweb",
     "surface-textures": "port/build/texweb"
-  },
-  "params": {
-    "web-textures": {
-      "names": "asked"
-    }
   }
 }
