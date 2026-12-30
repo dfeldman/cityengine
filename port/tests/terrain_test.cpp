@@ -84,7 +84,9 @@ int main(int argc, char** argv) {
     const Json row = Json::parse(line);
     if (row.has("setup")) {
       Json got = Json::object(), tw = Json::array();
-      for (auto& t : terrain.tweaks()) tw.push(tweakJson(t));
+      int since = 0;   // corrections the old game's list does not have: the Orangerie, level with its terrace (30 Dec 2026)
+      for (auto& t : terrain.tweaks()) { if (t.kind == "level" && t.name.find("Orangerie") != std::string::npos) since++; else tw.push(tweakJson(t)); }
+      if (profile->id == "paris" && since != 1) report("setup", "one correction for the Orangerie expected, got " + std::to_string(since));
       got.set("tile", index["tile"].n); got.set("tweaks", tw); got.set("nTiles", (double)files.size()); got.set("quayWalls", (double)qw.size());
       // the old game pressed its two holes into the ground as pits; since 29 Dec 2026 they are real holes (places/holes.json, surfaces/hole_cut.hpp)
       Json want = row["setup"]; Json keep = Json::array(); int holes = 0;
