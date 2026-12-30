@@ -151,3 +151,12 @@ Reported by the runtime session, 30 December 2026, from code and numbers (no tes
 - **Rule for the new design:** a deck and the ends of the ways that join it get their height in one place; whoever changes the one changes the other.
 - **Test step proposed:** at a node that two edges share, their heights differ by no more than 5 cm. First count how many nodes of Paris and San Francisco break it today, and start from that.
 - **Small test case:** acidcity1, (1011, 113) in game metres, a cycleway with `bridge=yes layer=1`.
+
+## More from the test city: canals, bicycle underpasses, roundabouts
+
+Reported by the runtime session, 30 December 2026 (bake acidcity1-38; places in game metres; details in port/data/cities/acidcity1/CHECKLIST.md, "Round 7"). None is in the bakes of Paris and San Francisco that go into use now.
+
+1. **A bridge too short for its rise** at 6 % that is no motorway (bridges.ts:45) stays level and lifts the streets at its ends: 18 % steep at (1330,-411) and (1420,-880). Same family as the deck and its streets above.
+2. **Water of a narrow canal between walls** lies about 3 m too high, and its bridges hump 2.3 m over it: (1260,-411), (1260,-620), (1470,-310); grass inside the walls at (1260,-560). Tokyo is full of such canals.
+3. **Short bicycle underpasses vanish:** dead ends at (1310,-606) and (1310,-634), a crossing on one level at (1200,-250). A connection that the map has must not get lost; that is a test step too.
+4. **`junction=roundabout` without `oneway=yes`** is taken as two-way (street-tags.ts:65), at (-60,-550). In OpenStreetMap a roundabout implies one way. Small, and it matters in every city: count Paris and San Francisco first, then do it before the others. It changes `city`, so both big cities are baked whole again.
