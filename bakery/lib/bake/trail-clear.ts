@@ -8,8 +8,8 @@
  * After the buildings are packed (the full bake) and in `--rides`, the same function: the trail block runs before
  * the buildings exist.
  */
-import type { PackedBuilding, PackedEdge } from '../../../src/city/package.ts'
-import { type LocalZone, zonesAt } from '../../../src/map/zones.ts'
+import type { PackedBuilding, PackedEdge } from '../city-model/package.ts'
+import { type LocalZone, zonesAt } from '../city-model/zones.ts'
 
 /** a trail this far (m, sampled every metre) inside one footprint is closed; 1–2 m is a path ending at a door or clipping a corner */
 const TRAIL_CLEAR_M = 2

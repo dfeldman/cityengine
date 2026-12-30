@@ -5,7 +5,7 @@
  * Distances are flat metres about the point asked (an equirectangular frame per test): a region is a few kilometres
  * across, where that is good to a few centimetres.
  */
-import type { DetailOutline } from '../../../src/city/package.ts'
+import type { DetailOutline } from '../city-model/package.ts'
 import { type CitySpec, type DetailRegion, detailBboxOf } from './map-spec.ts'
 import type { Bbox, OsmRelation, OsmWay, OverpassResult } from './osm-answers.ts'
 

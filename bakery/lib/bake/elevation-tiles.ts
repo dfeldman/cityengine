@@ -28,7 +28,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { PNG } from 'pngjs'
-import type { LatLon } from '../../../src/city/geo.ts'
+import type { LatLon } from '../city-model/geo.ts'
 import { ROOT } from './root.ts'
 
 const BASE = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'

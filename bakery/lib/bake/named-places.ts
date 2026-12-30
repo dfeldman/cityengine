@@ -2,8 +2,8 @@
  * The named shops, cafés, sights and services of a city, for the signs over their doors: from the points of OpenStreetMap that have a
  * name (named-nodes.ts), in their order.
  */
-import { Projection } from '../../../src/city/geo.ts'
-import type { PackedPoi } from '../../../src/city/package.ts'
+import { Projection } from '../city-model/geo.ts'
+import type { PackedPoi } from '../city-model/package.ts'
 import type { NamedNode } from './named-nodes.ts'
 
 const FOOD = new Set(['cafe', 'restaurant', 'bar', 'pub', 'bakery'])

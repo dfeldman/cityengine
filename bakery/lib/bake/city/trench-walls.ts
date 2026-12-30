@@ -4,7 +4,7 @@
  *
  * Takes: lidRoadIds, kept, lidSlabsOut.
  */
-import { unpackPoints } from '../../../../src/city/package.ts'
+import { unpackPoints } from '../../city-model/package.ts'
 import type { Given, State } from './state.ts'
 
 /** how far along a lid road from its slab the trench is walled (m; render/city.ts TRENCH_*): the ramps are tunnels.ts LID_RAMP */

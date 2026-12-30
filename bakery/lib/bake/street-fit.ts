@@ -1,6 +1,6 @@
 /** Fits the width of streets between the walls of the buildings beside them. */
-import { type PackedBuilding, type PackedEdge, unpackPoints } from '../../../src/city/package.ts'
-import { pavementFor } from '../../../src/city/pavement.ts'
+import { type PackedBuilding, type PackedEdge, unpackPoints } from '../city-model/package.ts'
+import { pavementFor } from '../city-model/streets/pavement.ts'
 
 /**
  * Fit each street into the gap its buildings actually leave. Kerb-to-kerb defaults are right for a Brooklyn

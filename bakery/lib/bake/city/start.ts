@@ -4,9 +4,9 @@
  * Takes: proj, streetRegion, kept.
  * Leaves: start.
  */
-import { type Edge, lengthOf } from '../../../../src/city/graph.ts'
-import { unpackPoints } from '../../../../src/city/package.ts'
-import { rideGraph, rideStats } from '../../../../src/city/ridegraph.ts'
+import { type Edge, lengthOf } from '../../city-model/streets/graph.ts'
+import { unpackPoints } from '../../city-model/package.ts'
+import { rideGraph, rideStats } from '../../city-model/streets/ridegraph.ts'
 import type { Given, State } from './state.ts'
 
 export function pass(s: State, _given: Given): void {

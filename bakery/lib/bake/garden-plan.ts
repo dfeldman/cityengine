@@ -3,7 +3,7 @@
  * beds and tree rows (tools/gardens/index.ts). Coordinates are lat/lon; `frame` lets a symmetrical garden be laid out in metres along
  * its own axis, which is how it was designed.
  */
-import type { TreeForm } from '../../../src/city/tree-forms.ts'
+import type { TreeForm } from '../city-model/plants/tree-forms.ts'
 
 export type LL = [number, number]
 

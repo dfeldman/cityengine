@@ -1,5 +1,5 @@
 /** From a way's tags to a street: surface, width, pavement, kind. */
-import type { PackedEdge } from '../../../src/city/package.ts'
+import type { PackedEdge } from '../city-model/package.ts'
 import { closedFootBridge } from './foot-bridges.ts'
 
 /** covered= values that put a way under a building at grade: a passage, drawn as an arch (covered=yes, arcade, colonnade…) */

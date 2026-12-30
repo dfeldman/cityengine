@@ -1,5 +1,5 @@
 /** Streets through the zones with authored levels (deck-zones.ts): cut at the edges, laid on the levels, smoothed. */
-import type { PackedEdge } from '../../../src/city/package.ts'
+import type { PackedEdge } from '../city-model/package.ts'
 import { DZ_BAND_BT_DECKS, DZ_BAND_FREE_DECKS, DZ_BAND_NO_BIKE, DZ_BAND_NO_BIKE_TUNNEL_OK, DZ_BAND_OWN_LEVELS, DZ_BAND_STEPS_LINEAR, DZ_DECK_TAIL, DZ_DECK_TAIL_GRADE, DZ_DECK_TAIL_MIN, DZ_DROP_FRAC, DZ_FOOT_MONO, DZ_FOOT_REV, DZ_FOOT_REV_DH, DZ_ID0, DZ_LAY_STEP, DZ_NODE0, DZ_NODE_EASE, DZ_NODE_GRADE, DZ_NODE_ROAD_FIRST, DZ_RAMP_ABOVE, DeckZone, type DeckZoneSpec, FOOT_KIND, type LL, type LLp, REF_COVER, REF_DECK_GRADE, REF_OFF_MAX, REF_R, REF_RAMPS, REF_REACH, REF_SMOOTH, matcher, nearOnRing, r2, usable } from './deck-zones.ts'
 import { applyLevelPlans } from './level-plans.ts'
 import { ownLevels } from './river-bridges.ts'

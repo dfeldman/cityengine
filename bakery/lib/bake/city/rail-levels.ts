@@ -4,7 +4,7 @@
  *
  * Takes: rails, sunkRails, groundFine, groundAt, decks.
  */
-import { type PackedRail, unpackPoints } from '../../../../src/city/package.ts'
+import { type PackedRail, unpackPoints } from '../../city-model/package.ts'
 import type { Given, State } from './state.ts'
 
 export function pass(s: State, _given: Given): void {

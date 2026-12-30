@@ -4,8 +4,8 @@
  *
  * Takes: groundFine, pkg.
  */
-import { unpackPoints } from '../../../../src/city/package.ts'
-import { levelFootOnDecks } from '../../../../src/render/rail-overbridge.ts'
+import { unpackPoints } from '../../city-model/package.ts'
+import { levelFootOnDecks } from '../../city-model/streets/rail-overbridge.ts'
 import { area, pointInRing } from '../rings.ts'
 import type { Given, State } from './state.ts'
 

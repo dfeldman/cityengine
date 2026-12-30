@@ -41,6 +41,6 @@
   },
   "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
   "_code": "The last lines are hand-written data the old code reads as it goes. *[!e].json: all but <region>.where.json, which is made from the tiles.",
-  "code": ["imports:main.ts", "imports:repo:src/city/sf/bridges.ts", "repo:public/landmarks/*[!e].json", "repo:public/landmarks/*/*.json", "repo:data/zones/*.json", "repo:data/islands/*.json", "repo:data/water/*.json"],
+  "code": ["imports:main.ts", "imports:lib:city-model/streets/bridges-sf.ts", "repo:public/landmarks/*[!e].json", "repo:public/landmarks/*/*.json", "repo:data/zones/*.json", "repo:data/islands/*.json", "repo:data/water/*.json"],
   "packages": ["polygon-clipping", "pngjs"]
 }

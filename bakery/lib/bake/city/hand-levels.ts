@@ -5,7 +5,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { zonesAt } from '../../../../src/map/zones.ts'
+import { zonesAt } from '../../city-model/zones.ts'
 import { loadZones } from '../hand-files.ts'
 import { sampleGridF } from '../relief.ts'
 import { ROOT } from '../root.ts'

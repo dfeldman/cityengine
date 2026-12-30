@@ -4,7 +4,7 @@
  *
  * Takes: reg, kept, areas.
  */
-import { cityParkMask, parkEdge, roadFix } from '../../../../src/city/park-area.ts'
+import { cityParkMask, parkEdge, roadFix } from '../../city-model/plants/park-area.ts'
 import { PARK_RING_M2 } from '../park-rings.ts'
 import type { Given, State } from './state.ts'
 
@@ -12,7 +12,7 @@ export function pass(s: State, _given: Given): void {
   /*
    * ---- OPEN COUNTRY, AT SOURCE (docs/PARKS.md; BUGS.md #201, #202).
    *
-   * The park already has its own rendering path (`src/city/park-area.ts`), applied per tile as it streams
+   * The park already has its own rendering path (`lib/city-model/plants/park-area.ts`), applied per tile as it streams
    * in, and it will stay: it is what makes the rule true of a package baked before the rule existed. But a
    * package that ships a sixteen-metre carriageway with 3.8 m of pavement either side through the middle of
    * Golden Gate Park is shipping a wrong answer and asking the renderer to correct it every time, and every

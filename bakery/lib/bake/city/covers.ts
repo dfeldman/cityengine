@@ -4,7 +4,7 @@
  *
  * Takes: proj, streetRegion, kept, areas, inRing, zones.
  */
-import { packPoints, unpackPoints } from '../../../../src/city/package.ts'
+import { packPoints, unpackPoints } from '../../city-model/package.ts'
 import { ccw } from '../rings.ts'
 import type { Given, State } from './state.ts'
 import { centroid } from '../storeys.ts'

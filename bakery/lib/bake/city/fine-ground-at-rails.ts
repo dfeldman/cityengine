@@ -3,7 +3,7 @@
  *
  * Takes: rails, sunkRails, shelfPosts, blockTiles, fineTiles.
  */
-import { TILE } from '../../../../src/city/tiles.ts'
+import { TILE } from '../../city-model/tiles/tiles.ts'
 import type { Given, State } from './state.ts'
 import { railFineTiles } from '../rail-levels.ts'
 

@@ -9,8 +9,8 @@
  * (bake height = IGN − datum, ≈ 32.8 by Pont National), eased back to its own over `fade` m outside the ring. Bridges never.
  * Run last in the bake (SURVEY_PINS=0 off) and again by `bake --rides` (which rewrites the tiles of the ways it moved).
  */
-import type { PackedEdge } from '../../../src/city/package.ts'
-import type { Region } from '../../../src/city/region.ts'
+import type { PackedEdge } from '../city-model/package.ts'
+import type { Region } from '../city-model/region.ts'
 
 type Pin = NonNullable<Region['surveyPins']>[number]
 

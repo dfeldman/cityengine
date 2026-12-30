@@ -5,7 +5,7 @@
  * Takes: railways, proj.
  * Leaves: rails, sunkRails, buriedRails.
  */
-import { packPoints } from '../../../../src/city/package.ts'
+import { packPoints } from '../../city-model/package.ts'
 import type { Given, State } from './state.ts'
 import { railRecord } from '../rail-levels.ts'
 

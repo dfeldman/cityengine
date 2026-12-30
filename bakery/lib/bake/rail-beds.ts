@@ -1,5 +1,5 @@
 /** The bed of a railway: its line, its slope, the holes in it, and the posts of the ground that it sets. */
-import { type PackedRail, packPoints, unpackPoints } from '../../../src/city/package.ts'
+import { type PackedRail, packPoints, unpackPoints } from '../city-model/package.ts'
 import { STRAIGHT, nodeKey } from './rail-viaducts.ts'
 import type { Pt } from './rails-over-streets.ts'
 

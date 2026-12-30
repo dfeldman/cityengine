@@ -1,5 +1,5 @@
 /** Where railways and streets cross: spans over streets, and footways over tracks. */
-import { type PackedRail, packPoints, unpackPoints } from '../../../src/city/package.ts'
+import { type PackedRail, packPoints, unpackPoints } from '../city-model/package.ts'
 
 export type Pt = { x: number; z: number }
 export interface StreetLine { points: number[]; heights?: number[]; foot?: boolean; tunnel?: boolean; bridge?: boolean; layer?: number; kind?: string; width?: number; walk?: number }

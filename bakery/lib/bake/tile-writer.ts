@@ -3,18 +3,18 @@
  * the terrain model it shipped, and by `npm run map:v3`, which converts a city already baked.
  *
  * Heights: `raw` is the ground the tiles ship (the bake's `GroundModel`, or a `Terrain` over the tiles' own blocks);
- * the levelled ground things stand on is `raw` raised to a street's level in its corridor (src/city/grade.ts),
+ * the levelled ground things stand on is `raw` raised to a street's level in its corridor (lib/city-model/ground/grade.ts),
  * built here from every street at grade — the renderer's `Terrain.heightAt`, exactly.
  */
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { StreetGrade } from '../../../src/city/grade.ts'
-import { type PackedEdge, onSurface } from '../../../src/city/package.ts'
-import type { CityIndex, TileData } from '../../../src/city/tiles.ts'
-import { FloorScan, convertIndex } from '../../../src/map/convert-city.ts'
-import { type ConvertStats, DictBuilder, convertTile, edgeRefs, newStats } from '../../../src/map/convert.ts'
-import type { MapIndex, Zone } from '../../../src/map/format.ts'
-import type { LocalZone } from '../../../src/map/zones.ts'
+import { StreetGrade } from '../city-model/ground/grade.ts'
+import { type PackedEdge, onSurface } from '../city-model/package.ts'
+import type { CityIndex, TileData } from '../city-model/tiles/tiles.ts'
+import { FloorScan, convertIndex } from '../city-model/tiles/convert-city.ts'
+import { type ConvertStats, DictBuilder, convertTile, edgeRefs, newStats } from '../city-model/tiles/convert.ts'
+import type { MapIndex, Zone } from '../city-model/tiles/format.ts'
+import type { LocalZone } from '../city-model/zones.ts'
 
 interface V3Options {
   /** the shipped raw ground, v2 frame metres */

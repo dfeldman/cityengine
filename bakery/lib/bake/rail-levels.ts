@@ -6,7 +6,7 @@
  * crossing the ground either side says which is which: a track whose shoulders stand clear over the street is on a bridge, tagged or
  * not, and runs straight from shoulder to shoulder.
  */
-import { type PackedRail, unpackPoints } from '../../../src/city/package.ts'
+import { type PackedRail, unpackPoints } from '../city-model/package.ts'
 import { bedLines } from './rail-beds.ts'
 import { liftViaducts } from './rail-viaducts.ts'
 import { type OverLine, type Pt, bridgesOverStreets, spanOverRailways } from './rails-over-streets.ts'

@@ -4,7 +4,7 @@
  *
  * Takes: buildings, inferredCount, areas.
  */
-import { unpackPoints } from '../../../../src/city/package.ts'
+import { unpackPoints } from '../../city-model/package.ts'
 import { reportLevels } from '../building-reports.ts'
 import { area, pointInRing } from '../rings.ts'
 import type { Given, State } from './state.ts'

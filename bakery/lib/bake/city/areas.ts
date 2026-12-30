@@ -6,7 +6,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { packPoints } from '../../../../src/city/package.ts'
+import { packPoints } from '../../city-model/package.ts'
 import { areaKind, isGarden, isRiver } from '../area-tags.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import { area, ccw } from '../rings.ts'

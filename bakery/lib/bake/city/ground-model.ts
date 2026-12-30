@@ -5,9 +5,9 @@
  *   fineTiles, quayDetail.
  * Leaves: shipped, groundFine.
  */
-import { unpackPoints } from '../../../../src/city/package.ts'
-import { TILE } from '../../../../src/city/tiles.ts'
-import { GroundModel } from '../../../../src/map/ground.ts'
+import { unpackPoints } from '../../city-model/package.ts'
+import { TILE } from '../../city-model/tiles/tiles.ts'
+import { GroundModel } from '../../city-model/ground/ground.ts'
 import { FINE_STEP, STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'
 

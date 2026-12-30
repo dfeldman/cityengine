@@ -5,7 +5,7 @@
  * Takes: kept, fx0, fz0, fcols, frows, structMask, groundFine.
  * Leaves: underground.
  */
-import { type PackedEdge, packPoints, unpackPoints } from '../../../../src/city/package.ts'
+import { type PackedEdge, packPoints, unpackPoints } from '../../city-model/package.ts'
 import { STRUCT_MOUTH_CLASS } from '../relief.ts'
 import { FINE_STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'

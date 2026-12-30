@@ -5,10 +5,10 @@
  * Takes: lidRoadIds, lidDeckIds, kept, tx0, tz0, cols, rows, fx0, fz0, fcols, frows, ground, fineGround, terrain, terrainFine, blockTiles, fineTiles,
  *   quayDetail, shipped, preBridge.
  */
-import { StreetGrade } from '../../../../src/city/grade.ts'
-import { unpackPoints } from '../../../../src/city/package.ts'
-import { TILE } from '../../../../src/city/tiles.ts'
-import { GroundModel } from '../../../../src/map/ground.ts'
+import { StreetGrade } from '../../city-model/ground/grade.ts'
+import { unpackPoints } from '../../city-model/package.ts'
+import { TILE } from '../../city-model/tiles/tiles.ts'
+import { GroundModel } from '../../city-model/ground/ground.ts'
 import { sampleGridF } from '../relief.ts'
 import { FINE_STEP, STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'

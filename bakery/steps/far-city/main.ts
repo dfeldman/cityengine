@@ -12,20 +12,20 @@
  * a wall is written only where a cell stands above its neighbour. Two levels: CELL near, 2 × CELL far — on a grid,
  * every diagonal street front is a staircase of walls, so the coarse level is what keeps the far city cheap.
  *
- * Output: farmass.bin (format in src/render/far-massing.ts `readFarMassing`).
+ * Output: farmass.bin (format in render/far-massing.ts `readFarMassing`).
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { openV3 } from '../../../src/map/store.ts'
-import { unpackPoints } from '../../../src/city/package.ts'
+import { openV3 } from '../../lib/city-model/tiles/store.ts'
+import { unpackPoints } from '../../lib/city-model/package.ts'
 
 type Point = { x: number; z: number }
-import { Terrain } from '../../../src/city/terrain.ts'
-import { paletteFor, rng, shadeCream, style as styleOf, type Palette } from '../../../src/city/facade.ts'
-import { areaPalettes, handLook, setHandOrigin } from '../../../src/city/hand-looks.ts'
-import { region } from '../../../src/city/region.ts'
-import { CHUNK, Q_XZ, Q_Y } from '../../../src/city/farmass-format.ts'
+import { Terrain } from '../../lib/city-model/ground/terrain.ts'
+import { paletteFor, rng, shadeCream, style as styleOf, type Palette } from '../../lib/city-model/buildings/facade.ts'
+import { areaPalettes, handLook, setHandOrigin } from '../../lib/city-model/buildings/hand-looks.ts'
+import { region } from '../../lib/city-model/region.ts'
+import { CHUNK, Q_XZ, Q_Y } from '../../lib/city-model/tiles/farmass-format.ts'
 import earcut from 'earcut'
 
 const job = JSON.parse(readFileSync(process.env.JOB!, 'utf8')) as { in: Record<string, string>; out: string; params: Record<string, number> }

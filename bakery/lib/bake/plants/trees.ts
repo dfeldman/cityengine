@@ -4,10 +4,10 @@
  * Takes: proj, kept, buildings, areas, zones, trees, streetTrees, gardenRows, gardenClears, garden.
  * Leaves: plantings.
  */
-import { unpackPoints } from '../../../../src/city/package.ts'
-import { inside } from '../../../../src/city/park-planting.ts'
-import { MIN_SPACING, type PlantReport, TREE_CAP, newPlantReport, packPlantings, plantCity } from '../../../../src/city/plantings.ts'
-import { PlantZones } from '../../../../src/city/zone-planting.ts'
+import { unpackPoints } from '../../city-model/package.ts'
+import { inside } from '../../city-model/plants/park-planting.ts'
+import { MIN_SPACING, type PlantReport, TREE_CAP, newPlantReport, packPlantings, plantCity } from '../../city-model/plants/plantings.ts'
+import { PlantZones } from '../../city-model/plants/zone-planting.ts'
 import { extentOf } from '../place.ts'
 import { handTreesOf } from '../hand-trees.ts'
 import type { Given, State } from '../city/state.ts'
@@ -37,7 +37,7 @@ export function pass(s: State, given: Given): void {
   const km2 = regionsOf(spec).length ? detailKm2(spec) : ((ex.west + ex.east) * (ex.south + ex.north)) / 1e6
   // (the river city twice over: OSM maps 166 000 of its trees — the city's own register — before the Bois's forest is planted)
   const cap = Math.max(TREE_CAP, Math.round(params['trees-per-km2'] * km2))
-  // everything else by ZONE (src/city/zone-planting.ts): the parks' planting, and invented street rows wherever a
+  // everything else by ZONE (lib/city-model/plants/zone-planting.ts): the parks' planting, and invented street rows wherever a
   // zone says the register does not reach. A city with no planting zones keeps the old rules.
   const plantZones = new PlantZones(s.zones)
   const planted = newPlantReport()

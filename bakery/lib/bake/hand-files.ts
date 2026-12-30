@@ -1,7 +1,7 @@
 /** Reads the hand-written data of a region: where its landmarks stand and what they claim, and zones. */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { type LocalZone, type ZoneFile, localZones } from '../../../src/map/zones.ts'
+import { type LocalZone, type ZoneFile, localZones } from '../city-model/zones.ts'
 import { ROOT } from './root.ts'
 import type { CitySpec } from './map-spec.ts'
 
@@ -48,7 +48,7 @@ export function landmarkClaims(region: string): Set<number> {
 }
 
 /**
- * The city's zones (src/map/zones.ts): `data/zones/<region>.json` then `data/zones/<city>.json`, both optional,
+ * The city's zones (lib/city-model/zones.ts): `data/zones/<region>.json` then `data/zones/<city>.json`, both optional,
  * in local metres. A test area cut from a city (sf-mini) gets its region's zones exactly as the city does.
  */
 export function loadZones(spec: CitySpec, toLocal: (lat: number, lon: number) => { x: number; z: number }): LocalZone[] {

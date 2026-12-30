@@ -3,7 +3,7 @@
  *
  * Takes: kept, underground.
  */
-import { type PackedEdge, unpackPoints } from '../../../../src/city/package.ts'
+import { type PackedEdge, unpackPoints } from '../../city-model/package.ts'
 import type { Given, State } from './state.ts'
 
 export function pass(s: State, _given: Given): void {

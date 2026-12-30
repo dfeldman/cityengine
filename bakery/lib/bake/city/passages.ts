@@ -3,7 +3,7 @@
  *
  * Takes: kept, buildings.
  */
-import { unpackPoints } from '../../../../src/city/package.ts'
+import { unpackPoints } from '../../city-model/package.ts'
 import { pointInRing } from '../rings.ts'
 import type { Given, State } from './state.ts'
 

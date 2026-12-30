@@ -11,7 +11,7 @@
  *    transit lanes in the middle, 2 the bike lanes at the kerbs). A street painted for transit loses its kerbside
  *    bus-lane red: the red is where the region says it is, not wherever OSM tags a bus lane.
  */
-import type { PackedArea } from '../../../src/city/package.ts'
+import type { PackedArea } from '../city-model/package.ts'
 
 type Pt = { x: number; z: number }
 const pts = (flat: number[]): Pt[] => {

@@ -4,8 +4,8 @@
  * Takes: railways, proj.
  * Leaves: rails, sunkRails, buriedRails.
  */
-import { haversine } from '../../../../src/city/geo.ts'
-import { packPoints } from '../../../../src/city/package.ts'
+import { haversine } from '../../city-model/geo.ts'
+import { packPoints } from '../../city-model/package.ts'
 import type { Given, State } from './state.ts'
 
 export function pass(s: State, _given: Given): void {

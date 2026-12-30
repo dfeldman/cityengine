@@ -1,11 +1,11 @@
 /**
  * The finished city cut into the tiles of map format v3 (docs/MAP-FORMAT.md): what goes into them, and the stamp of the result.
- * The cutting is splitPackage (src/city/tiles.ts), the format lib/bake/tile-writer.ts; the old browser game shares the first.
+ * The cutting is splitPackage (lib/city-model/tiles/tiles.ts), the format lib/bake/tile-writer.ts; the old browser game shares the first.
  */
 import { createHash } from 'node:crypto'
-import { Terrain } from '../../../src/city/terrain.ts'
-import { waterLevels, type CityPackage } from '../../../src/city/package.ts'
-import { splitPackage, type CityIndex, type TileData } from '../../../src/city/tiles.ts'
+import { Terrain } from '../city-model/ground/terrain.ts'
+import { waterLevels, type CityPackage } from '../city-model/package.ts'
+import { splitPackage, type CityIndex, type TileData } from '../city-model/tiles/tiles.ts'
 import type { Ground } from './ground.ts'
 import type { CityHead, ListName } from './parts.ts'
 
@@ -28,7 +28,7 @@ export function cutCity(city: CityHead & Pick<CityPackage, ListName>, ground: Gr
 
 /**
  * A name for the content of all files, in place of the old bake's number: the old browser game puts it into the address of each file
- * of the map (src/map/store.ts), so it changes when one of them does. `files` must have the index without a stamp.
+ * of the map (lib/city-model/tiles/store.ts), so it changes when one of them does. `files` must have the index without a stamp.
  */
 export function stampOf(files: Iterable<[name: string, bytes: Uint8Array]>): string {
   const all = createHash('sha256')

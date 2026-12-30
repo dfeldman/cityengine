@@ -1,4 +1,4 @@
-# order (item name as in src/city/*/restaurants.json) | model. Looked up by exact name; then by the emoji (lines "emoji"); then bag-paper
+# order (item name as in city/*/restaurants.json) | model. Looked up by exact name; then by the emoji (lines "emoji"); then bag-paper
 baguette tradition|bag-baguettes
 baguette|bag-baguettes
 baguette and brie|bag-baguettes

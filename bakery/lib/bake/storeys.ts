@@ -11,7 +11,7 @@
  * witness differs by city: in the old city the tagged neighbours are all six storeys and so is the untagged block
  * between them; in the Loop the tagged neighbours are towers and the untagged block is a walk-up.
  */
-import type { DefaultLevels, LevelInference } from '../../../src/city/region.ts'
+import type { DefaultLevels, LevelInference } from '../city-model/region.ts'
 
 /** A building whose level count a mapper did write down, for asking the neighbours. */
 export interface TaggedNeighbour { x: number; z: number; levels: number }

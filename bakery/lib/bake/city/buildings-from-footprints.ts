@@ -3,8 +3,8 @@
  *
  * Takes: ways, proj, classify, buildings.
  */
-import type { StyleId } from '../../../../src/city/facade.ts'
-import { packPoints, unpackPoints } from '../../../../src/city/package.ts'
+import type { StyleId } from '../../city-model/buildings/facade.ts'
+import { packPoints, unpackPoints } from '../../city-model/package.ts'
 import { roofFor } from '../building-tags.ts'
 import { landmarkClaims, landmarkSpots } from '../hand-files.ts'
 import { area, ccw, pointInRing } from '../rings.ts'

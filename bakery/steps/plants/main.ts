@@ -1,6 +1,6 @@
 /** Plants the city: gardens by hand, then every tree. */
 import { reader, write } from '../../lib/job.ts'
-import type { LocalZone } from '../../../src/map/zones.ts'
+import type { LocalZone } from '../../lib/city-model/zones.ts'
 import { exactText, readList } from '../../lib/bake/exact.ts'
 import { cityOf, HANDED, LISTS, partText } from '../../lib/bake/parts.ts'
 import { KIT } from '../../lib/bake/plants/passes.ts'

@@ -5,12 +5,12 @@
  * Takes: authored, streets, proj, streetRegion.
  * Leaves: edges, kept.
  */
-import { haversine } from '../../../../src/city/geo.ts'
-import { largestComponent } from '../../../../src/city/graph.ts'
-import { type PackedEdge, packPoints, unpackPoints } from '../../../../src/city/package.ts'
-import { mainCarriageway, pavementFor } from '../../../../src/city/pavement.ts'
-import { region } from '../../../../src/city/region.ts'
-import { zonesAt } from '../../../../src/map/zones.ts'
+import { haversine } from '../../city-model/geo.ts'
+import { largestComponent } from '../../city-model/streets/graph.ts'
+import { type PackedEdge, packPoints, unpackPoints } from '../../city-model/package.ts'
+import { mainCarriageway, pavementFor } from '../../city-model/streets/pavement.ts'
+import { region } from '../../city-model/region.ts'
+import { zonesAt } from '../../city-model/zones.ts'
 import { loadZones } from '../hand-files.ts'
 import { named } from '../named.ts'
 import { PAVE_STREETS, isFoot, pavementForNA, surfaceOf, wayTags, widthOf, widthOfNA } from '../street-tags.ts'

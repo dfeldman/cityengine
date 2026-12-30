@@ -1,5 +1,5 @@
 /** Work on the grids of the ground: takes buildings and bridges off a survey, blurs, reads between posts. */
-import { type PackedEdge, unpackPoints } from '../../../src/city/package.ts'
+import { type PackedEdge, unpackPoints } from '../city-model/package.ts'
 
 /** Min over a square window of `r` cells, then max over the same, then two box blurs. */
 export function bareEarth(h: number[], cols: number, rows: number, r: number, wet?: boolean[]): number[] {

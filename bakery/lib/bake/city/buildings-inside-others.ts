@@ -3,7 +3,7 @@
  *
  * Takes: buildings, audit.
  */
-import { insetNested } from '../../../../src/city/nesting.ts'
+import { insetNested } from '../../city-model/buildings/nesting.ts'
 import type { Given, State } from './state.ts'
 
 export function pass(s: State, _given: Given): void {
@@ -11,7 +11,7 @@ export function pass(s: State, _given: Given): void {
    * The road and pavement polygons used to be unioned here, offline, with a polygon clipper. That produced
    * exactly the right shapes and failed on roughly one tile in six — and a failed tile is a street with no
    * road surface in it. The renderer now paints the same result as ordered layers instead
-   * (`src/render/city.ts`), which cannot fail, so the bake no longer computes them.
+   * (`render/city.ts`), which cannot fail, so the bake no longer computes them.
    */
 
   // a building mapped inside another pulled in a hand's width, so their shared walls stop z-fighting — here,

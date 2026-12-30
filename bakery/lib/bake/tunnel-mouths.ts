@@ -1,5 +1,5 @@
 /** Mouths of road tunnels that OSM maps only under the ground: the street before them sinks to them. */
-import { unpackPoints } from '../../../src/city/package.ts'
+import { unpackPoints } from '../city-model/package.ts'
 import { CLEAR, type TunnelEdge, lengths, nearest, nearestPoint } from './tunnels.ts'
 
 /** a road tunnel no bore takes (tools/city-portals.ts draws its mouth): these classes, as there */

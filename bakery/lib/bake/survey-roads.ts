@@ -13,7 +13,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import type { PackedEdge } from '../../../src/city/package.ts'
+import type { PackedEdge } from '../city-model/package.ts'
 import type { DeckZoneSpec } from './deck-zones.ts'
 import { MNS_LAYER, ignLidar } from './lidar-tiles.ts'
 import { BAND_RIVERBED, type RiverBand } from './river-band.ts'

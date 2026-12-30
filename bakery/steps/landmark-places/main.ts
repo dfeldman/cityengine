@@ -1,5 +1,5 @@
 /**
- * WHERE EVERY LANDMARK IS, for the Search screen (src/ui/search.ts).
+ * WHERE EVERY LANDMARK IS, for the Search screen (ui/search.ts).
  *
  * Most manifest entries name their building by OSM id alone (`"osm": ["way/262226218"]`) (nine in ten
  * of them) and the game only learns where such a building is when its tile streams in. That is why the old landmark
@@ -17,9 +17,9 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { Projection } from '../../../src/city/geo.ts'
-import { readManifestFile } from '../../../src/city/manifest.ts'
-import type { MapIndex, MapTile } from '../../../src/map/format.ts'
+import { Projection } from '../../lib/city-model/geo.ts'
+import { readManifestFile } from '../../lib/city-model/places/manifest.ts'
+import type { MapIndex, MapTile } from '../../lib/city-model/tiles/format.ts'
 
 const job = JSON.parse(readFileSync(process.env.JOB!, 'utf8')) as { in: Record<string, string>; out: string }
 const dir = job.in.map

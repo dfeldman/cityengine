@@ -4,7 +4,7 @@
  *
  * Takes: proj, kept, buildings, fx0, fz0, fcols, frows, inRing, fine, lidarPosts, structMask, fineWet, fineGround.
  */
-import { zonesAt } from '../../../../src/map/zones.ts'
+import { zonesAt } from '../../city-model/zones.ts'
 import { loadZones } from '../hand-files.ts'
 import { bareEarthF, classBlur, deckOff, structureMask } from '../relief.ts'
 import { FINE_STEP } from '../sizes.ts'

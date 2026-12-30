@@ -6,7 +6,7 @@
  *   terrainCredit, datumRaw, seaLevel, terrain, shipped, quayWallsOf, deckZones, fringe.
  * Leaves: quayWalls, pkg.
  */
-import { type QuayWall, packPoints } from '../../../../src/city/package.ts'
+import { type QuayWall, packPoints } from '../../city-model/package.ts'
 import { loadZones } from '../hand-files.ts'
 import type { Given, State } from './state.ts'
 import { DZ_WALL_PAIR, DZ_WALL_TOP_TOL, DZ_WALL_YIELD, dedupeWalls, wallNear } from '../deck-zone-walls.ts'

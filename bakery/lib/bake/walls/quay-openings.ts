@@ -3,7 +3,7 @@
  *
  * Takes: kept, quayWalls.
  */
-import { onSurface } from '../../../../src/city/package.ts'
+import { onSurface } from '../../city-model/package.ts'
 import type { Given, State } from '../city/state.ts'
 
 export function pass(s: State, _given: Given): void {

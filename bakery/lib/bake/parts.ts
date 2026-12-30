@@ -10,9 +10,9 @@
  *
  * No two parts share an object that a later step changes: streets, buildings and all else refer to each other by ID.
  */
-import type { CityPackage } from '../../../src/city/package.ts'
-import type { LocalZone } from '../../../src/map/zones.ts'
-import type { GroundModel } from '../../../src/map/ground.ts'
+import type { CityPackage } from '../city-model/package.ts'
+import type { LocalZone } from '../city-model/zones.ts'
+import type { GroundModel } from '../city-model/ground/ground.ts'
 import type { State } from './city/state.ts'
 import type { NamedNode } from './named-nodes.ts'
 import { exactText, listText, readList } from './exact.ts'

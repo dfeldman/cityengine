@@ -5,7 +5,7 @@
  * Takes: proj.
  * Leaves: ext, skylineGround, terrainCredit, fineBox, tx0, tz0, cols, rows, fx0, fz0, fcols, frows, heights, fine.
  */
-import { TILE } from '../../../../src/city/tiles.ts'
+import { TILE } from '../../city-model/tiles/tiles.ts'
 import { extentOf } from '../place.ts'
 import { bbox } from '../osm-fetch.ts'
 import { sampleGrid } from '../relief.ts'

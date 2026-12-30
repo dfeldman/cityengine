@@ -4,9 +4,9 @@
  *
  * Takes: streetRegion, kept, areas, fx0, fz0, fcols, frows, wetIndex, fineGround, datumRaw, blockTiles, fineTiles.
  */
-import { unpackPoints } from '../../../../src/city/package.ts'
-import { TILE } from '../../../../src/city/tiles.ts'
-import { waterLookup } from '../../../../src/render/watermask.ts'
+import { unpackPoints } from '../../city-model/package.ts'
+import { TILE } from '../../city-model/tiles/tiles.ts'
+import { waterLookup } from '../../city-model/ground/watermask.ts'
 import { sampleGridF } from '../relief.ts'
 import { area } from '../rings.ts'
 import { FINE_STEP } from '../sizes.ts'

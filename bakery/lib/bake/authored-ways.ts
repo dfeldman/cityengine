@@ -1,8 +1,8 @@
 /** Ways nobody mapped and we drew, in the frame of a landmark's model or between two nodes, as ways of OSM the bake takes in with the rest. */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { placement, toWorld } from '../../../src/city/bridge-decks.ts'
-import { Projection } from '../../../src/city/geo.ts'
+import { placement, toWorld } from '../city-model/streets/bridge-decks.ts'
+import { Projection } from '../city-model/geo.ts'
 import type { Entry } from './bridge-models.ts'
 import type { OsmWay } from './osm-answers.ts'
 import { ROOT } from './root.ts'
@@ -36,7 +36,7 @@ function placementOf(region: string, procedural: string, origin: { lat: number; 
 }
 
 /**
- * The region's AUTHORED ways (src/city/sf/bridges.ts `BAY_BIKEWAY`) as OSM ways the bake takes in with the rest, and
+ * The region's AUTHORED ways (lib/city-model/streets/bridges-sf.ts `BAY_BIKEWAY`) as OSM ways the bake takes in with the rest, and
  * the height of each of their nodes (local metres). An end that names an OSM node is that node; one that names a
  * kind of way and a layer is the nearest node of such a way to it; a free end is shared with whichever other
  * authored way ends within half a metre. The geometry is snapped onto the nodes it joins.

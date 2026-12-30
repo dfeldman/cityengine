@@ -5,8 +5,8 @@
  * Takes: proj, river, kept, boatWays, areas, rails, tx0, tz0, cols, rows, fx0, fz0, fcols, frows, ground, fineGround, datumRaw,
  *   terrain, terrainFine, blockTiles, fineTiles, quayDetail, shipped, lidSlabsOut, earlyRamps.
  */
-import { TILE } from '../../../../src/city/tiles.ts'
-import { GroundModel } from '../../../../src/map/ground.ts'
+import { TILE } from '../../city-model/tiles/tiles.ts'
+import { GroundModel } from '../../city-model/ground/ground.ts'
 import { overpassBox } from '../osm-fetch.ts'
 import { sampleGridF } from '../relief.ts'
 import { FINE_STEP, STEP } from '../sizes.ts'

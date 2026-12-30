@@ -17,8 +17,8 @@
  * Run right after the survey pins, last in the full bake and again by `bake --rides` (LEVEL_PLANS=0 off). Only the ways the regexes
  * name inside the configured rings and paths move, so other bridges are untouched.
  */
-import type { PackedEdge } from '../../../src/city/package.ts'
-import type { Region } from '../../../src/city/region.ts'
+import type { PackedEdge } from '../city-model/package.ts'
+import type { Region } from '../city-model/region.ts'
 
 type Plan = NonNullable<Region['levelPlans']>[number]
 type LL = (lat: number, lon: number) => { x: number; z: number }

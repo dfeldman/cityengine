@@ -5,8 +5,8 @@
  * while there is water, then each sample moved to the middle of the channel there, and smoothed. Where the river splits round an
  * island, the bridges of the side arm must be left out (`skip`).
  */
-import { unpackPoints, type CityPackage } from '../../../src/city/package.ts'
-import { axisOf } from '../../../src/city/bridge-axis.ts'
+import { unpackPoints, type CityPackage } from '../city-model/package.ts'
+import { axisOf } from '../city-model/streets/bridge-axis.ts'
 
 /** between two samples; the shortest bridge that counts; how far banks are looked for; a narrower channel ends the line, all m */
 const STEP = 15, SHORT = 50, REACH = 250, NARROW = 40

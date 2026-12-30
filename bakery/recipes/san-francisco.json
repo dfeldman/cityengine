@@ -4,7 +4,7 @@
   "params": {
     "city": {
       "storeys-from-records-in": ["fidi"],
-      "bridge-decks": "src/city/sf/bridges.ts#SF_BRIDGE_DECKS",
+      "bridge-decks": "bakery/lib/city-model/streets/bridges-sf.ts#SF_BRIDGE_DECKS",
       "ponds": "data/water/san-francisco.json",
       "pass-changes": {"1-city": [
         {"after": "streets", "add": ["records-from-property-roll"]}

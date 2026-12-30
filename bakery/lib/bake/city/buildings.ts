@@ -6,10 +6,10 @@
  *   recordOf, ringOfWay, withLevels, tallest, inferredCount, audit.
  * Leaves: buildings, raisedOutlines, named.
  */
-import { chooseStyle } from '../../../../src/city/facade.ts'
-import { packPoints } from '../../../../src/city/package.ts'
-import { type RingForm, ringForm, thresholds } from '../../../../src/city/ring-forms.ts'
-import getBuildingParamsFromOSMTags from '../../../../src/vendor/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
+import { chooseStyle } from '../../city-model/buildings/facade.ts'
+import { packPoints } from '../../city-model/package.ts'
+import { type RingForm, ringForm, thresholds } from '../../city-model/buildings/ring-forms.ts'
+import getBuildingParamsFromOSMTags from '../../city-model/buildings/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
 import { reportRingForms } from '../building-reports.ts'
 import { noShopsFor, roofFor, styleFor, withRoofMaterial, worthNaming } from '../building-tags.ts'
 import { area, ccw } from '../rings.ts'
@@ -39,7 +39,7 @@ export function pass(s: State, given: Given): void {
   s.buildings = []
   s.raisedOutlines = new Set<number>()
   /*
-   * The footprint-form scan (src/city/ring-forms.ts, PLAN §Soon.0): which buildings the slot kit cannot
+   * The footprint-form scan (lib/city-model/buildings/ring-forms.ts, PLAN §Soon.0): which buildings the slot kit cannot
    * express, so the queue routes them to from-scratch modelling (LADDER §3c treatment 4+) instead of
    * flattening them into the kit. A stage of the classifier rather than a script somebody remembers to run:
    * it costs nothing per building and needs no photograph, which is what makes it affordable across the
@@ -122,7 +122,7 @@ export function pass(s: State, given: Given): void {
       : s.tallest.has(owner.id) ? { ...owner.tags, 'building:levels': String(s.tallest.get(owner.id)) }
       : s.withLevels(owner.tags, s.ringOfWay(owner)).tags
     const ownerP = owner ? getBuildingParamsFromOSMTags(ownerTags!) as typeof p : undefined
-    // a region that knows its own city says what the building is (src/city/building-types.ts): SF's Victorians,
+    // a region that knows its own city says what the building is (lib/city-model/buildings/building-types.ts): SF's Victorians,
     // lofts and towers from height, lot and district where OSM says only building=yes
     const ownerRing = owner ? s.ringOfWay(owner) ?? ring : ring
     const kind = s.classify?.(owner
@@ -185,7 +185,7 @@ export function pass(s: State, given: Given): void {
      * Mark the buildings whose storeys we GUESSED. Every building leaves the bake with a height, so nothing
      * downstream can otherwise tell a surveyed twelve metres from an invented one — and a refacing entry that
      * counted the floors in a photograph should be allowed to correct the invention while never touching the
-     * survey (src/render/prepare.ts).
+     * survey (render/prepare.ts).
      */
     // (a whole building raised by its tags — not a part, a bridge or a canopy: grounded below if nothing holds it up)
     if (!w.tags['building:part'] && !/^(roof|carport|shelter|gazebo|bridge)$/.test(w.tags.building ?? '')

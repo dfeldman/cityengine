@@ -5,7 +5,7 @@
  * Takes: ways, relations, proj.
  * Leaves: shipModels, boatWays, isPart, outlines, parts, superseded, ownerOf, relOwnerOf, raiseTo, capTo, buildingWays.
  */
-import getBuildingParamsFromOSMTags from '../../../../src/vendor/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
+import getBuildingParamsFromOSMTags from '../../city-model/buildings/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
 import { landmarkClaims } from '../hand-files.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import { area, pointInRing } from '../rings.ts'

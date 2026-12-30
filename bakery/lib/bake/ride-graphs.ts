@@ -1,16 +1,16 @@
 /**
  * The ride graphs, one for the bike and one for running: which ways can be ridden, how they join, and the lines along them. The game
- * would take minutes to work them out, so they are baked: as columns (src/city/ridebin.ts), which the game reads, and as JSON, which
- * tools and the old browser game read. The graph itself is made by src/city/ridefile.ts, with the hand-made changes of a city
- * (src/city/overrides.ts).
+ * would take minutes to work them out, so they are baked: as columns (lib/city-model/streets/ridebin.ts), which the game reads, and as JSON, which
+ * tools and the old browser game read. The graph itself is made by lib/city-model/streets/ridefile.ts, with the hand-made changes of a city
+ * (lib/city-model/streets/overrides.ts).
  *
  * Heights come from the coarse ground of the bake, not from the tiles' finer blocks.
  */
-import { Terrain, type PackedTerrain } from '../../../src/city/terrain.ts'
-import { mapEdges, packRide, rideFor } from '../../../src/city/ridefile.ts'
-import { encodeRide } from '../../../src/city/ridebin.ts'
-import type { CityPackage } from '../../../src/city/package.ts'
-import type { Edge } from '../../../src/city/graph.ts'
+import { Terrain, type PackedTerrain } from '../city-model/ground/terrain.ts'
+import { mapEdges, packRide, rideFor } from '../city-model/streets/ridefile.ts'
+import { encodeRide } from '../city-model/streets/ridebin.ts'
+import type { CityPackage } from '../city-model/package.ts'
+import type { Edge } from '../city-model/streets/graph.ts'
 import type { CityHead } from './parts.ts'
 import { gardenPaths } from './garden-paths.ts'
 import type { GardenPlan } from './garden-plan.ts'

@@ -1,5 +1,5 @@
 /**
- * The ways of a city onto its bridge models' decks (src/city/bridge-decks.ts), for the bake: every landmark manifest
+ * The ways of a city onto its bridge models' decks (lib/city-model/streets/bridge-decks.ts), for the bake: every landmark manifest
  * entry of the region whose `procedural` has declared decks is placed, and the package's ways are conformed to them
  * — on the deck, the deck's height; the chain off it regraded. Mutates the edges' `heights`, `bridge` and `ramp`.
  *
@@ -8,9 +8,9 @@
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { BridgeDecks, type ConformReport, type DeckDecl, type GraphEdge, placement } from '../../../src/city/bridge-decks.ts'
-import { Projection } from '../../../src/city/geo.ts'
-import { type PackedEdge, packPoints, unpackPoints } from '../../../src/city/package.ts'
+import { BridgeDecks, type ConformReport, type DeckDecl, type GraphEdge, placement } from '../city-model/streets/bridge-decks.ts'
+import { Projection } from '../city-model/geo.ts'
+import { type PackedEdge, packPoints, unpackPoints } from '../city-model/package.ts'
 import { ROOT } from './root.ts'
 
 /** the decks that bridge models declare, by the entry's `procedural` */

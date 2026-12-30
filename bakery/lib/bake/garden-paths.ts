@@ -7,9 +7,9 @@
  * (the bake writeRides): the gravel is already drawn, so nothing new is rendered. A connector never crosses a
  * building; a garden none can reach is an island, and the ride graph's largest-component pass drops it.
  */
-import { Projection } from '../../../src/city/geo.ts'
-import type { Edge } from '../../../src/city/graph.ts'
-import { inRing } from '../../../src/map/zones.ts'
+import { Projection } from '../city-model/geo.ts'
+import type { Edge } from '../city-model/streets/graph.ts'
+import { inRing } from '../city-model/zones.ts'
 import type { GardenPlan } from './garden-plan.ts'
 
 type Point = { x: number; z: number }

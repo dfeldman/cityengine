@@ -3,7 +3,7 @@
  *
  * Takes: kept.
  */
-import type { PackedEdge } from '../../../../src/city/package.ts'
+import type { PackedEdge } from '../../city-model/package.ts'
 import type { Given, State } from './state.ts'
 
 export function pass(s: State, _given: Given): void {

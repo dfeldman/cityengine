@@ -2,7 +2,7 @@
  * Rules from OSM tags to a kind of street furniture, as a city's data states them: the first that fits wins.
  * A condition is "key" (the tag is there), "key=value" or "key~regular expression"; a list of them is met by any one.
  */
-import type { PackedFurniture } from '../../../src/city/package.ts'
+import type { PackedFurniture } from '../city-model/package.ts'
 
 export type KindRule = { kind: PackedFurniture['kind']; all: (string | string[])[]; none?: string[] }
 

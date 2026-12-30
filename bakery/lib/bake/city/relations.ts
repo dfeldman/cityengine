@@ -3,10 +3,10 @@
  *
  * Takes: proj, superseded, classify, recordOf, withLevels, buildings, inferredCount, named, areas, areaRels.
  */
-import { chooseStyle } from '../../../../src/city/facade.ts'
-import { packPoints } from '../../../../src/city/package.ts'
-import { HUGE_AREA_SPAN, tooBigForAnArea } from '../../../../src/city/park-planting.ts'
-import getBuildingParamsFromOSMTags from '../../../../src/vendor/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
+import { chooseStyle } from '../../city-model/buildings/facade.ts'
+import { packPoints } from '../../city-model/package.ts'
+import { HUGE_AREA_SPAN, tooBigForAnArea } from '../../city-model/plants/park-planting.ts'
+import getBuildingParamsFromOSMTags from '../../city-model/buildings/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
 import { areaKind, isGarden, isRiver } from '../area-tags.ts'
 import { roofFor, styleFor, worthNaming } from '../building-tags.ts'
 import { area, ccw, pointInRing } from '../rings.ts'

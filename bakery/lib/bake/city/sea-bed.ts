@@ -4,10 +4,10 @@
  * Takes: ways, relations, proj, buildings, areas, tx0, tz0, cols, rows, fx0, fz0, fcols, frows, inFineGrid, ground, fineGround,
  *   datumRaw, shoreRaw.
  */
-import { unpackPoints } from '../../../../src/city/package.ts'
-import { TILE } from '../../../../src/city/tiles.ts'
-import { zoneTouchesRect } from '../../../../src/map/zones.ts'
-import { waterLookup } from '../../../../src/render/watermask.ts'
+import { unpackPoints } from '../../city-model/package.ts'
+import { TILE } from '../../city-model/tiles/tiles.ts'
+import { zoneTouchesRect } from '../../city-model/zones.ts'
+import { waterLookup } from '../../city-model/ground/watermask.ts'
 import { landmarkSpots, loadZones } from '../hand-files.ts'
 import { FINE_STEP, STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'

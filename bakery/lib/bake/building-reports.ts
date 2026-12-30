@@ -1,6 +1,6 @@
 /** What the bake says about storeys and forms of footprints. */
-import type { PackedBuilding } from '../../../src/city/package.ts'
-import type { RingForm, thresholds } from '../../../src/city/ring-forms.ts'
+import type { PackedBuilding } from '../city-model/package.ts'
+import type { RingForm, thresholds } from '../city-model/buildings/ring-forms.ts'
 
 /** How many heights were guessed, and what the city's skyline came out as. */
 export function reportLevels(buildings: PackedBuilding[], inferred: number): void {
@@ -18,7 +18,7 @@ export function reportLevels(buildings: PackedBuilding[], inferred: number): voi
 }
 
 /**
- * What the footprint-form scan found (src/city/ring-forms.ts). Printed on every bake of every city, named,
+ * What the footprint-form scan found (lib/city-model/buildings/ring-forms.ts). Printed on every bake of every city, named,
  * because the point of moving this out of a hand-run script is that nobody has to remember to look.
  *
  * Deliberately not a bare count. `arc`, `stair` and `saw` are different findings — a smooth curve, a curve

@@ -3,8 +3,8 @@
  * place. `ground-measured` reads it and hands it on in ground.json, `city` in place.json: no other step looks for it.
  * Its fields are those of tools/cities.ts, where the old bake has the same places (tests/test_places.py compares them).
  */
-import { region } from '../../../src/city/region.ts'
-import { STYLES } from '../../../src/city/facade.ts'
+import { region } from '../city-model/region.ts'
+import { STYLES } from '../city-model/buildings/facade.ts'
 import type { CitySpec, DetailRegion } from './map-spec.ts'
 
 export type { CitySpec, DetailRegion }
@@ -19,7 +19,7 @@ export function placeOf(text: string, file: string): CitySpec {
   if (!wrong.length) {
     if (`${o.id}.json` !== file) wrong.push(`the id is ${o.id}`)
     if (o.region !== 'default' && region(o.region).id !== o.region) wrong.push(`there is no region ${o.region} in src/city/regions.json (port/tools/postbake/bake_regions.py writes it from port/data/regions)`)
-    for (const s of o.styles) if (!STYLES.some((x) => x.id === s.id)) wrong.push(`there is no style ${s.id} in src/city/facade.ts`)
+    for (const s of o.styles) if (!STYLES.some((x) => x.id === s.id)) wrong.push(`there is no style ${s.id} in lib/city-model/buildings/facade.ts`)
   }
   if (wrong.length) throw new Error(`${file}: ${wrong.join('; ')}`)
   return o

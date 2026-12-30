@@ -3,8 +3,8 @@
  *
  * Leaves: proj, streetRegion, layerCaps.
  */
-import { Projection } from '../../../../src/city/geo.ts'
-import { region } from '../../../../src/city/region.ts'
+import { Projection } from '../../city-model/geo.ts'
+import { region } from '../../city-model/region.ts'
 import type { Given, State } from './state.ts'
 
 export function pass(s: State, given: Given): void {

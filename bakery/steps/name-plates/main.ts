@@ -1,6 +1,6 @@
 /** Names the buildings that matter most, beside the streets as they were laid. */
 import { reader, write } from '../../lib/job.ts'
-import type { PackedEdge } from '../../../src/city/package.ts'
+import type { PackedEdge } from '../../lib/city-model/package.ts'
 import type { State } from '../../lib/bake/city/state.ts'
 import { readList } from '../../lib/bake/exact.ts'
 import { cityOf, HANDED, LISTS, partText } from '../../lib/bake/parts.ts'

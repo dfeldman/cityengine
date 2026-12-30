@@ -5,7 +5,7 @@
  * them. OSM's lawns and paths stay too; a plan's `lawn` only says which of the green is mown and open, from the photograph.
  *
  * Traced from IGN's aerial (tools/ortho.ts) read off a metre grid, north up, round each park's own origin: every plan's shapes are [east, north] from there.
- * What a plan can't say (water, follies, gates) is a landmark entry in public/landmarks/paris/batch1.json (src/render/landmarks/paris/batch1/).
+ * What a plan can't say (water, follies, gates) is a landmark entry in public/landmarks/paris/batch1.json (render/landmarks/paris/batch1/).
  */
 import { closed, frame, rect, type GardenPlan, type LL } from './plan.ts'
 

@@ -1,6 +1,6 @@
 /** What a map is to the bake: its box, how much of it is modelled, its settings (lib/bake/place.ts reads them from port/data/cities/<city>/maps). */
-import type { StyleId } from '../../../src/city/facade.ts'
-import type { RingFormThresholds } from '../../../src/city/ring-forms.ts'
+import type { StyleId } from '../city-model/buildings/facade.ts'
+import type { RingFormThresholds } from '../city-model/buildings/ring-forms.ts'
 
 /**
  * A DETAIL REGION beyond the detail box (docs/VERSAILLES.md): modelled like the city inside its rings, or along its
@@ -75,12 +75,12 @@ export interface CitySpec {
   /**
    * Landmarks beyond the edge of the city box, drawn on the horizon (render/landmarks.ts). The camera's far
    * plane cannot reach them, so they are sky furniture, not scene meshes. `procedural` names a builder in
-   * src/render/landmarks/procedural.ts.
+   * render/landmarks/procedural.ts.
    */
   skyline?: { name: string; lat: number; lon: number; procedural: string; heightM: number; bearing?: number; boost?: number; hx?: number; hz?: number }[]
   /**
    * Overrides for the footprint-form scan that flags buildings the slot kit cannot express
-   * (`src/city/ring-forms.ts`, run by the bake, LADDER §3c treatment 4+). Absent means the defaults, which
+   * (`lib/city-model/buildings/ring-forms.ts`, run by the bake, LADDER §3c treatment 4+). Absent means the defaults, which
    * are the numbers the hills sweep of 621 downtown buildings was run with.
    *
    * These are per-city and not constants for a measured reason: OSM's REPRESENTATION of a curve varies far

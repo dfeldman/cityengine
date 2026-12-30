@@ -115,7 +115,7 @@ using namespace godot;
 
 // TODO(ride): FrameIn world inputs are neutral: leader (traffic.heldBy), wall (traffic.solidAt), usualRoom 7.5 (city.clearBehind), through 0 (trees.canopyAlong),
 //   vaultH (passage / tunnel headroom), surfaceOf (null: the edge's own surface), power a constant (controls.ts LocalControls watts), no trainer grade request.
-// TODO(tours): tour mode (src/game/tour.ts, src/city/*/tours.ts) is not ported; the platform's hands-off rider has no tour (game.ts `deliveries = !opts.tour`): its destinations are the deliveries (game/deliveries.hpp). DONE 2026-12-22: tour_route, engine/app/tours.cpp.
+// TODO(tours): tour mode (game/tour.ts, city/*/tours.ts) is not ported; the platform's hands-off rider has no tour (game.ts `deliveries = !opts.tour`): its destinations are the deliveries (game/deliveries.hpp). DONE 2026-12-22: tour_route, engine/app/tours.cpp.
 // TODO(city.ts): tiles carry what city_port.cpp carries (buildings + a plain ground grid); see its TODO list.
 // TODO(streaming): the whole region's tile JSON is read at start (CityData::load is one-shot), only the meshes are streamed.
 // TODO(rider): placeholder capsule + box, no pedalling / steer animation. (The lean sign is checked: rider.ts:515 `lean` negative to the right, body rolled about Forward = +z in the TS frame, which the one root flip F carries over; the same numeric Basis(Z, lean) here.)

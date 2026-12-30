@@ -4,8 +4,8 @@
  *
  * Leaves: wholeBox, ways, nodes, relations, copyright, timestamp, campusWays, authored.
  */
-import { Projection } from '../../../../src/city/geo.ts'
-import { region } from '../../../../src/city/region.ts'
+import { Projection } from '../../city-model/geo.ts'
+import { region } from '../../city-model/region.ts'
 import { detailBboxOf } from '../place.ts'
 import { bbox, overpassBox, overpassDetail, sameBox } from '../osm-fetch.ts'
 import type { Given, State } from './state.ts'
@@ -64,7 +64,7 @@ export async function pass(s: State, given: Given): Promise<void> {
     return [] as OsmWay[]
   })
   console.log(`  ${s.campusWays.length} hospital / university / college / school grounds`)
-  // the region's own AUTHORED ways (src/city/sf/bridges.ts: the Bay Bridge Bikeway), joined to the real junctions
+  // the region's own AUTHORED ways (lib/city-model/streets/bridges-sf.ts: the Bay Bridge Bikeway), joined to the real junctions
   // they name, their heights their own (kept aside here, put back by lib/bake/bridge-models.ts)
   s.authored = authoredWays(fixes<AuthoredWays>('authored-ways'), spec.region ?? spec.id, spec.centre, s.ways, (() => {
     // (padded a little: the OSM fetched over `wholeBox` can carry a way's end just past it, and those were always kept)

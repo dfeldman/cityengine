@@ -5,9 +5,9 @@
  * Takes: proj, tx0, tz0, cols, rows, fx0, fz0, fcols, frows, ground, fineGround, terrain, terrainFine, blockTiles, fineTiles,
  *   quayDetail, shipped, earlyRamps, pkg.
  */
-import { Projection } from '../../../../src/city/geo.ts'
-import { TILE } from '../../../../src/city/tiles.ts'
-import { GroundModel } from '../../../../src/map/ground.ts'
+import { Projection } from '../../city-model/geo.ts'
+import { TILE } from '../../city-model/tiles/tiles.ts'
+import { GroundModel } from '../../city-model/ground/ground.ts'
 import { FINE_STEP, STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'
 import { layBikeRamps } from '../bike-ramps.ts'
@@ -17,7 +17,7 @@ export function pass(s: State, given: Given): void {
   // places where the lidar took something with no big footprint for ground: within r metres it goes back to what is round it
   const surveyMistakes = fixes<{ lat: number; lon: number; r: number }[]>('survey-mistakes') ?? []
   if (!s.earlyRamps) {
-    // the declared bike ramps beside bridgeheads' stairs (src/city/bike-ramps.ts; `--rides` lays them again without a bake)
+    // the declared bike ramps beside bridgeheads' stairs (city/bike-ramps.ts; `--rides` lays them again without a bake)
     const pj = new Projection(s.pkg.origin), r = layBikeRamps(s.pkg.edges, fixes('bike-ramps') ?? [], (lat, lon) => pj.toLocal({ lat, lon }))
     for (const t of r.log) console.log(`  bike ramp: ${t}`)
   }

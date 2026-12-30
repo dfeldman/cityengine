@@ -8,7 +8,7 @@
  */
 import { frame, rect, type Frame, type GardenPlan, type LL } from './plan.ts'
 import { OUTLINES } from './vincennes-outlines.ts'
-import type { TreeForm } from '../../../src/city/tree-forms.ts'
+import type { TreeForm } from '../../lib/city-model/plants/tree-forms.ts'
 
 // ---- tunables
 /** the Vallée des fleurs' gardens (Iris, Tulipes, Dahlias): parallel beds along the garden's axis, a grass walk between */

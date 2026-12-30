@@ -1,7 +1,7 @@
 """The lists of landmarks (public/landmarks/<region>.json and the files they include) as the game reads them, for the tests.
 
 An entry names a building of OpenStreetMap (`osm`), or stands at a point (`lat`, `lon`) or on another building (`on`). It has a model of its
-own (`procedural`), or dresses the building otherwise (`restyle`). The rules are those of src/render/landmarks.ts (entryKind, packedIds,
+own (`procedural`), or dresses the building otherwise (`restyle`). The rules are those of render/landmarks.ts (entryKind, packedIds,
 claims), told again here: a test does not share the code it tests."""
 import json, math, os
 
@@ -93,7 +93,7 @@ def places(region):
 
 
 def metres(origin, at):
-    """x and z on the map; src/city/geo.ts"""
+    """x and z on the map; lib/city-model/geo.ts"""
     k = math.pi / 180 * 6378137
     return (at[1] - origin["lon"]) * k * math.cos(math.radians(origin["lat"])), (at[0] - origin["lat"]) * k
 

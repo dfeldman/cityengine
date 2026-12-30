@@ -4,7 +4,7 @@
  * Takes: proj.
  * Leaves: walls.
  */
-import { type CityPackage, packPoints } from '../../../../src/city/package.ts'
+import { type CityPackage, packPoints } from '../../city-model/package.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import type { Given, State } from '../city/state.ts'
 import { wallsQuery } from '../osm-queries.ts'

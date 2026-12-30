@@ -1,5 +1,5 @@
 /** Railways on decks: chains of pieces, straight between their piers, lifted clear of what is under them. */
-import { type PackedRail, unpackPoints } from '../../../src/city/package.ts'
+import { type PackedRail, unpackPoints } from '../city-model/package.ts'
 import { type Line, sampleLine } from './rail-beds.ts'
 import type { Pt, StreetLine } from './rails-over-streets.ts'
 

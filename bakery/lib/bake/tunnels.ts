@@ -1,6 +1,6 @@
 /** Bored tunnels of streets: the line under the ground, the trench at the mouths. */
-import { StreetGrade } from '../../../src/city/grade.ts'
-import { unpackPoints } from '../../../src/city/package.ts'
+import { StreetGrade } from '../city-model/ground/grade.ts'
+import { unpackPoints } from '../city-model/package.ts'
 
 export interface TunnelEdge {
   id: number

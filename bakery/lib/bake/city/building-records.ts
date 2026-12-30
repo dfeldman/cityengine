@@ -5,10 +5,10 @@
  * Takes: relations, proj, outlines, parts, ownerOf, recordOf.
  * Leaves: reg, classify, ringOfWay, withLevels, tallest, inferredCount, audit.
  */
-import { classifierFor } from '../../../../src/city/building-types.ts'
-import { region } from '../../../../src/city/region.ts'
-import { districtOf } from '../../../../src/city/sf/btype.ts'
-import getBuildingParamsFromOSMTags from '../../../../src/vendor/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
+import { classifierFor } from '../../city-model/buildings/building-types.ts'
+import { region } from '../../city-model/region.ts'
+import { districtOf } from '../../city-model/buildings/btype-sf.ts'
+import getBuildingParamsFromOSMTags from '../../city-model/buildings/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
 import type { Given, State } from './state.ts'
 import { type OsmWay, outerRings } from '../osm-answers.ts'
 import { NeighbourGrid, type TaggedNeighbour, centroid, hasHeightTag, inferLevels, taggedLevels } from '../storeys.ts'

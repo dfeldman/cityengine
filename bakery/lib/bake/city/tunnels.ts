@@ -4,8 +4,8 @@
  * Takes: proj, bandAt, streetRegion, kept, fx0, fz0, fcols, frows, fineGround, zones, groundAt.
  * Leaves: lidSlabsOut.
  */
-import { inRing as inRingTT } from '../../../../src/city/terrain-tweaks.ts'
-import { zonesAt } from '../../../../src/map/zones.ts'
+import { inRing as inRingTT } from '../../city-model/ground/terrain-tweaks.ts'
+import { zonesAt } from '../../city-model/zones.ts'
 import { sampleGridF } from '../relief.ts'
 import { FINE_STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'

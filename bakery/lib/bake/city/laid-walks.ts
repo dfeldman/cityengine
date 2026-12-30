@@ -4,8 +4,8 @@
  *
  * Takes: proj, streetRegion, kept, buildings, inRing, groundAt.
  */
-import { modelLevelAt, onLevels } from '../../../../src/city/model-walks.ts'
-import { unpackPoints } from '../../../../src/city/package.ts'
+import { modelLevelAt, onLevels } from '../../city-model/streets/model-walks.ts'
+import { unpackPoints } from '../../city-model/package.ts'
 import type { Given, State } from './state.ts'
 import { openElevatedWalks } from '../elevated-walks.ts'
 

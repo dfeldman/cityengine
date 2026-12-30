@@ -4,9 +4,9 @@
  * Takes: proj, reg, ext, withLevels, buildings.
  * Leaves: fringe.
  */
-import { chooseStyle } from '../../../../src/city/facade.ts'
-import { packPoints } from '../../../../src/city/package.ts'
-import getBuildingParamsFromOSMTags from '../../../../src/vendor/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
+import { chooseStyle } from '../../city-model/buildings/facade.ts'
+import { packPoints } from '../../city-model/package.ts'
+import getBuildingParamsFromOSMTags from '../../city-model/buildings/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
 import { detailBboxOf, detailOf } from '../place.ts'
 import { roofFor, styleFor } from '../building-tags.ts'
 import { area, ccw, centroidOf } from '../rings.ts'

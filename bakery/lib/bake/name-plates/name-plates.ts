@@ -4,7 +4,7 @@
  * Takes: kept, named.
  * Leaves: landmarks.
  */
-import { frontageOf, totemPoint } from '../../../../src/city/landmark-place.ts'
+import { frontageOf, totemPoint } from '../../city-model/places/landmark-place.ts'
 import { centroidOf } from '../rings.ts'
 import type { Given, State } from '../city/state.ts'
 import { landmarkKind, score } from '../landmark-rank.ts'

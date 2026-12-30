@@ -4,7 +4,7 @@
  * Takes: streetRegion, areas, tx0, tz0, cols, rows, ground, datumRaw, seaLevel.
  * Leaves: wetAreas, waterBodies, groundAt.
  */
-import { unpackPoints, waterLevels } from '../../../../src/city/package.ts'
+import { unpackPoints, waterLevels } from '../../city-model/package.ts'
 import { sampleGrid } from '../relief.ts'
 import { area } from '../rings.ts'
 import { STEP } from '../sizes.ts'

@@ -4,8 +4,8 @@
  * Takes: proj, fx0, fz0, fcols, frows.
  * Leaves: zones, blockTiles, fineTiles.
  */
-import { TILE } from '../../../../src/city/tiles.ts'
-import { zoneTouchesRect } from '../../../../src/map/zones.ts'
+import { TILE } from '../../city-model/tiles/tiles.ts'
+import { zoneTouchesRect } from '../../city-model/zones.ts'
 import { loadZones } from '../hand-files.ts'
 import { FINE_STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'

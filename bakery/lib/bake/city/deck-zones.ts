@@ -6,9 +6,9 @@
  *   terrainFine, blockTiles, fineTiles, quayDetail, shipped.
  * Leaves: deckZones.
  */
-import { StreetGrade } from '../../../../src/city/grade.ts'
-import { TILE } from '../../../../src/city/tiles.ts'
-import { GroundModel } from '../../../../src/map/ground.ts'
+import { StreetGrade } from '../../city-model/ground/grade.ts'
+import { TILE } from '../../city-model/tiles/tiles.ts'
+import { GroundModel } from '../../city-model/ground/ground.ts'
 import { sampleGridF } from '../relief.ts'
 import { FINE_STEP, STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'

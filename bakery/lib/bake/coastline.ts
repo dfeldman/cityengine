@@ -1,6 +1,6 @@
 /** Closes the pieces of coastline to the polygons of the sea. */
-import type { Projection } from '../../../src/city/geo.ts'
-import { packPoints, unpackPoints } from '../../../src/city/package.ts'
+import type { Projection } from '../city-model/geo.ts'
+import { packPoints, unpackPoints } from '../city-model/package.ts'
 import { DEBUG } from './sizes.ts'
 import type { Bbox, LatLon, OsmWay } from './osm-answers.ts'
 

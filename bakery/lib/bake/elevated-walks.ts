@@ -9,7 +9,7 @@
  *  - the walk's own unlifted ways beyond the viaduct are held up to an envelope that falls from the deck at RAMP_FALL
  *    per metre along the walk, so it comes down as a ramp, not a cliff.
  */
-import { unpackPoints } from '../../../src/city/package.ts'
+import { unpackPoints } from '../city-model/package.ts'
 
 /** how fast the walk may come down off its viaduct, metres per metre (a gentle ramp a bike rolls down) */
 const RAMP_FALL = 0.06

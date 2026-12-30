@@ -2,9 +2,9 @@
  * The bake's gardens: OSM's hedges, flower beds and tree rows, and the plans traced from the aerial photographs (./city-*.ts),
  * made into the package's PackedGarden and the rows of trees that go with it.
  */
-import { type PackedGarden, packPoints } from '../../../src/city/package.ts'
-import { inside } from '../../../src/city/park-planting.ts'
-import type { TreeForm } from '../../../src/city/tree-forms.ts'
+import { type PackedGarden, packPoints } from '../city-model/package.ts'
+import { inside } from '../city-model/plants/park-planting.ts'
+import type { TreeForm } from '../city-model/plants/tree-forms.ts'
 import type { GardenPlan, LL } from './garden-plan.ts'
 
 type Local = { x: number; z: number }

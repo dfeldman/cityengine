@@ -14,7 +14,7 @@ export async function pass(s: State, given: Given): Promise<void> {
   const { spec, params, fixes } = given
   /*
    * The ways over a MODELLED bridge take the model's deck heights, and the chain off each end of it is regraded to
-   * meet them (src/city/bridge-decks.ts, lib/bake/bridge-models.ts): the Golden Gate's roadway and sidewalks, both
+   * meet them (lib/city-model/streets/bridge-decks.ts, lib/bake/bridge-models.ts): the Golden Gate's roadway and sidewalks, both
    * decks of the Bay Bridge and the ramps on Rincon Hill. Before the cuts are carved: a deck that comes out of a
    * hill below the ground (the Bay Bridge's lower roadway, east of the Yerba Buena tunnel) is a `cut`, and the
    * ground is brought down to it. What it changed is kept (`decks-undo.json`), for `--decks`.

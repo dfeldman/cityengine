@@ -1,5 +1,5 @@
 /** Underpasses: a street that dips under others gets its trench, and those above it a lid to run on. */
-import { unpackPoints } from '../../../src/city/package.ts'
+import { unpackPoints } from '../city-model/package.ts'
 import { GAP_NODE_BASE, SINK_STUB } from './tunnel-mouths.ts'
 import { type P, type TunnelEdge, lengths, nearest, nearestPoint } from './tunnels.ts'
 

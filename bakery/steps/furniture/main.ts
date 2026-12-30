@@ -1,7 +1,7 @@
 /** Places the street furniture beside the streets as they were laid. */
 import { reader, write } from '../../lib/job.ts'
-import type { PackedEdge } from '../../../src/city/package.ts'
-import { region } from '../../../src/city/region.ts'
+import type { PackedEdge } from '../../lib/city-model/package.ts'
+import { region } from '../../lib/city-model/region.ts'
 import type { State } from '../../lib/bake/city/state.ts'
 import { readList } from '../../lib/bake/exact.ts'
 import { cityOf, HANDED, LISTS, partText } from '../../lib/bake/parts.ts'

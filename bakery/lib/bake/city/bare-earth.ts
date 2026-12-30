@@ -5,8 +5,8 @@
  * Takes: areas, tx0, tz0, cols, rows, fx0, fz0, fcols, frows, heights, fine.
  * Leaves: inRing, wetMask, wetIndex, fineWet, ground, fineGround.
  */
-import { unpackPoints } from '../../../../src/city/package.ts'
-import { waterLookup } from '../../../../src/render/watermask.ts'
+import { unpackPoints } from '../../city-model/package.ts'
+import { waterLookup } from '../../city-model/ground/watermask.ts'
 import { bareEarth, bareEarthF } from '../relief.ts'
 import { FINE_STEP, STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'

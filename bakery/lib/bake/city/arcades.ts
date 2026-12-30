@@ -3,7 +3,7 @@
  *
  * Takes: kept, buildings.
  */
-import { cutArcadeStrips } from '../../../../src/city/arcade-cut.ts'
+import { cutArcadeStrips } from '../../city-model/buildings/arcade-cut.ts'
 import type { Given, State } from './state.ts'
 
 export function pass(s: State, _given: Given): void {

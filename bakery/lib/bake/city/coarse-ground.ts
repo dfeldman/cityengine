@@ -4,7 +4,7 @@
  * Takes: proj, tx0, tz0, cols, rows, fx0, fz0, fcols, frows, inFineGrid, ground, fineGround, datumRaw, shoreRaw.
  * Leaves: seaLevel, terrain, terrainFine.
  */
-import { zonesAt } from '../../../../src/map/zones.ts'
+import { zonesAt } from '../../city-model/zones.ts'
 import { loadZones } from '../hand-files.ts'
 import { sampleGridF } from '../relief.ts'
 import { COARSE_ZOOM, FINE_STEP, FINE_ZOOM, STEP } from '../sizes.ts'

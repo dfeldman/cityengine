@@ -1,5 +1,5 @@
 /** Walls at the edges of the zones with authored levels (deck-zones.ts), and which of two for the same edge stays. */
-import type { QuayWall } from '../../../src/city/package.ts'
+import type { QuayWall } from '../city-model/package.ts'
 
 /** wall pieces from two rings (or a river wall and a level wall) along the same line z-fight: keep the first within DZ_WALL_SAME */
 const DZ_WALL_SAME = 1.0

@@ -3,9 +3,9 @@
  *
  * Takes: proj, kept, areas, gardenRows, gardenClears, garden.
  */
-import { unpackPoints } from '../../../../src/city/package.ts'
-import { inside } from '../../../../src/city/park-planting.ts'
-import { formCode } from '../../../../src/city/tree-forms.ts'
+import { unpackPoints } from '../../city-model/package.ts'
+import { inside } from '../../city-model/plants/park-planting.ts'
+import { formCode } from '../../city-model/plants/tree-forms.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import type { Given, State } from '../city/state.ts'
 import { detailTest } from '../detail-regions.ts'

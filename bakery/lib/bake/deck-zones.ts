@@ -18,7 +18,7 @@
  * Heights in the bake are NGF − datum (the CitySpec datum, or the one the bake took). Full bake only for ground, walls and laid
  * routes; `bake --rides` re-pins and re-grades only (DECK_ZONES=0 off).
  */
-import type { PackedEdge, QuayWall } from '../../../src/city/package.ts'
+import type { PackedEdge, QuayWall } from '../city-model/package.ts'
 import { alignWallLine } from './wall-align.ts'
 
 export const DZ_FADE = 12, DZ_WALL_STEP = 2, DZ_WALL_PROBE = 1.2, DZ_WALL_MIN = 0.8, DZ_WALL_CAP = 0.5, DZ_DROP_FRAC = 0.5

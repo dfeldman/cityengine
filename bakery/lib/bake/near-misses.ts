@@ -11,7 +11,7 @@
  * node inserted into it at the nearest point — by extending the dangling way to the join. Layers are
  * respected: a path does not join a bridge above it or a tunnel below it.
  */
-import type { LatLon } from '../../../src/city/geo.ts'
+import type { LatLon } from '../city-model/geo.ts'
 
 interface GapWay {
   id: number

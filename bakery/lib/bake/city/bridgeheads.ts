@@ -3,7 +3,7 @@
  *
  * Takes: bandAt, kept, lowKeys, quayNodeKey, plateWays, plateEnds.
  */
-import { type PackedEdge, unpackPoints } from '../../../../src/city/package.ts'
+import { type PackedEdge, unpackPoints } from '../../city-model/package.ts'
 import { named } from '../named.ts'
 import { DEBUG, JUNCTION_R, PLATE_FREEWAY, PLATE_MIN_ROADS } from '../sizes.ts'
 import type { Given, State } from './state.ts'

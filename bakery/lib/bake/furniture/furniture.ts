@@ -4,9 +4,9 @@
  * Takes: ways, proj, reg, kept, roundabouts, areas, waterBodies.
  * Leaves: furniture.
  */
-import { Carriageways } from '../../../../src/city/carriageways.ts'
-import type { PackedFurniture } from '../../../../src/city/package.ts'
-import { cityParkMask } from '../../../../src/city/park-area.ts'
+import { Carriageways } from '../../city-model/streets/carriageways.ts'
+import type { PackedFurniture } from '../../city-model/package.ts'
+import { cityParkMask } from '../../city-model/plants/park-area.ts'
 import { landmarkClaims, landmarkSpots } from '../hand-files.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import { PARK_RING_M2 } from '../park-rings.ts'

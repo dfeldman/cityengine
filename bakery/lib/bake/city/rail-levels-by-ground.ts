@@ -5,8 +5,8 @@
  * Takes: proj, streetRegion, kept, buildings, rails, sunkRails, buriedRails, tx0, tz0, cols, rows, fx0, fz0, fcols, frows,
  *   ground, fineGround, terrain, terrainFine, blockTiles, fineTiles, quayDetail, shipped, groundFine, decks.
  */
-import { TILE } from '../../../../src/city/tiles.ts'
-import { GroundModel } from '../../../../src/map/ground.ts'
+import { TILE } from '../../city-model/tiles/tiles.ts'
+import { GroundModel } from '../../city-model/ground/ground.ts'
 import { FINE_STEP, STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'
 import { bedPosts, roofedBy } from '../rail-beds.ts'

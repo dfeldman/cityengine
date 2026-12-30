@@ -3,7 +3,7 @@
  *
  * Takes: buildings, raisedOutlines.
  */
-import { type PackedBuilding, unpackPoints } from '../../../../src/city/package.ts'
+import { type PackedBuilding, unpackPoints } from '../../city-model/package.ts'
 import { pointInRing } from '../rings.ts'
 import type { Given, State } from './state.ts'
 

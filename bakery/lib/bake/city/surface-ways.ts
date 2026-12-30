@@ -4,7 +4,7 @@
  *
  * Takes: bandAny, kept, underground, shipped.
  */
-import { packPoints, unpackPoints } from '../../../../src/city/package.ts'
+import { packPoints, unpackPoints } from '../../city-model/package.ts'
 import type { Given, State } from './state.ts'
 import { meetDecks } from '../deck-meetings.ts'
 

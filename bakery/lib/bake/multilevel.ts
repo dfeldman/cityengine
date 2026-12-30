@@ -19,7 +19,7 @@
  * It eases into the map over the band's own edge (ML_EASE m) and is persisted nowhere (MULTILEVEL=0 turns it off).
  * Code frame: x east, z north, metres; heights in bake metres.
  */
-import { type PackedArea, type PackedEdge, type PackedRail, onSurface } from '../../../src/city/package.ts'
+import { type PackedArea, type PackedEdge, type PackedRail, onSurface } from '../city-model/package.ts'
 
 /** the membrane's length scale along a way (m): how far a held height (a deck end) reaches into the street beside it */
 const ML_SMOOTH = 9

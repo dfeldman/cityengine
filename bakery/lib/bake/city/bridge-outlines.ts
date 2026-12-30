@@ -4,7 +4,7 @@
  *
  * Takes: proj, lidSlabsOut, pkg.
  */
-import { type CityPackage, packPoints, unpackPoints } from '../../../../src/city/package.ts'
+import { type CityPackage, packPoints, unpackPoints } from '../../city-model/package.ts'
 import { overpassBox } from '../osm-fetch.ts'
 import type { Given, State } from './state.ts'
 import { outerRings } from '../osm-answers.ts'

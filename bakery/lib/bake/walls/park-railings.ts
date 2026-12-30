@@ -3,7 +3,7 @@
  *
  * Takes: proj, areas, walls.
  */
-import { packPoints, unpackPoints } from '../../../../src/city/package.ts'
+import { packPoints, unpackPoints } from '../../city-model/package.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import { area } from '../rings.ts'
 import type { Given, State } from '../city/state.ts'

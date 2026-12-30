@@ -1,6 +1,6 @@
 /** Finds the walls and railings of the map, and opens the quay walls where a road goes through. */
 import { reader, write } from '../../lib/job.ts'
-import type { QuayWall } from '../../../src/city/package.ts'
+import type { QuayWall } from '../../lib/city-model/package.ts'
 import { cityOf, HANDED, LISTS, partText, readPart } from '../../lib/bake/parts.ts'
 import { KIT } from '../../lib/bake/walls/passes.ts'
 import { placeIn } from '../../lib/bake/place.ts'

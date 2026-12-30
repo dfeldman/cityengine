@@ -6,8 +6,8 @@ import { readList } from '../../lib/bake/exact.ts'
 import { groundOf, heightOver } from '../../lib/bake/ground.ts'
 import { cityOf } from '../../lib/bake/parts.ts'
 import { cutCity, stampOf, TILE_LISTS } from '../../lib/bake/tiles.ts'
-import type { CityPackage } from '../../../src/city/package.ts'
-import type { LocalZone } from '../../../src/map/zones.ts'
+import type { CityPackage } from '../../lib/city-model/package.ts'
+import type { LocalZone } from '../../lib/city-model/zones.ts'
 import { writeV3 } from '../../lib/bake/tile-writer.ts'
 
 const read = reader('package', 'named-places', 'plants', 'walls', 'furniture', 'name-plates', 'sports-grounds')

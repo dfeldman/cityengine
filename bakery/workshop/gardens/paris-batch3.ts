@@ -3,7 +3,7 @@
  * (tools/ortho.ts) read off the photograph's own pixels: each plan names the frame it read, its centre and metres a pixel, and `pix` turns [x, y] on that picture into lat/lon. North is up on all of them.
  * The register's trees are real and stay; OSM's lawns, water and pitches stay. These parks have no parterre forced on them: Choisy, Le Gall, Saint-Lambert and the Chapeau Rouge are 1930s formal gardens and their
  * plans are what they say; Kellermann, the Temple, Éole and Lenglen are read by their walks and shrubs. What a plan can't say (kiosks, rock, a fountain's wall, an artist's rocks on legs) is a landmark entry in
- * public/landmarks/paris/batch3.json (src/render/landmarks/paris/batch3/parks.ts). The Square Louise-Michel's stonework is sacreCoeurTerraces's: here only its flowers and shrubs.
+ * public/landmarks/paris/batch3.json (render/landmarks/paris/batch3/parks.ts). The Square Louise-Michel's stonework is sacreCoeurTerraces's: here only its flowers and shrubs.
  */
 import { closed, type GardenPlan, type LL } from './plan.ts'
 import { blob, clump, grid, merge, strip, walkside } from './paris-parks.ts'

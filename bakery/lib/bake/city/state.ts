@@ -3,14 +3,14 @@
  * Every pass says on top what it takes and leaves; each step's passes.ts has the same as a table, which is checked before anything runs.
  * A field that a pass has not left yet is not there at all. Lists share their objects: a street in `kept` is the one in `edges`.
  */
-import type { Classifier } from '../../../../src/city/building-types.ts'
-import type { Projection } from '../../../../src/city/geo.ts'
-import type { CityPackage, PackedArea, PackedBuilding, PackedCourt, PackedEdge, PackedFringe, PackedFurniture, PackedLandmark, PackedRail, QuayWall } from '../../../../src/city/package.ts'
-import type { Planting } from '../../../../src/city/plantings.ts'
-import type { Region } from '../../../../src/city/region.ts'
-import type { PackedTerrain } from '../../../../src/city/terrain.ts'
-import type { GroundModel } from '../../../../src/map/ground.ts'
-import type { LocalZone } from '../../../../src/map/zones.ts'
+import type { Classifier } from '../../city-model/buildings/building-types.ts'
+import type { Projection } from '../../city-model/geo.ts'
+import type { CityPackage, PackedArea, PackedBuilding, PackedCourt, PackedEdge, PackedFringe, PackedFurniture, PackedLandmark, PackedRail, QuayWall } from '../../city-model/package.ts'
+import type { Planting } from '../../city-model/plants/plantings.ts'
+import type { Region } from '../../city-model/region.ts'
+import type { PackedTerrain } from '../../city-model/ground/terrain.ts'
+import type { GroundModel } from '../../city-model/ground/ground.ts'
+import type { LocalZone } from '../../city-model/zones.ts'
 import type { lambert } from '../cog.ts'
 import type { Baked } from '../parts.ts'
 import type { bridgeHeights } from '../bridges.ts'

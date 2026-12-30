@@ -4,7 +4,7 @@
  *
  * Takes: kept, groundFine.
  */
-import type { PackedEdge } from '../../../../src/city/package.ts'
+import type { PackedEdge } from '../../city-model/package.ts'
 import { DEBUG } from '../sizes.ts'
 import type { Given, State } from './state.ts'
 

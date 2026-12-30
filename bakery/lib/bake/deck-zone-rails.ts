@@ -1,5 +1,5 @@
 /** Railways in the zones with authored levels (deck-zones.ts). */
-import type { PackedEdge, PackedRail } from '../../../src/city/package.ts'
+import type { PackedEdge, PackedRail } from '../city-model/package.ts'
 import { DZ_RAIL_ABOVE, DZ_RAIL_EASE, DeckZone, nearOnRing, r2, usable } from './deck-zones.ts'
 import { deckChains } from './rail-viaducts.ts'
 

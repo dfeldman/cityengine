@@ -4,7 +4,7 @@
  *
  * Takes: kept.
  */
-import { unpackPoints } from '../../../../src/city/package.ts'
+import { unpackPoints } from '../../city-model/package.ts'
 import type { Given, State } from './state.ts'
 
 export function pass(s: State, _given: Given): void {

@@ -4,7 +4,7 @@
  *
  * Takes: bandAt, streetRegion, kept, fx0, fz0, fcols, frows, wetIndex, fineGround, shelfPosts.
  */
-import { unpackPoints } from '../../../../src/city/package.ts'
+import { unpackPoints } from '../../city-model/package.ts'
 import { named } from '../named.ts'
 import { sampleGridF } from '../relief.ts'
 import { FINE_STEP } from '../sizes.ts'

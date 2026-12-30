@@ -8,8 +8,8 @@
  * All little-endian. The blocks are what the tiles get; `heightOver` asks them, and the coarse grid as the game gets it (whole dm)
  * where there is no block, as GroundModel.heightAt of the bake does: the same class over the same numbers.
  */
-import { Terrain, type PackedTerrain, type TileTerrain } from '../../../src/city/terrain.ts'
-import type { GroundModel } from '../../../src/map/ground.ts'
+import { Terrain, type PackedTerrain, type TileTerrain } from '../city-model/ground/terrain.ts'
+import type { GroundModel } from '../city-model/ground/ground.ts'
 import { exactText } from './exact.ts'
 
 export interface Ground { coarse: PackedTerrain; blocks: Map<string, TileTerrain>; tile: number }

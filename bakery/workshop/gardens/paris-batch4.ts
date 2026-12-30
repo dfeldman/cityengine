@@ -6,7 +6,7 @@
  * Jardin d'Agronomie Tropicale (x 9850) fall outside the world: the box ends at x 5715, and past its 700 m fringe nothing is baked. Lac Daumesnil, at x 5650–6330, is inside that fringe, and the water, islands and paths are there. Jardin Nelson-Mandela takes
  * one of the two places.
  *
- * What a plan can't say (the Grande Cascade, the temple, the chalet, the Tour aux Figures, the château) is a landmark entry in public/landmarks/paris/batch4.json (src/render/landmarks/paris/batch4/).
+ * What a plan can't say (the Grande Cascade, the temple, the chalet, the Tour aux Figures, the château) is a landmark entry in public/landmarks/paris/batch4.json (render/landmarks/paris/batch4/).
  */
 import { closed, frame, type GardenPlan, type LL } from './plan.ts'
 import { blob, clump, grid, merge, strip, walkside } from './paris-parks.ts'

@@ -5,7 +5,7 @@
  * package's datum; the offset NGF → package is measured in the zone itself, from at-grade roads matched to sol 0 lines.
  * Pure functions; the bake (the bake) fetches the BD TOPO pages (cached by fetchBdTopo) and calls them. Nothing is persisted.
  */
-import { type PackedBuilding, type PackedEdge, unpackPoints } from '../../../src/city/package.ts'
+import { type PackedBuilding, type PackedEdge, unpackPoints } from '../city-model/package.ts'
 import { type BtSeg, type SegIndex, btMatchEdge, btSol } from './survey-roads.ts'
 
 /** a matched vertex more than this off the median of the edge's other matches is a bad match (another level's line) */

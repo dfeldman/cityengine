@@ -4,8 +4,8 @@
  *
  * Takes: ways, relations, proj, kept, wetAreas, seaLevel, groundAt.
  */
-import { unpackPoints } from '../../../../src/city/package.ts'
-import { waterLookup } from '../../../../src/render/watermask.ts'
+import { unpackPoints } from '../../city-model/package.ts'
+import { waterLookup } from '../../city-model/ground/watermask.ts'
 import type { Given, State } from './state.ts'
 import { extendFootBridges, liftWalksOffTheSea, rampFootBridgeEnds } from '../foot-bridges.ts'
 import { outerRings } from '../osm-answers.ts'

@@ -4,7 +4,7 @@
  * Takes: proj, streetRegion, areaWays.
  * Leaves: sportsCourts.
  */
-import { COURT_MAX_M2, courtEligible, courtSport, fitCourt, ringArea, tileCourts } from '../../../../src/city/sports.ts'
+import { COURT_MAX_M2, courtEligible, courtSport, fitCourt, ringArea, tileCourts } from '../../city-model/places/sports.ts'
 import { pointInRing } from '../rings.ts'
 import type { Given, State } from '../city/state.ts'
 
@@ -13,7 +13,7 @@ export function pass(s: State, given: Given): void {
   // red clay, though OSM gives no surface or another
   const clayPitches = new Set((fixes<{ ways: number[] }[]>('clay-courts') ?? []).flatMap((c) => c.ways))
   /*
-   * ---- THE SPORTS-PITCH KIT (BUGS.md #214, src/city/sports.ts, src/render/sports.ts)
+   * ---- THE SPORTS-PITCH KIT (BUGS.md #214, lib/city-model/places/sports.ts, render/sports.ts)
    *
    * 779 of the box's 1,421 sports areas are the same object — a flat rectangle with painted lines — so the
    * bake fits a correctly-proportioned court inside each eligible pitch and files it as a POINT. It has to

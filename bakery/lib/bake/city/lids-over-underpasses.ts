@@ -3,8 +3,8 @@
  *
  * Takes: lidRoadIds, lidDeckIds, proj, river, bandAt, bandAny, streetRegion, kept, groundFine, lidSlabsOut.
  */
-import { type PackedEdge, unpackPoints } from '../../../../src/city/package.ts'
-import { inRing as inRingTT } from '../../../../src/city/terrain-tweaks.ts'
+import { type PackedEdge, unpackPoints } from '../../city-model/package.ts'
+import { inRing as inRingTT } from '../../city-model/ground/terrain-tweaks.ts'
 import type { Given, State } from './state.ts'
 import { deckZoneRings } from '../deck-zone-rings.ts'
 import { btMatchEdge, btSegs, btSol, edgeIndex, fetchBdTopo, fillNoZ, segIndex } from '../survey-roads.ts'

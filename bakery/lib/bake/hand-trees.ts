@@ -1,7 +1,7 @@
 /** Reads the trees that a city plants by hand. */
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { type Planting, handTrees } from '../../../src/city/plantings.ts'
+import { type Planting, handTrees } from '../city-model/plants/plantings.ts'
 import { ROOT } from './root.ts'
 
 /** the trees a city plants by hand (data/trees/<city>.json: a tea garden's lanes), local metres */

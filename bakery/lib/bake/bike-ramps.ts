@@ -12,7 +12,7 @@
  * (along the quay wall, or a switchback). Its grade is the rise over that line's length; over `maxGrade` (default
  * RAMP_MAX_GRADE) the bake warns and lays it anyway, so add a via point or a hairpin until it fits.
  */
-import { type PackedEdge, packPoints } from '../../../src/city/package.ts'
+import { type PackedEdge, packPoints } from '../city-model/package.ts'
 
 interface BikeRampDecl {
   bridge: string

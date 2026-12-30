@@ -1,6 +1,6 @@
 /** From a building's tags to its style, its roof, its name plate and its shops. */
-import { type StyleId, style as styleOf } from '../../../src/city/facade.ts'
-import type { RoofShape } from '../../../src/city/package.ts'
+import { type StyleId, style as styleOf } from '../city-model/buildings/facade.ts'
+import type { RoofShape } from '../city-model/package.ts'
 import { landmarkKind, score } from './landmark-rank.ts'
 import { ROOF_RGB, roofKind } from './roof-materials.ts'
 

@@ -1,5 +1,5 @@
 /** The rings of the zones with authored levels, as lists of numbers in metres, and a test: is a point in one, close to one, or in the river's band? */
-import { inRing as inRingTT } from '../../../src/city/terrain-tweaks.ts'
+import { inRing as inRingTT } from '../city-model/ground/terrain-tweaks.ts'
 import { DZ_SINK_MARGIN } from './deck-zones.ts'
 
 

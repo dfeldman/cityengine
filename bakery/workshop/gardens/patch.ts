@@ -7,11 +7,11 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { Projection } from '../../../src/city/geo.ts'
+import { Projection } from '../../lib/city-model/geo.ts'
 import { CITIES, detailBboxOf } from '../cities.ts'
 import { gardenPartsQuery, overpassTiled } from '../overpass.ts'
 import { bakeGardens } from './index.ts'
-import { unpackPoints } from '../../../src/city/package.ts'
+import { unpackPoints } from '../../lib/city-model/package.ts'
 import { readPackage } from '../bake-files.ts'
 
 const id = process.argv[2] ?? 'paris-centre'
