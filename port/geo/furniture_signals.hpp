@@ -14,6 +14,8 @@ inline void visor(Piece& m, P3 o, double r, double depth, Mat c, Mat in) {
   const bool fine_ = m.near() && r > .06; const int n = fine_ ? 14 : m.near() ? 8 : 4; const double A = 128 * M_PI / 180, t = r * .045; const auto at = [&](int i, double q, double f) { const double a = -A + 2 * A * i / n, d = depth * (.42 + .58 * std::pow(std::max(0.0, std::cos(a * .62)), 1.2)); return o + P3{std::sin(a) * q, std::cos(a) * q - f * d * .06, f * d}; };
   for (int i = 0; i < n; i++) { const double a0 = -A + 2 * A * i / n, a1 = -A + 2 * A * (i + 1) / n; const P3 p{std::sin((a0 + a1) / 2), std::cos((a0 + a1) / 2), 0}; m.face(at(i, r, 0), at(i + 1, r, 0), at(i + 1, r, 1), at(i, r, 1), p, c); m.face(at(i, r - t, 0), at(i + 1, r - t, 0), at(i + 1, r - t, 1), at(i, r - t, 1), p * -1, in); if (fine_) m.face(at(i, r - t, 1), at(i + 1, r - t, 1), at(i + 1, r, 1), at(i, r, 1), {0, 0, 1}, c); }
 }
+/** for a street where one keeps left: the same the other way about */
+inline void mirrorX(Piece& m) { for (auto& v : m.v) { v.p[0] = -v.p[0]; v.n[0] = -v.n[0]; } for (size_t k = 0; k + 2 < m.i.size(); k += 3) std::swap(m.i[k + 1], m.i[k + 2]); }
 /** the glass of one light, dark, its small prisms the shader's */
 inline void glass(Piece& m, P3 o, double r, Mat q) { m.lathe(o, {0, 0, 1}, {{0, r}, {r * .058, r * .8}, {r * .102, r * .6}, {r * .134, r * .4}, {r * .16, 0}}, !m.near() ? 6 : r > .06 ? 20 : 10, q); }
 inline Mat lensOf(Piece& m, int i) { return i == 0 ? m.look(LENS, .23, .02, .018) : i == 1 ? m.look(LENS, .26, .13, .014) : m.look(LENS, .012, .14, .075); }
