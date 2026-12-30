@@ -31,8 +31,7 @@ class Diagram(unittest.TestCase):
             for x in {where[n][0] for n in boxes}:
                 ys = sorted(where[n][1] for n in boxes if where[n][0] == x)
                 self.assertTrue(all_apart(ys, 60), (name, ys))
-            text = diagram.page(e)
-            self.assertNotIn("[[", text.split("<script")[0])
+            text = diagram.draw(boxes, name)
             for chain in e.recipe["products"].values():
                 for s in chain:
                     self.assertIn(f">{s}</text>", text)
@@ -47,6 +46,27 @@ class Diagram(unittest.TestCase):
         self.assertIn("shared-textures", own["web-lists"]["takes"])
         self.assertEqual({n for n in first if first[n]["takes"]} & {*all.recipe("packs")["maps"], "shared"}, set())
         self.assertFalse({"packs", "packs-mini", "standard"} & set(first))
+
+    def test_passes_are_told(self):
+        """every pass of every map is in the tables as they are read here, with its note; every heading and field is known"""
+        all, (lanes, fields) = recipes.Recipes(), diagram.fields()
+        self.assertGreater(len(lanes), 5)
+        for name in all.names():
+            r = all.recipe(name)
+            for chain in r["products"].values():
+                for s in chain:
+                    if order := diagram.passes(all.params(all.step(s), r)):
+                        for p in diagram.closer(s, order, []):
+                            self.assertTrue(p["does"], (s, p["name"]))
+                            self.assertLessEqual({*p["takes"], *p["leaves"]}, set(fields), (s, p["name"]))
+        heads = recipes.without_notes(recipes.load(os.path.join(diagram.LIB, "city", "stages.json")))
+        self.assertLessEqual(set(heads), set(all.step("city")["params"]["passes"]["default"]))
+
+    def test_page(self):
+        text = diagram.page(engine.Engine(recipes.Recipes(), store.Store(), "packs", dry=True))
+        self.assertNotIn("[[DATA", text)
+        for word in ("paris-centre", "short-underpasses", "statue-models", "pack-lists"):
+            self.assertIn(word, text)
 
 
 def all_apart(ys, high):

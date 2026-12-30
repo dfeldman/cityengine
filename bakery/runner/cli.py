@@ -15,7 +15,7 @@
 
   bake publish BAKE --to FOLDER       lays packs and web files out, named by content, the lists of names last; FOLDER.tsv says how to send each
 
-  bake diagram MAP [--to FILE]        the steps and what each takes from which, as a page to look at
+  bake diagram [--to FILE]  how all files of the game are baked, as a page to look at: bakes, steps, passes      bake diagram MAP    of a test map
 
   bake python               lays out the Python packages of bakery/python.txt for the steps that use them
 
@@ -151,8 +151,8 @@ def main(args):
             return 0
         if word == "diagram":
             to = take(rest, "--to", True)
-            for m in maps(recipes, *rest):
-                path = to or f"bake-{m}.html"
+            for m in maps(recipes, *(rest or ["packs"])):
+                path = to or ("bake.html" if not rest else f"bake-{m}.html")
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(diagram.page(engines.Engine(recipes, store, m, dry=True)))
                 print(os.path.abspath(path))

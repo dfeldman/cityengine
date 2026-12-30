@@ -1,20 +1,21 @@
-"""The steps of a recipe and what each takes from which, as one page (diagram.html): `bake diagram MAP`.
+"""How the files of the game are baked, as one page (diagram.html): `bake diagram`. Three pictures, each a closer look at the one before:
+the bakes and which needs which; the steps of one bake; the passes of one step, with what they make and use.
 
-All of it comes from the recipe and the steps' step.json; nothing is run and nothing of a bake is needed. A box is a product with the
-steps that make it. Boxes stand in columns: each is to the right of all it reads. An arrow that says nothing new, because a longer way
-through other boxes leads there too, is not drawn; the list under the picture names every input. An input that a map may lack (`?`) is left
-out if this map has no file of it.
-
-A recipe that puts the files of others together (`packs`) gets those before it too, each as one box: the maps it names, and every recipe that
-makes a file which its steps take by the declarations of the game (port/data/files).
+All of it comes from the recipes, the steps' step.json, the declarations of the game (port/data/files) and, for the passes, the tables and
+the notes on top of the files in bakery/lib/bake. Nothing is run and nothing of a bake is needed. A box is a product with the steps that
+make it. Boxes stand in columns: each is to the right of all it reads. An arrow that says nothing new, because a longer way through other
+boxes leads there too, is not drawn; the details name every input. Boxes without any arrow stand in rows below. An input that a map may
+lack (`?`) is left out if this map has no file of it.
 """
-import glob, html, json, os, re
+import functools, glob, html, json, os, re
 
 import recipes as recipe_files
 
 WIDE, GAP, BETWEEN = 164, 52, 14    # px: a box, the room between columns, and between the boxes of one
 LINE, LETTER = 15, 6.1              # px: a line of small text, and about what a letter of it takes
 ROUNDS = 40
+ACROSS = 7                          # boxes without arrows in a row
+LIB = os.path.join(recipe_files.BAKERY, "lib", "bake")
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -38,17 +39,63 @@ def passes(params):
     return out
 
 
+read = functools.cache(recipe_files.load)   # (the lists of the sources are long, and asked for many times)
+
+
 def there(engine, kind, rest):
     """whether this map has any file of an input from outside; what cannot be looked up here counts as there"""
     if kind == "source":
         name, _, rest = rest.partition("/")
         all = os.path.join(recipe_files.BAKERY, "sources")
-        shot = recipe_files.load(os.path.join(all, name + ".json"))["use"]
+        shot = read(os.path.join(all, name + ".json"))["use"]
         fits = re.compile(glob.translate(rest.rstrip("?"), recursive=True, include_hidden=True, seps="/")).match
-        return any(map(fits, recipe_files.load(os.path.join(all, "trees", f"{name}@{shot}.json"))))
+        return any(map(fits, read(os.path.join(all, "trees", f"{name}@{shot}.json"))))
     if kind == "data":
         return bool(glob.glob(os.path.join(engine.repo, "port", "data", rest.rstrip("?")), recursive=True))
     return True
+
+
+def top(path):
+    """the note on top of a file of code, without the lines that the table of the passes has too"""
+    with open(path, encoding="utf-8") as f:
+        note = re.match(r"\s*/\*\*(.*?)\*/", f.read(), re.S)
+    text = re.sub(r"^ *\* ?", "", note[1], flags=re.M).strip() if note else ""
+    return " ".join(re.split(r"^(?:Takes|Leaves):", text, flags=re.M)[0].split())
+
+
+def fields():
+    """([lane], {field: [lane, what it is]}): what passes hand on, by the headings in state.ts"""
+    lanes, out = [], {}
+    with open(os.path.join(LIB, "city", "state.ts"), encoding="utf-8") as f:
+        text = f.read().split("export type State = {")[1].split("\n}")[0]
+    note = ""
+    for heading, said, field in re.findall(r"^  // -+ ([^\n]+)$|^  /\*\*(.*?)\*/|^  (\w+)\??:", text, re.M | re.S):
+        if heading:
+            lanes.append(heading)
+        elif said:
+            note = " ".join(re.sub(r"\n\s*\*", " ", said).split())
+        else:
+            out[field] = [len(lanes) - 1, note]    # (two fields in a row can share a note)
+    return lanes, out
+
+
+def table(step):
+    """{pass: {does, takes, leaves, after}} of a step that has passes"""
+    folder, out = os.path.join(LIB, step), {}
+    with open(os.path.join(folder, "passes.ts"), encoding="utf-8") as f:
+        text = f.read()
+    names = lambda t: re.findall(r"'([\w-]+)'", t or "")
+    for name, file, takes, leaves, after in re.findall(
+            r"^  '?([\w-]+)'?: \{\s*load: \(\) => import\('(.+?)'\),\s*takes: \[(.*?)\],\s*leaves: \[(.*?)\],(?:\s*after: \[(.*?)\],)?", text, re.M | re.S):
+        out[name] = {"name": name, "does": top(os.path.join(folder, file)), "takes": names(takes), "leaves": names(leaves), "after": names(after)}
+    return out
+
+
+def closer(step, order, usual):
+    """what the page says of each pass, in the order of the recipe"""
+    known, stages = table(step), os.path.join(LIB, step, "stages.json")
+    heads = recipe_files.without_notes(recipe_files.load(stages)) if os.path.exists(stages) else {}
+    return [{**known[p], "head": heads.get(p, ""), "added": p not in usual} for p in order]
 
 
 def boxes_of(engine):
@@ -60,7 +107,7 @@ def boxes_of(engine):
             step = steps(name)
             params = engine.recipes.params(step, recipe)
             own = {k: v for k, v in recipe.get("params", {}).get(name, {}).items() if k not in ("passes", "pass-changes")}
-            box["steps"].append({"name": name, "does": step["does"], "makes": step["writes"], "params": own, "passes": passes(params), "language": language(step)})
+            box["steps"].append({"name": name, "does": step["does"], "makes": step["writes"], "params": own, "passes": closer(name, passes(params), step.get("params", {}).get("passes", {}).get("default", [])) if params.get("passes") else [], "language": language(step)})
             for spec in engine.reads(step).values():
                 if wanted := recipe_files.of_products(spec):
                     for p, pattern in wanted:
@@ -126,8 +173,8 @@ def whole(name, recipe, inside):
     steps, tests = [s for b in inside.values() for s in b["steps"]], [t for b in inside.values() for t in b["tests"]]
     outside = {"source": sorted({p.split("/")[0] for b in inside.values() for p in b["outside"].get("source", [])})}
     folders = sorted({b["game"] for b in inside.values() if b["game"]})
-    return {"product": name, "recipe": True, "takes": {}, "outside": outside, "tests": tests, "game": ", ".join(folders), "inner": [[s["name"], s["does"]] for s in steps],
-            "steps": [{"name": name, "does": f"A bake of its own, with {len(steps)} step{'s' * (len(steps) > 1)}. Its diagram: bake diagram {name}", "makes": [], "params": {}, "passes": [], "language": ""}]}
+    return {"product": name, "recipe": True, "inside": inside, "takes": {}, "outside": outside, "tests": tests, "game": ", ".join(folders),
+            "steps": [{"name": name, "does": "", "makes": [], "params": {}, "passes": [], "language": ""}]}
 
 
 def language(step):
@@ -215,22 +262,36 @@ def fit(text, wide=WIDE - 20):
 
 def lines(box, place):
     if box.get("recipe"):
-        n, t = len(box["inner"]), len(box["tests"])
+        n, t = sum(len(b["steps"]) for b in box["inside"].values()), len(box["tests"])
         return [("made", f"{n} step{'s' * (n > 1)}" + (f", {t} test{'s' * (t > 1)}" if t else ""))]
     """the small print in a box: the product if it is not called like its step, its sources, its tests"""
     out, names = [], [s["name"] for s in box["steps"]]
     if names != [box["product"]]:
         out.append(("made", "makes " + box["product"]))
-    if sources := list(dict.fromkeys(p.split("/")[0].removesuffix("-" + place) for p in box["outside"].get("source", []))):
+    if sources := list(dict.fromkeys(p.split("/")[0].removesuffix("-" + place) for k in ("source", "asset") for p in box["outside"].get(k, []))):
         out.append(("from", fit("from " + ", ".join(sources))))
+    if inner := max(len(s["passes"]) for s in box["steps"]):
+        out.append(("made", f"{inner} passes" if inner > 1 else "1 pass"))
     if box["tests"]:
         out.append(("test", f"{len(box['tests'])} test{'s' * (len(box['tests']) > 1)}"))
     return out
 
 
 def draw(all, place):
-    high = {n: 20 + 17 * len(b["steps"]) + LINE * len(lines(b, place)) for n, b in all.items()}
-    where, ways, wide, down = lay({n: list(b["takes"]) for n, b in all.items()}, high)
+    takes = {n: list(b["takes"]) for n, b in all.items()}
+    joined = {x for n in takes for p in takes[n] for x in (p, n)}
+    lines_of = {n: lines(b, place) + ([("made", fit("to " + b["game"]))] if b["game"] and n not in joined else []) for n, b in all.items()}
+    high = {n: 20 + 17 * len(b["steps"]) + LINE * len(lines_of[n]) for n, b in all.items()}
+    where, ways, wide, down = lay({n: t for n, t in takes.items() if n in joined}, high) if joined else ({}, [], 0, 12)
+    alone = sorted((n for n in all if n not in joined), key=lambda n: (all[n]["game"], n))
+    for i in range(0, len(alone), ACROSS):
+        row = alone[i:i + ACROSS]
+        tall = max(high[n] for n in row)
+        for k, n in enumerate(row):
+            high[n] = tall
+            where[n] = (12 + k * (WIDE + BETWEEN * 2), down + tall / 2)
+        down += tall + BETWEEN * 2
+        wide = max(wide, 24 + len(row) * (WIDE + BETWEEN * 2) - BETWEEN * 2)
     e, out = html.escape, []
     for a, b, points in ways:
         (x, y), d = points[0], []
@@ -254,7 +315,7 @@ def draw(all, place):
         for s in b["steps"]:
             out.append(f'<text class="name" x="10" y="{at}">{e(s["name"])}</text>')
             at += 17
-        for kind, text in lines(b, place):
+        for kind, text in lines_of[n]:
             out.append(f'<text class="{kind}" x="10" y="{at - 1}">{e(text)}</text>')
             at += LINE
         out.append("</g>")
@@ -263,16 +324,18 @@ def draw(all, place):
 
 
 def page(engine):
-    own = boxes_of(engine)
-    others = before(lambda n: engine if n == engine.map else type(engine)(engine.recipes, engine.store, n, dry=True), engine.map, own) if not engine.recipe.get("data") else {}
-    all = {**others, **own}
-    sources = {p.split("/")[0] for b in own.values() for p in b["outside"].get("source", [])}
-    words = {
-        "MAP": engine.map, "MORE": f" It puts together the files of {len(others)} other bakes." if others else "", "STEPS": sum(len(b["steps"]) for b in own.values()), "TESTS": sum(len(b["tests"]) for b in own.values()),
-        "SOURCES": len(sources), "GAME": sum(bool(b["game"]) for b in own.values()), "BETWEEN": sum(not b["game"] for b in own.values()),
-    }
+    recipes, own = engine.recipes, boxes_of(engine)
+    others = before(lambda n: engine if n == engine.map else type(engine)(recipes, engine.store, n, dry=True), engine.map, own) if not engine.recipe.get("data") else {}
+    lanes, known = fields()
+    bakes = {}
+    for name, boxes in [*((n, b.pop("inside")) for n, b in others.items()), (engine.map, own)]:
+        r = recipes.recipe(name)
+        inside = {n: {**b, "takes": {p: f for p, f in b["takes"].items() if p in boxes}} for n, b in boxes.items()}
+        bakes[name] = {"boxes": boxes, "svg": draw(inside, r.get("place") or r.get("data") or name), "data": bool(r.get("data"))}
+    for b in others.values():
+        b["inside"] = {}
+    whole = draw({**{n: {**b, "inside": bakes[n]["boxes"]} for n, b in others.items()}, **own}, "") if others else ""
+    data = {"last": engine.map, "bakes": bakes, "others": others, "whole": whole, "lanes": lanes, "fields": known}
     with open(os.path.join(HERE, "diagram.html"), encoding="utf-8") as f:
         text = f.read()
-    for k, v in words.items():
-        text = text.replace(f"[[{k}]]", html.escape(str(v)))
-    return text.replace("[[SVG]]", draw(all, engine.recipe.get("place") or engine.recipe.get("data") or engine.map)).replace("[[DATA]]", json.dumps(all, ensure_ascii=False).replace("<", "\\u003c"))
+    return text.replace("[[DATA]]", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"))
