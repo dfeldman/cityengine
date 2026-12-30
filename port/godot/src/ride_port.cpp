@@ -42,6 +42,7 @@
 #include "../../geo/greens.hpp"
 #include "eiffel_night_port.h"
 #include "beacon_port.h"
+#include "../../geo/beside_level.hpp"
 #include "lamps_port.h"
 #include <godot_cpp/classes/box_mesh.hpp>
 #include <godot_cpp/classes/camera3d.hpp>
@@ -660,7 +661,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   }
   m.lean.endFrame();   // two-wheelers.ts:258
   if (m.motos && m.haveCam) for (auto& kv : m.parkedTwos) for (const auto& q : kv.second) {   // the parked ones (scooters.hpp)
-    const double d = std::hypot(q.x - m.camX, q.z - m.camZ); if (d > PARKED_TWO_RANGE) continue; feet = NAN; const double tx = std::sin(q.yaw) * .65, tz = std::cos(q.yaw) * .65, yf = stand(q.x + tx, q.z + tz), yb = stand(q.x - tx, q.z - tz), y = (yf + yb) / 2 + PARKED_TWO_UP;   // (both wheels down on a slope)
+    const double d = std::hypot(q.x - m.camX, q.z - m.camZ); if (d > PARKED_TWO_RANGE) continue; feet = q.y; const double tx = std::sin(q.yaw) * .65, tz = std::cos(q.yaw) * .65, yf = stand(q.x + tx, q.z + tz), yb = stand(q.x - tx, q.z - tz), y = (yf + yb) / 2 + PARKED_TWO_UP;   // (both wheels down on a slope)
     putInstance(machineFleet(m, q.kind, q.look, d < PARKED_TWO_NEAR), q.x, y, q.z, q.yaw, std::atan2(yf - yb, 1.3), 1, 1, 1, (float)q.paint[0], (float)q.paint[1], (float)q.paint[2], -1, q.roll); if (m.blobs.on() && nearCam(q.x, q.z)) m.blobs.push(q.x, q.z, q.yaw, 1.8, .6, 1.1, blobGround);
   }
   DSM("cars.draw");
@@ -732,7 +733,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   if (m.simRoot && m.ground.city && rc->terrain && rc->proj) {   // zoo.ts, game.ts:1162
     if (!gp::zooHas(m.simRoot)) gp::zooInit(m.simRoot, m.root, *rc->proj, m.ground.city->profile->places<geo::places::ZooHerds>(), m.ground.city->water, *rc->terrain, m.ground.city->profile->water.riverDrop);
     gp::zooTick(m.simRoot, dtDraw, m.haveCam ? m.camX : m.out.at.x, m.haveCam ? m.camZ : m.out.at.z, m.haveCam ? m.camFx : 0, m.haveCam ? m.camFz : 0); }
-  feet = NAN; gp::entTick(m.simRoot, dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, stand);  // street-entertainers.ts update
+  feet = NAN; gp::entTick(m.simRoot, dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, [&](double x, double z, double y) { feet = y; return stand(x, z); });  // street-entertainers.ts update
   if (dressed) m.castF->lineup(castGround), m.castR->end(); if (m.castF) { m.castF->end(castGround); if (m.castF->ready() && m.crowdF) m.crowdF->dinersElsewhere(); }   // people: after everybody has been posed
   DSM("statues");
   if (m.skyLife) { cityport::SkyCam sc; sc.have = m.haveCam; sc.x = m.camX; sc.y = m.camY; sc.z = m.camZ; sc.fx = m.camFx; sc.fy = m.camFy; sc.fz = m.camFz; m.skyLife->update(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, sc); }  // game.ts:4159 birds.update / :4177 aircraft.update(dt, at)
@@ -1272,7 +1273,7 @@ void RidePort::_job() {
       if (!m.simpleGround) {
         const bool ownTwos = m.ground.city && gq::cfg().scooters != 0 && !std::getenv("GP_NOSCOOTERS"); if (ownTwos) geo::j6(*m.ground.city).motoRows.emplace();   // (the rows of parked motorcycles come back as places, not as boxes)
         m.ground.tile(key, k.first, k.second, out->extra);
-        if (ownTwos) { auto& rows = geo::j6(*m.ground.city).motoRows; if (rows) for (const auto& r : *rows) for (const auto& q : geo::scooters::parkedIn({r[0], r[1], r[2], r[3], r[4]})) out->twos.push_back(q); rows.reset(); }
+        if (ownTwos) { auto& rows = geo::j6(*m.ground.city).motoRows; if (rows) for (const auto& r : *rows) { const double lv = geo::beside::at([&](int i, int j) { return m.ground.city->edgesIn.find(geo::tileKeyStr(i, j)); }, k.first, k.second, r[0], r[1]); for (auto q : geo::scooters::parkedIn({r[0], r[1], r[2], r[3], r[4]})) { q.y = lv; out->twos.push_back(q); } } rows.reset(); }
         // landmarks.ts:1828 a landmark's new paving: its trees and plants go (game.ts:1230), and every built tile it reaches is built again (city.ts paveGround)
         if (m.veg.ready) for (const std::vector<double>& r : out->extra.groundRings) m.veg.clear(r);
         if (!m.ground.groundRe.empty()) {
@@ -1616,7 +1617,7 @@ void RidePort::_process(double delta) {
   if (m.crowdF) {      // the order in his basket: fetched from the shop, carried to the door (GP_FOOD=pizza: that model, now)
     using geo::game::Phase; const char* f = std::getenv("GP_FOOD"); const geo::game::Delivery* d = jobs && m.ddrv ? &m.ddrv->delivery : nullptr; const bool on = d && d->job && d->job->item && (d->phase == Phase::toPickup || d->phase == Phase::toDropoff);
     m.crowdF->order(m.root, f && *f ? "=" + std::string(f) : on ? d->job->item->name : std::string(), on ? d->job->item->emoji : std::string(), (f && *f) || (on && d->phase == Phase::toDropoff)); }
-  if (m.simRoot) { geo::CityData* rc = &m.rideCity; m.beacon.step(m.simRoot, jobs ? m.ddrv.get() : nullptr, [rc](double x, double z) { return rc->heightAt(x, z); }, paused ? 0 : delta); }   // game.ts:2183, :4062
+  if (m.simRoot) { geo::CityData* rc = &m.rideCity; m.beacon.step(m.simRoot, jobs ? m.ddrv.get() : nullptr, [rc, w = m.freeWorld.get()](double x, double z) { const double T = rc->heightAt(x, z); if (!w) return T; const auto [i, j] = rc->tileOf(x, z); const double lv = geo::beside::at([rc](int a, int b) -> const std::vector<geo::PackedEdge>* { const auto it = rc->edgesIn.find(geo::tileKeyStr(a, b)); return it == rc->edgesIn.end() ? nullptr : &it->second; }, i, j, x, z); return w->standAt(x, z, std::isnan(lv) ? T : lv); }, paused ? 0 : delta); }   // a door on a bridge: its deck; game.ts:2183, :4062
   if (cam && m.simRoot && m.signals && m.traffic) { const Vector3 cp = cam->get_global_position(); m.lamps.step(m.simRoot, *m.signals, m.traffic->clock(), (double)Time::get_singleton()->get_ticks_usec() / 1e6, cp.x, -cp.z); }   // game.ts:1540
   bool restage = steps > 0;   // paused, with the camera taken round: everybody is put up again where they stand for the new eye (the rider whole, no longer only his arms), and once more after coming back
   if (!restage && cam && m.traffic && (freeCamera || m.fpvOn != m.fpvStaged)) { const Transform3D now = cam->get_global_transform(); restage = m.fpvOn != m.fpvStaged || now.origin.distance_to(m.stagedEye.origin) > 0.01f || now.basis.get_column(2).distance_to(m.stagedEye.basis.get_column(2)) > 0.001f; }

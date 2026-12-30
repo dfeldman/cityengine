@@ -182,7 +182,7 @@ inline moto::Mesh build(int kind, const twowheel::Mount& mt, int fine, int look 
 // ---- parked: a row of machines side by side (city_clutter.hpp's motoparking), in place of models.hpp motoParkingBuild; the same way of standing: heads along the row's own +x
 TUNE(double, ROW_SCOOTERS, .72); TUNE(double, ROW_GAP, .12); TUNE(double, STAND_LEAN, .13);   // the share of scooters, of empty places; a motorcycle on its side stand
 struct Row { double x = 0, z = 0, heading = 0, n = 0, seed = 0; };
-struct Parked { double x, z, yaw, roll; int kind, look; const double* paint; };
+struct Parked { double x, z, yaw, roll; int kind, look; const double* paint; double y = NAN; };   // y: the deck it stands on (beside_level.hpp); NAN: the ground
 inline std::vector<Parked> parkedIn(const Row& q) {
   std::vector<Parked> o; const double c = std::cos(q.heading), s = std::sin(q.heading), L = q.n - 1; for (int i = 0; i < q.n; i++) {
     const double id = std::fmod(std::fabs(q.seed) * 11 + i, 4096), h = twowheel::hash01(id, 31); if (twowheel::hash01(id, 30) < ROW_GAP) continue; const int kind = h < ROW_SCOOTERS ? twowheel::VESPA_K : h < 1 - (1 - ROW_SCOOTERS) * .25 ? twowheel::MOTO_K : twowheel::CRUISER_K, look = lookOf(id);

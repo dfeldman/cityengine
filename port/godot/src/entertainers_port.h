@@ -31,5 +31,5 @@ struct EntertainersBuilder {
 
 void entSetTile(godot::Node3D* root, long tileKey, const std::vector<EntSpot>& spots);
 void entDropTile(godot::Node3D* root, long tileKey);
-void entTick(godot::Node3D* root, double dt, double eyeX, double eyeZ, const std::function<double(double, double)>& heightAt);
+void entTick(godot::Node3D* root, double dt, double eyeX, double eyeZ, const std::function<double(double, double, double)>& heightAt);
 }  // namespace gp

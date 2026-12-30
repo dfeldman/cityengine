@@ -117,7 +117,7 @@ static int layoutTest() {
     std::vector<se::Event> out;
     long kept = 0, all = 0;
     const se::StandFn stands = [&](const se::Spot& s, int, double px, double pz) { const bool ok = se::standsOn(s.y, fakeTop(s.y, px, pz), HEIGHT(px, pz)); all++; kept += ok; return ok; };
-    se::layout(near, g["t"].n, meas, HEIGHT, stands, out);
+    se::layout(near, g["t"].n, meas, [](double x, double z, double) { return HEIGHT(x, z); }, stands, out);
     if (!(kept > 0 && kept < all)) { bad++; std::printf("  FAIL row %ld: fake probe kept %ld of %ld onlookers (want some, not all)\n", rows, kept, all); }
     checks++;
     if (out.size() != g["events"].a.size()) { bad++; std::printf("  FAIL row %ld t=%g: %zu events, want %zu\n", rows, g["t"].n, out.size(), g["events"].a.size()); continue; }

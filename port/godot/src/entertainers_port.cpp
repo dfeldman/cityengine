@@ -314,7 +314,7 @@ struct Fleet {
     if (frameOk) { uniframe.node->set_visible(uniframe.used > 0); uniframe.mm->set_visible_instance_count(uniframe.used); if (uniframe.used) uniframe.mm->set_buffer(uniframe.buf); }
   }
 
-  void tick(double dt, double ex, double ez, const std::function<double(double, double)>& heightAt) {
+  void tick(double dt, double ex, double ez, const std::function<double(double, double, double)>& heightAt) {
     const double t0 = nowMs();
     time += dt; eyeX = ex; eyeZ = ez;
     if (!started) startWorker();
@@ -410,7 +410,7 @@ void entDropTile(Node3D* root, long key) {
   if (!g_fleet || !root || g_fleet->rootId != (uint64_t)root->get_instance_id()) return;
   if (g_fleet->tiles.erase(key)) g_fleet->dirty = true;
 }
-void entTick(Node3D* root, double dt, double ex, double ez, const std::function<double(double, double)>& heightAt) {
+void entTick(Node3D* root, double dt, double ex, double ez, const std::function<double(double, double, double)>& heightAt) {
   if (!g_fleet || !root) return;
   Fleet* f = g_fleet && root && g_fleet->rootId == (uint64_t)root->get_instance_id() ? g_fleet : nullptr;
   if (!f) return;   // (created by the first tile with acts: a ride whose tiles hold none draws nothing)

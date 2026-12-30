@@ -169,6 +169,7 @@ struct Ground {
 };
 // :540 standY: a bridge foot way's deck height inside its width, else the terrain
 using HeightFn = std::function<double(double, double)>;
+using FloorFn = std::function<double(double, double, double)>;   // x, z and about how high: the ground or the deck there
 inline double standY(const Ground& g, const HeightFn& heightAt, double x, double z) {
   for (const Road& r : g.decks) {
     const std::vector<double>& p = r.pts; const std::vector<double>& h = r.heights;
@@ -539,7 +540,7 @@ struct Event {
 /** :1203 does onlooker i (standing at px, pz) have footing? the runtime reads Spot::drop (the tile build's probe), the golden drives a fake probe */
 using StandFn = std::function<bool(const Spot& s, int i, double px, double pz)>;
 inline bool standsFromDrop(const Spot& s, int i, double, double) { return !((s.drop >> i) & 1u); }
-inline void layout(const std::vector<Spot>& near, double t, const Measure* meas, const HeightFn& heightAt, const StandFn& stands, std::vector<Event>& out) {
+inline void layout(const std::vector<Spot>& near, double t, const Measure* meas, const FloorFn& heightAt, const StandFn& stands, std::vector<Event>& out) {
   constexpr double PI = 3.141592653589793;
   auto place = [](double x, double y, double z, double yaw, double pitch = 0, double roll = 0) -> Mat { return composeToRef(quatYPR(yaw, pitch, roll), x, y, z); };   // :1049
   for (const Spot& s : near) {
@@ -549,7 +550,7 @@ inline void layout(const std::vector<Spot>& near, double t, const Measure* meas,
       const double c = jsCos(s.yaw), sn = jsSin(s.yaw);
       return {s.x + lx * c + lz * sn, base + ly, s.z - lx * sn + lz * c};
     };
-    auto floorAt = [&](double x, double z) { const double g = heightAt(x, z); return std::fabs(g - s.y) < FLOOR_TOL ? g : s.y; };   // :903
+    auto floorAt = [&](double x, double z) { const double g = heightAt(x, z, s.y); return std::fabs(g - s.y) < FLOOR_TOL ? g : s.y; };   // :903
     auto body = [&](const char* kind, const Mat& m, double offset, double speed, const LookC& look) { Event e; e.what = std::string("body:") + kind; e.m = m; e.offset = offset; e.speed = speed; e.look = look; out.push_back(e); };
     auto prop = [&](const char* name, const Mat& m, const Rgb& c) { Event e; e.what = name; e.m = m; e.colour = c; out.push_back(e); };
     const Measure& v = meas[s.act];
