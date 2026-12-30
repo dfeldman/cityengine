@@ -8,6 +8,7 @@
 // Not here (each a `// TODO city.ts:<line>` where it would sit): hand-placed sign meshes of a label (flatSignMesh), ivy (building-ivy.ts),
 // recordWalls/DRAWN_WALLS (signs.ts slotFor), the pickable spans, ZCHECK, `coversBuilding` (landmarks' claimed buildings), the parishouses layer.
 #pragma once
+#include "roof_posts.hpp"
 #include "landmarks/paris_gallery_rows.hpp"
 #include "tune.hpp"
 #include <functional>
@@ -75,6 +76,7 @@ inline std::pair<const char*, const char*> brandOf(const std::string& b) {
   if (l == "76") return {"#f37021", "#1c4f9c"};
   if (l == "arco") return {"#0b5aa8", "#f4f4f2"};
   if (l == "valero") return {"#f4f4f2", "#00539b"};
+  if (l == "roof") return {"#cfcdc6", "#a3a19b"};   // (port) any other roof on posts: roof_posts.hpp
   return {"#f2f1ec", "#c0392b"};
 }
 inline Json obj(std::initializer_list<std::pair<const char*, Json>> kv) { Json o = Json::object(); for (auto& p : kv) o.set(p.first, p.second); return o; }
@@ -170,6 +172,7 @@ struct BuildingCall {
   double foot = 0;
   std::string styleId; marin::Pick marin; bool marinLow = false;   // (port) marin: the house's kind across the Golden Gate
   const Special* special = nullptr;
+  bool posted = false;                    // (port) a roof on posts that no list names (roof_posts.hpp)
   std::optional<AppearanceLook> look;
   std::optional<double> height, minHeight;
   bool attic = false;
@@ -300,8 +303,9 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   c.foot = foot;
   // (`?labels=1`: a building with a street-photo label is drawn as the label says — src/city/appearance.ts)
   // (…and a fuel canopy, a station shop or a car wash, which the map names outright, from its recipe — city/specials.ts)
-  const Special* special = specialFor(b.id);
-  c.special = special;
+  static const Special ROOF{"roof", "canopy", "roof"};
+  const Special* special = specialFor(b.id); if (!special && roof_posts::isRoof(b)) special = &ROOF;   // (port) roof_posts.hpp
+  c.special = special; c.posted = special == &ROOF;
   std::optional<AppearanceLook> baseLook;  // special ? specialLook(special, LOOKS_ON ? lookFor(...) : null) : LOOKS_ON ? lookFor(...) : null
   if (special) baseLook = specialLook(*special, std::nullopt);
   const std::optional<AppearanceLook> look = handLook(b.id, baseLook);
@@ -325,7 +329,8 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   c.height = height;
   // (a pump canopy's edge is a fascia a metre deep, whatever thin slab the map gives it)
   std::optional<double> minHeight;
-  if (special && special->part == "canopy" && b.minHeight && *b.minHeight != 0 && b.height && *b.height != 0) minHeight = jsMin(*b.minHeight, *b.height - 0.9);
+  if (c.posted) minHeight = b.minHeight;
+  else if (special && special->part == "canopy" && b.minHeight && *b.minHeight != 0 && b.height && *b.height != 0) minHeight = jsMin(*b.minHeight, *b.height - 0.9);
   else minHeight = snappedMinHeight(b, k, city.buildingsIn);
   c.minHeight = minHeight;
   /*
@@ -470,7 +475,26 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
     recordWalls(nullptr);
     setWallGround(nullptr);
     // a pump canopy's columns: a pair or a row down its long axis, from the ground to its underside (city.ts:6972)
-    if (c->special && c->special->part == "canopy" && c->minHeight && *c->minHeight > 1.5) {
+    if (c->posted) {   // (port) posts along its edge, each from the ground under it
+      std::vector<roof_posts::At> edge; for (const P2& q : c->ring) edge.push_back({q.x, q.z});
+      const int tx = std::atoi(k.c_str()), tz = std::atoi(k.c_str() + k.find(',') + 1); std::vector<std::vector<roof_posts::At>> houses;
+      for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
+        const auto in = city.buildingsIn.find(tileKeyStr(tx + dx, tz + dz)); if (in == city.buildingsIn.end()) continue;
+        for (const PackedBuilding& o : in->second) {
+          if (o.id == b.id || o.minHeight.value_or(0) >= roof_posts::LOWEST) continue;
+          std::vector<roof_posts::At> h; bool near = false; for (const XZ& q : unpackPoints(o.ring)) { h.push_back({q.x, q.z}); near |= std::hypot(q.x - edge[0].x, q.z - edge[0].z) < 250; }
+          if (near && h.size() > 2) houses.push_back(std::move(h));
+        }
+      }
+      const auto stand = roof_posts::posts(edge, [&](double x, double z) { if (roof_posts::onWay(env.nearEdges, x, z)) return true; for (const auto& h : houses) if (roof_posts::inside(h, x, z)) return true; return false; });
+      const double under = c->baseY + *c->minHeight, half = roof_posts::HALF; int kk = 0;
+      Palette cp; cp.wall = "#d9d8d3"; cp.trim = "#bdbcb7"; cp.roof = "#9a9994"; cp.accent = "#9a9994"; const std::vector<Palette> cps{cp}; Look cl; cl.dress = special_detail::obj({{"blank", true}, {"cap", "plain"}});
+      for (const auto& q : stand) {
+        const double foot = env.heightAt(q.x, q.z), tall = under - foot; if (tall < 1) continue;
+        Osm co; co.levels = 1; co.height = tall; co.stretch = true; RoofIn rf; rf.shape = "flat"; rf.height = 0; rf.colour = V3{0.6, 0.6, 0.58};
+        buildBuilding(out, Ring{{q.x - half, q.z - half}, {q.x + half, q.z - half}, {q.x + half, q.z + half}, {q.x - half, q.z + half}}, planFacade("bauhaus", jsXor(b.id, 0xc01), co, &cps, &cl), city.atlas, jsXor(b.id, kk++), foot, rf);
+      }
+    } else if (c->special && c->special->part == "canopy" && c->minHeight && *c->minHeight > 1.5) {
       double cx = 0, cz = 0;
       for (const P2& q : c->ring) { cx += q.x; cz += q.z; }
       cx /= (double)c->ring.size(); cz /= (double)c->ring.size();

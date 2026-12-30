@@ -437,7 +437,7 @@ struct TilePreparer {
       if (lm::claimsB(replaced, b)) continue;
       const bool tall = (b.height ? *b.height : INFINITY) - b.minHeight.value_or(0) > 0.5;
       const Special* sp = specialFor(b.id);
-      if (!(tall || (sp && sp->part == "canopy"))) continue;
+      if (!(tall || (sp && sp->part == "canopy") || roof_posts::isRoof(b))) continue;
       const Json* e = entryOf(b.id);
       if (e && !styleOnly(b.id) && lm::truthy(e->find("dropParts")) && b.minHeight.value_or(0) > 2.5 && overGround(b) && !overPassage(b)) continue;
       // (a styleOnly entry has dropParts removed: lm::Restyles flags it, and dropParts is not honoured for it)
