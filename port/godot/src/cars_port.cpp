@@ -645,8 +645,8 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
     pose = g; drops = g.drops;
     t.grade = 0;
   }
-  if (static const char* fl = std::getenv("GP_FLOAT"); fl) {   // (test aid) cars that stand off the ground (deck: their street is raised there), each every 60 frames
-    static std::map<long, double> said; const double gy = groundAt(px, pz), now = (double)m.frame; if (std::fabs(pose.y - gy) > 0.7 && (!said.count((long)v.id) || now - said[(long)v.id] > 60)) { said[(long)v.id] = now;
+  if (static const char* fl = std::getenv("GP_FLOAT"); fl) {   // (test aid) cars that stand off the ground (deck: their street is raised there), each every 60 frames; GP_FLOAT=-1: all cars
+    static std::map<long, double> said; const double gy = groundAt(px, pz), now = (double)m.frame; static const double off = std::atof(fl) < 0 ? -1 : 0.7; if (std::fabs(pose.y - gy) > off && (!said.count((long)v.id) || now - said[(long)v.id] > 60)) { said[(long)v.id] = now;
       std::fprintf(stderr, "FLOAT car %ld %s edge %.0f s %.1f at %.1f %.1f y %.2f ground %.2f level %.2f deck %.2f pitch %.2f speed %.1f lane %.1f\n", (long)v.id, v.inBox ? "turning" : "driving", (double)v.edgeId, v.s, px, pz, pose.y, gy, v.level ? *v.level : NAN, v.y ? *v.y : NAN, pose.pitch, v.speed, v.lane); }
   }
   // the front wheels follow the path's curvature (street-fleet.ts:411), the wheels turn (carkit Car.drive)
