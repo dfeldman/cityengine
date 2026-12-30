@@ -163,7 +163,9 @@ Bugs and unproven things in what exists; first the ones that are likely to show 
 - Hedges and fences round golf greens and fairways: geo/fences.hpp greens() fences 70 % of all lawns and does not ask geo/golf.hpp, which keeps plants off the same courses (found by AcidCity1; the Presidio course likely too) | S | T
 - Presidio National Cemetery (way 158606174) has no graves: no entry in public/landmarks/san-francisco-cemeteries.json (style "military-tablet"); the file is an input of the bake, so together with the next bake | S | D
 - bake: steps of metres where a bridge meets its streets: bridges.ts lifts ends and joining streets, listed-walkways lowers the deck alone (AcidCity1 1011,113: 5.4 m, kept as the test case). Check to add here: `decks_ask_test compare` does not look at edge heights at a shared node; count both cities | S | T
-- Three or more levels in one place: never tested. The list of decks is asked by height, so it should hold; AcidCity1's Tokyo corner has the test | S | T
+- AcidCity1's Tokyo corner, 30 December (CHECKLIST.md there, "Round 7"): 350 rides and 20 free ones without a fall or crash; three levels and driving on the left (99 % keep left) hold. The bake's: short bridges lift their end streets to 18 %, canals 3 m too high, short bicycle underpasses lost, roundabouts without `oneway` run both ways (told to the bake session). Not looked at: deliveries and turn plate on nameless streets, mast arms, van doors, the rider in a roundabout
+- A car floats 1.1 m over the road at (998,-173) in acidcity1; a hole whose floor lies at sea level looks like water (1145,-550), cause guessed | S | T
+- Alleys without a pavement still get a paved strip (acidcity1) | S | T
 - Forked tubes and tunnels without a hill above them are not drawn (Peripherique, MacArthur, Geary) | M | D
 - Banks of rivers and canals painted as torn stone (group "Ten", 6); Tokyo's rivers run between concrete walls | M | T
 - Narrow streets: two-way under 4.2 m get no moving and no parked car (right for safety, but whole quarters would be empty; in Paris 9,393 of 10,740 small two-way streets today). Work vans: width not looked at | S | T
