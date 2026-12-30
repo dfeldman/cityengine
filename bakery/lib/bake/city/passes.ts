@@ -377,6 +377,12 @@ export const PASSES: Passes = {
     takes: ['proj', 'river', 'kept', 'boatWays', 'areas', 'rails', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'ground', 'fineGround', 'datumRaw', 'terrain', 'terrainFine', 'blockTiles', 'fineTiles', 'quayDetail', 'shipped', 'lidSlabsOut', 'earlyRamps'],
     leaves: [],
   },
+  'tunnel-room': {
+    load: () => import('./tunnel-room.ts'),
+    takes: ['kept', 'bandAt', 'streetRegion', 'proj', 'shipped'],
+    leaves: [],
+    after: ['tunnels', 'deck-zones', 'multilevel'],
+  },
   'trench-walls': {
     load: () => import('./trench-walls.ts'),
     takes: ['lidRoadIds', 'kept', 'lidSlabsOut'],

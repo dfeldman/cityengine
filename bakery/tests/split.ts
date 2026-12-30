@@ -13,6 +13,8 @@ import { KIT as GROUND } from '../lib/bake/ground-measured/passes.ts'
 import { KIT as NAME_PLATES } from '../lib/bake/name-plates/passes.ts'
 import { changed, checkOrder, type Change, type Kit } from '../lib/bake/passes.ts'
 import { KIT as PLANTS } from '../lib/bake/plants/passes.ts'
+import { ROOM, roomUnderStreets, streetsOnTrenchFloor } from '../lib/bake/tunnel-room.ts'
+import type { TunnelEdge } from '../lib/bake/tunnels.ts'
 import { KIT as SPORTS } from '../lib/bake/sports-grounds/passes.ts'
 import { KIT as WALLS } from '../lib/bake/walls/passes.ts'
 import { exactText, listText, readList } from '../lib/bake/exact.ts'
@@ -271,4 +273,44 @@ check('a recipe adds, drops and replaces passes', () => {
   same(changed(['a', 'b', 'c'], { x: [{ after: 'a', add: ['x', 'y'] }, { drop: ['b'] }, { replace: 'c', with: ['d'] }, { after: 'd', add: ['e'] }] }), ['a', 'x', 'y', 'd', 'e'])
   same(changed(['a'], { '2-map': [{ after: 'x', add: ['y'] }], '1-city': [{ after: 'a', add: ['x'] }] }), ['a', 'x', 'y'])   // (by name: the city's first)
   checkOrder(CITY, changed(ORDER, { x: [{ drop: ['sea-walks'] }] }))
+})
+check('a street tunnel gets its room under a street over it: only down, the mouths stay, in slopes', () => {
+  const points = [...Array(41).keys()].flatMap((i) => [10 * i, 0]), flat = (h: number): number[] => Array(41).fill(h)
+  const bore = (): TunnelEdge => ({ id: 1, a: 1, b: 2, points, heights: flat(0), tunnel: true, bore: true, layer: -1, kind: 'primary', width: 6, walk: 0 }) as unknown as TunnelEdge
+  // a street along it from 100 to 250 m, 3 m over its road
+  const over = { id: 2, a: 3, b: 4, points: [100, 0, 250, 0], heights: [3, 3], kind: 'primary', width: 8, walk: 1 } as unknown as TunnelEdge
+  const none = (): boolean => false, sea = (): number => 0
+  const e = bore()
+  same(roomUnderStreets([e, over], sea, none), 1)
+  const h = e.heights!
+  same([h[0], h[40]], [0, 0])
+  for (let i = 10; i <= 25; i++) ok(3 - h[i] >= ROOM - 0.02, `${h[i]} at ${10 * i} m`)
+  for (let i = 1; i <= 40; i++) ok(h[i] <= 0 && Math.abs(h[i] - h[i - 1]) <= 1.21, `a step of ${h[i] - h[i - 1]} at ${10 * i} m`)
+  // nothing over it that is final here; a street high enough; a bore whose level a slab gives; ground laid later counts
+  const free = bore(), high = bore(), slab = Object.assign(bore(), { lid: 3 }), sunk = bore()
+  same([roomUnderStreets([free], () => 1, none), roomUnderStreets([high, { ...over, heights: [9, 9] } as TunnelEdge], sea, none), roomUnderStreets([slab, over], sea, none)], [0, 0, 0])
+  same(roomUnderStreets([sunk], () => 5, (x) => x > 150 && x < 200), 1)
+  ok(sunk.heights!.every((v) => v <= 0 && v >= -0.31))
+})
+check('a street in a trench before a tunnel lies on its floor, never under it, and the mouth with it', () => {
+  const way = (id: number, a: number, b: number, x: number, heights: number[], more: object): TunnelEdge =>
+    ({ id, a, b, points: heights.flatMap((_, i) => [x + 10 * i, 0]), heights, kind: 'primary', width: 6, walk: 0, ...more }) as unknown as TunnelEdge
+  const made = (): TunnelEdge[] => [way(1, 1, 2, -50, [0, 0, 0, 0, 0, 0], {}), way(2, 2, 3, 0, [0, -1, -1, 0, 2, 4], { layer: -1 }), way(3, 3, 4, 50, [4, 4, 4, 4], { tunnel: true, bore: true, layer: -1 })]
+  // a trench 1.2 m deeper at each point, and less deep at the mouth
+  const dug = (x: number): number => x < 0 ? 0 : x < 45 ? -0.12 * x : -3, e = made()
+  same(streetsOnTrenchFloor(e, dug), 1)
+  same(e.map((w) => w.heights), [[0, 0, 0, 0, 0, 0], [0, -1.2, -2.4, -3.6, -4.2, -3].map((v, i) => Math.min(v, [0, -1, -1, 0, 2, 4][i])), [-3, -0.67, 1.67, 4]])
+  // the ground climbs with the street (no trench was dug): nothing moves
+  const f = made()
+  same([streetsOnTrenchFloor(f, (x) => x < 0 ? 0 : [0, -1, -1, 0, 2, 4][Math.min(5, Math.round(x / 10))]), f[1].heights], [0, [0, -1, -1, 0, 2, 4]])
+})
+check('a street beside a mouth is not over the tunnel, and the finished road gets no steeper than 12 % or than it was', () => {
+  const points = [...Array(41).keys()].flatMap((i) => [10 * i, 0]), falls = [...Array(41).keys()].map((i) => i < 5 ? -0.9 * i : i < 36 ? -3.6 : -0.9 * (40 - i))
+  const bore = { id: 1, a: 1, b: 2, points, heights: falls.map((v) => v / 2), tunnel: true, bore: true, layer: -1, kind: 'primary', width: 6, walk: 0 } as unknown as TunnelEdge
+  const street = (x0: number, x1: number, z: number, h: number): TunnelEdge => ({ id: 2, a: 3, b: 4, points: [x0, z, x1, z], heights: [h, h], kind: 'primary', width: 8, walk: 1 }) as unknown as TunnelEdge
+  same(roomUnderStreets([bore, street(-50, 20, 5, 0)], () => 0, () => false), 0)
+  same(roomUnderStreets([bore, street(30, 60, 0, 3.1)], () => 0, () => false), 1)
+  const h = bore.heights!
+  ok(h[4] < falls[4] / 2 - 0.2)
+  for (let i = 1; i <= 40; i++) ok(Math.abs(h[i] - h[i - 1]) <= 1.21, `a step of ${h[i] - h[i - 1]} at ${10 * i} m`)
 })

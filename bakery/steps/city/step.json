@@ -21,7 +21,7 @@
       "sea-and-squares", "relations", "buildings-checked", "passages", "rails", "bare-earth", "relief", "hand-levels",
       "water-beds", "datum", "sea-bed", "coarse-ground", "fine-tiles", "ground-model", "street-heights", "junctions", "water-levels", "covers",
       "bridges", "deck-ends", "sea-walks", "tunnels", "sunk-tunnel-mouths", "short-underpasses", "false-links", "bridge-models", "cuts", "rail-levels", "laid-walks", "laid-streets",
-      "fringe", "mapped-trees", "park-roads", "surface-ways", "start", "buildings-inside-others", "floating-parts", "deck-zones", "trench-walls", "package",
+      "fringe", "mapped-trees", "park-roads", "surface-ways", "start", "buildings-inside-others", "floating-parts", "deck-zones", "tunnel-room", "trench-walls", "package",
       "bridge-outlines", "last-edits"
     ]},
     "pass-changes": {"type": "object", "default": {}, "does": "{\"1-city\": [changes], \"2-map\": [changes]}: what this recipe has otherwise, applied in the order of the names, so that a small map adds to its city. A change: {after, add: []}, {drop: []}, {replace, with: []}"},
