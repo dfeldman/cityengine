@@ -92,3 +92,6 @@ Very small, quick to bake and load, holding most hard cases, to iterate without 
 
 ## Case 18 (bake session, 2026-12-30): tunnel-room
 A bored street tunnel of 100 m or more with a street along it 2-3 m over its road (new pass bakery/lib/bake/tunnel-room.ts lowers it to 5.3 m under; not merged yet). For acidcity2.
+
+## Trees and forests (owner, 2026-12-30)
+"The acid test still has very few trees, and no forested regions. Can we add those to acidcity1." Done: round 13 of CHECKLIST.md (eight woods, a grove of each form, street trees).

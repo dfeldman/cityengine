@@ -29,6 +29,2353 @@
      -13
     ]
    ]
+  },
+  {
+   "ref": "plant-acid-city",
+   "name": "Acid city",
+   "priority": 1,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0.0072,
+      "clump": 0.4,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 4,
+        "h": [
+         10,
+         15
+        ]
+       },
+       {
+        "form": "pine",
+        "weight": 3,
+        "h": [
+         14,
+         22
+        ]
+       },
+       {
+        "form": "deciduous",
+        "weight": 3,
+        "h": [
+         12,
+         18
+        ]
+       },
+       {
+        "form": "laurel",
+        "weight": 1,
+        "h": [
+         7,
+         11
+        ]
+       }
+      ]
+     },
+     "park": {
+      "density": 0.0026,
+      "clump": 0.5,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 3,
+        "h": [
+         10,
+         15
+        ]
+       },
+       {
+        "form": "deciduous",
+        "weight": 2,
+        "h": [
+         12,
+         18
+        ]
+       },
+       {
+        "form": "plane",
+        "weight": 2,
+        "h": [
+         13,
+         18
+        ]
+       },
+       {
+        "form": "laurel",
+        "weight": 2,
+        "h": [
+         7,
+         11
+        ]
+       },
+       {
+        "form": "blossom",
+        "weight": 2,
+        "h": [
+         5,
+         8
+        ]
+       },
+       {
+        "form": "pine",
+        "weight": 1,
+        "h": [
+         14,
+         22
+        ]
+       },
+       {
+        "form": "myrtle",
+        "weight": 1,
+        "h": [
+         7,
+         10
+        ]
+       }
+      ]
+     },
+     "lawn": {
+      "density": 0.0006,
+      "clump": 0.5,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 3,
+        "h": [
+         10,
+         15
+        ]
+       },
+       {
+        "form": "plane",
+        "weight": 2,
+        "h": [
+         13,
+         18
+        ]
+       },
+       {
+        "form": "blossom",
+        "weight": 2,
+        "h": [
+         5,
+         8
+        ]
+       }
+      ]
+     },
+     "street": "register",
+     "shrubs": {
+      "density": 1,
+      "shrubs": [
+       "bush_green",
+       "bush_flowering",
+       "rhododendron",
+       "hazel",
+       "hydrangea",
+       "nz_flax"
+      ],
+      "flowers": [
+       "tulip",
+       "daisy",
+       "wildflower",
+       "agapanthus"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     44.979339,
+     -16.525408
+    ],
+    [
+     44.979339,
+     -16.472051
+    ],
+    [
+     45.022458,
+     -16.472051
+    ],
+    [
+     45.022458,
+     -16.525408
+    ]
+   ]
+  },
+  {
+   "ref": "plant-tannin-redwoods",
+   "name": "Tannin redwoods",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0.0078,
+      "clump": 0.1,
+      "species": [
+       {
+        "form": "cypress",
+        "weight": 6,
+        "h": [
+         22,
+         32
+        ]
+       },
+       {
+        "form": "eucalyptus",
+        "weight": 1,
+        "h": [
+         18,
+         30
+        ]
+       },
+       {
+        "form": "pine",
+        "weight": 2,
+        "h": [
+         14,
+         22
+        ]
+       },
+       {
+        "form": "oak",
+        "weight": 2,
+        "h": [
+         10,
+         15
+        ]
+       },
+       {
+        "form": "laurel",
+        "weight": 1,
+        "h": [
+         7,
+         11
+        ]
+       },
+       {
+        "form": "treefern",
+        "weight": 1,
+        "h": [
+         3,
+         5
+        ]
+       }
+      ],
+      "trailside": true
+     },
+     "park": {
+      "density": 0.0078,
+      "clump": 0.3,
+      "species": [
+       {
+        "form": "cypress",
+        "weight": 3,
+        "h": [
+         22,
+         32
+        ]
+       },
+       {
+        "form": "laurel",
+        "weight": 1,
+        "h": [
+         7,
+         11
+        ]
+       }
+      ]
+     },
+     "lawn": {
+      "density": 0.0008,
+      "clump": 0.6,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 1,
+        "h": [
+         10,
+         15
+        ]
+       }
+      ]
+     },
+     "shrubs": {
+      "density": 1.8,
+      "shrubs": [
+       "fern",
+       "fern",
+       "fern",
+       "bracken",
+       "rhododendron",
+       "azalea",
+       "hazel",
+       "monkeyflower"
+      ],
+      "flowers": [
+       "clover",
+       "buttercup"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     45.006665,
+     -16.50371
+    ],
+    [
+     45.006558,
+     -16.501524
+    ],
+    [
+     45.006558,
+     -16.49873
+    ],
+    [
+     45.011543,
+     -16.49873
+    ],
+    [
+     45.011543,
+     -16.50371
+    ]
+   ]
+  },
+  {
+   "ref": "plant-benzene",
+   "name": "Benzene",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0.0078,
+      "clump": 0.5,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 5,
+        "h": [
+         10,
+         15
+        ]
+       },
+       {
+        "form": "deciduous",
+        "weight": 5,
+        "h": [
+         12,
+         18
+        ]
+       },
+       {
+        "form": "plane",
+        "weight": 2,
+        "h": [
+         13,
+         18
+        ]
+       },
+       {
+        "form": "pine",
+        "weight": 2,
+        "h": [
+         14,
+         22
+        ]
+       },
+       {
+        "form": "weeping",
+        "weight": 1,
+        "h": [
+         8,
+         12
+        ]
+       }
+      ]
+     },
+     "park": {
+      "density": 0.004,
+      "clump": 0.5,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 1,
+        "h": [
+         10,
+         15
+        ]
+       },
+       {
+        "form": "deciduous",
+        "weight": 1,
+        "h": [
+         12,
+         18
+        ]
+       }
+      ]
+     },
+     "lawn": {
+      "density": 0.0008,
+      "clump": 0.6,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 2,
+        "h": [
+         10,
+         15
+        ]
+       },
+       {
+        "form": "weeping",
+        "weight": 1,
+        "h": [
+         8,
+         12
+        ]
+       }
+      ]
+     },
+     "shrubs": {
+      "density": 1.4,
+      "shrubs": [
+       "hazel",
+       "hawthorn",
+       "elder",
+       "dogwood",
+       "bramble",
+       "nettle",
+       "bracken",
+       "fern",
+       "cow_parsley"
+      ],
+      "flowers": [
+       "wildflower",
+       "buttercup",
+       "cow_parsley",
+       "dandelion"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     45.004348,
+     -16.498412
+    ],
+    [
+     45.004348,
+     -16.491615
+    ],
+    [
+     45.005085,
+     -16.491615
+    ],
+    [
+     45.005085,
+     -16.489049
+    ],
+    [
+     45.005426,
+     -16.489049
+    ],
+    [
+     45.005426,
+     -16.487613
+    ],
+    [
+     45.007797,
+     -16.487613
+    ],
+    [
+     45.007797,
+     -16.498412
+    ]
+   ]
+  },
+  {
+   "ref": "plant-benzene-scrub",
+   "name": "Benzene scrub",
+   "priority": 150,
+   "props": {
+    "plant": {
+     "lawn": {
+      "density": 0.0015,
+      "clump": 0.7,
+      "species": [
+       {
+        "form": "olive",
+        "weight": 1,
+        "h": [
+         5,
+         8
+        ]
+       },
+       {
+        "form": "weeping",
+        "weight": 1,
+        "h": [
+         8,
+         12
+        ]
+       }
+      ]
+     },
+     "shrubs": {
+      "density": 4,
+      "shrubs": [
+       "bramble",
+       "hawthorn",
+       "willow_scrub",
+       "elder",
+       "thistle"
+      ],
+      "flowers": []
+     }
+    }
+   },
+   "ring": [
+    [
+     45.00521,
+     -16.496316
+    ],
+    [
+     45.00521,
+     -16.4953
+    ],
+    [
+     45.005749,
+     -16.4953
+    ],
+    [
+     45.005749,
+     -16.496316
+    ]
+   ]
+  },
+  {
+   "ref": "plant-precipice",
+   "name": "Precipice",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0.0078,
+      "clump": 0.15,
+      "species": [
+       {
+        "form": "pine",
+        "weight": 3,
+        "h": [
+         14,
+         22
+        ]
+       },
+       {
+        "form": "oak",
+        "weight": 3,
+        "h": [
+         10,
+         15
+        ]
+       },
+       {
+        "form": "deciduous",
+        "weight": 2,
+        "h": [
+         12,
+         18
+        ]
+       }
+      ]
+     },
+     "park": {
+      "density": 0.004,
+      "clump": 0.4,
+      "species": [
+       {
+        "form": "pine",
+        "weight": 1,
+        "h": [
+         14,
+         22
+        ]
+       }
+      ]
+     },
+     "lawn": {
+      "density": 0.0008,
+      "clump": 0.6,
+      "species": [
+       {
+        "form": "pine",
+        "weight": 1,
+        "h": [
+         14,
+         22
+        ]
+       }
+      ]
+     },
+     "shrubs": {
+      "density": 1.5,
+      "shrubs": [
+       "heather",
+       "heather",
+       "juniper_scrub",
+       "mugo_pine",
+       "rockrose",
+       "dry_grass"
+      ],
+      "flowers": []
+     }
+    }
+   },
+   "ring": [
+    [
+     45.001725,
+     -16.49347
+    ],
+    [
+     45.001725,
+     -16.491412
+    ],
+    [
+     45.004312,
+     -16.491412
+    ],
+    [
+     45.004312,
+     -16.49347
+    ]
+   ]
+  },
+  {
+   "ref": "plant-fort",
+   "name": "Fort",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "park": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "lawn": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "shrubs": {
+      "density": 1.5,
+      "shrubs": [
+       "coyote_brush",
+       "ceanothus",
+       "toyon",
+       "sagebrush",
+       "artemisia",
+       "buckwheat"
+      ],
+      "flowers": [
+       "lupine",
+       "poppy"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     44.987873,
+     -16.503176
+    ],
+    [
+     44.987873,
+     -16.49939
+    ],
+    [
+     44.985897,
+     -16.49939
+    ],
+    [
+     44.985268,
+     -16.500762
+    ],
+    [
+     44.985133,
+     -16.502731
+    ]
+   ]
+  },
+  {
+   "ref": "plant-battery",
+   "name": "Battery",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0.0078,
+      "clump": 0.3,
+      "species": [
+       {
+        "form": "cypress",
+        "weight": 4,
+        "h": [
+         13,
+         22
+        ]
+       },
+       {
+        "form": "pine",
+        "weight": 3,
+        "h": [
+         14,
+         22
+        ]
+       },
+       {
+        "form": "eucalyptus",
+        "weight": 1,
+        "h": [
+         18,
+         30
+        ]
+       }
+      ]
+     },
+     "park": {
+      "density": 0.004,
+      "clump": 0.5,
+      "species": [
+       {
+        "form": "cypress",
+        "weight": 1,
+        "h": [
+         13,
+         22
+        ]
+       }
+      ]
+     },
+     "lawn": {
+      "density": 0.0005,
+      "clump": 0.6,
+      "species": [
+       {
+        "form": "cypress",
+        "weight": 1,
+        "h": [
+         13,
+         22
+        ]
+       }
+      ]
+     },
+     "shrubs": {
+      "density": 1.5,
+      "shrubs": [
+       "lupine",
+       "buckwheat",
+       "deer_grass",
+       "dry_grass",
+       "coyote_brush",
+       "westringia"
+      ],
+      "flowers": [
+       "ice_plant",
+       "poppy"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     44.984145,
+     -16.50282
+    ],
+    [
+     44.984414,
+     -16.49939
+    ],
+    [
+     44.981836,
+     -16.49939
+    ],
+    [
+     44.981836,
+     -16.50282
+    ]
+   ]
+  },
+  {
+   "ref": "plant-fontacide",
+   "name": "Fontacide",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0.0078,
+      "clump": 0.15,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 5,
+        "h": [
+         10,
+         15
+        ]
+       },
+       {
+        "form": "pine",
+        "weight": 4,
+        "h": [
+         14,
+         22
+        ]
+       },
+       {
+        "form": "deciduous",
+        "weight": 2,
+        "h": [
+         12,
+         18
+        ]
+       },
+       {
+        "form": "columnar",
+        "weight": 1,
+        "h": [
+         14,
+         20
+        ]
+       }
+      ]
+     },
+     "park": {
+      "density": 0.005,
+      "clump": 0.4,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 1,
+        "h": [
+         10,
+         15
+        ]
+       },
+       {
+        "form": "pine",
+        "weight": 1,
+        "h": [
+         14,
+         22
+        ]
+       }
+      ]
+     },
+     "lawn": {
+      "density": 0.0008,
+      "clump": 0.6,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 1,
+        "h": [
+         10,
+         15
+        ]
+       }
+      ]
+     },
+     "shrubs": {
+      "density": 1.5,
+      "shrubs": [
+       "bracken",
+       "bracken",
+       "heather",
+       "hazel",
+       "fern",
+       "goldenrod",
+       "mullein"
+      ],
+      "flowers": [
+       "wildflower",
+       "goldenrod"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     44.984414,
+     -16.492987
+    ],
+    [
+     44.984414,
+     -16.483802
+    ],
+    [
+     44.981764,
+     -16.483802
+    ],
+    [
+     44.981764,
+     -16.492987
+    ]
+   ]
+  },
+  {
+   "ref": "plant-fir-slope",
+   "name": "Fir slope",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0.0078,
+      "clump": 0.2,
+      "species": [
+       {
+        "form": "pine",
+        "weight": 3,
+        "h": [
+         14,
+         22
+        ]
+       },
+       {
+        "form": "cypress",
+        "weight": 2,
+        "h": [
+         22,
+         32
+        ]
+       }
+      ],
+      "trailside": true
+     },
+     "park": {
+      "density": 0.005,
+      "clump": 0.2,
+      "species": [
+       {
+        "form": "pine",
+        "weight": 1,
+        "h": [
+         14,
+         22
+        ]
+       }
+      ]
+     },
+     "lawn": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "shrubs": {
+      "density": 1.6,
+      "shrubs": [
+       "fern",
+       "bracken",
+       "mugo_pine",
+       "juniper_scrub"
+      ],
+      "flowers": []
+     }
+    }
+   },
+   "ring": [
+    [
+     44.991592,
+     -16.496672
+    ],
+    [
+     44.991592,
+     -16.49375
+    ],
+    [
+     44.990316,
+     -16.49375
+    ],
+    [
+     44.990316,
+     -16.496672
+    ]
+   ]
+  },
+  {
+   "ref": "plant-links-wood",
+   "name": "Links wood",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0.0078,
+      "clump": 0.45,
+      "species": [
+       {
+        "form": "pine",
+        "weight": 2,
+        "h": [
+         14,
+         22
+        ]
+       },
+       {
+        "form": "eucalyptus",
+        "weight": 2,
+        "h": [
+         18,
+         30
+        ]
+       },
+       {
+        "form": "oak",
+        "weight": 3,
+        "h": [
+         10,
+         15
+        ]
+       },
+       {
+        "form": "deciduous",
+        "weight": 2,
+        "h": [
+         12,
+         18
+        ]
+       }
+      ]
+     },
+     "park": {
+      "density": 0.004,
+      "clump": 0.4,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 1,
+        "h": [
+         10,
+         15
+        ]
+       }
+      ]
+     },
+     "lawn": {
+      "density": 0.0008,
+      "clump": 0.6,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 1,
+        "h": [
+         10,
+         15
+        ]
+       }
+      ]
+     },
+     "shrubs": {
+      "density": 1.4,
+      "shrubs": [
+       "hawthorn",
+       "bramble",
+       "hazel",
+       "prairie_grass",
+       "meadow_tussock"
+      ],
+      "flowers": []
+     }
+    }
+   },
+   "ring": [
+    [
+     44.991592,
+     -16.493521
+    ],
+    [
+     44.991592,
+     -16.486686
+    ],
+    [
+     44.990316,
+     -16.486686
+    ],
+    [
+     44.990316,
+     -16.493521
+    ]
+   ]
+  },
+  {
+   "ref": "plant-bridle-wood",
+   "name": "Bridle wood",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0.0078,
+      "clump": 0.3,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 3,
+        "h": [
+         10,
+         15
+        ]
+       },
+       {
+        "form": "deciduous",
+        "weight": 3,
+        "h": [
+         12,
+         18
+        ]
+       },
+       {
+        "form": "ficusGiant",
+        "weight": 1,
+        "h": [
+         12,
+         16
+        ]
+       },
+       {
+        "form": "evergreen",
+        "weight": 2,
+        "h": [
+         8,
+         12
+        ]
+       },
+       {
+        "form": "ficus",
+        "weight": 1,
+        "h": [
+         8,
+         12
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     45.011948,
+     -16.494461
+    ],
+    [
+     45.011948,
+     -16.481274
+    ],
+    [
+     45.013169,
+     -16.481274
+    ],
+    [
+     45.013169,
+     -16.494461
+    ]
+   ]
+  },
+  {
+   "ref": "plant-catalyst",
+   "name": "Catalyst",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0.0078,
+      "clump": 0.1,
+      "species": [
+       {
+        "form": "pine",
+        "weight": 5,
+        "h": [
+         14,
+         22
+        ]
+       },
+       {
+        "form": "oak",
+        "weight": 1,
+        "h": [
+         10,
+         15
+        ]
+       }
+      ]
+     },
+     "park": {
+      "density": 0.0026,
+      "clump": 0.55,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 3,
+        "h": [
+         10,
+         15
+        ]
+       },
+       {
+        "form": "plane",
+        "weight": 2,
+        "h": [
+         13,
+         18
+        ]
+       },
+       {
+        "form": "deciduous",
+        "weight": 2,
+        "h": [
+         12,
+         18
+        ]
+       },
+       {
+        "form": "myrtle",
+        "weight": 1,
+        "h": [
+         7,
+         10
+        ]
+       },
+       {
+        "form": "flowering",
+        "weight": 1,
+        "h": [
+         6,
+         10
+        ]
+       },
+       {
+        "form": "canary",
+        "weight": 1,
+        "h": [
+         9,
+         14
+        ]
+       },
+       {
+        "form": "weeping",
+        "weight": 1,
+        "h": [
+         8,
+         12
+        ]
+       },
+       {
+        "form": "spiky",
+        "weight": 1,
+        "h": [
+         4,
+         7
+        ]
+       }
+      ]
+     },
+     "lawn": {
+      "density": 0.0008,
+      "clump": 0.5,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 1,
+        "h": [
+         10,
+         15
+        ]
+       },
+       {
+        "form": "canary",
+        "weight": 1,
+        "h": [
+         9,
+         14
+        ]
+       }
+      ]
+     },
+     "mapped": true,
+     "shrubs": {
+      "density": 1.4,
+      "shrubs": [
+       "bush_flowering",
+       "rhododendron",
+       "azalea",
+       "hydrangea",
+       "fuchsia",
+       "ceanothus",
+       "lavender",
+       "rosemary"
+      ],
+      "flowers": [
+       "tulip",
+       "daisy",
+       "poppy",
+       "agapanthus",
+       "calla_lily"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     44.995104,
+     -16.498323
+    ],
+    [
+     44.995104,
+     -16.493775
+    ],
+    [
+     44.998096,
+     -16.493775
+    ],
+    [
+     44.998096,
+     -16.498323
+    ]
+   ]
+  },
+  {
+   "ref": "plant-catalyst-zoo",
+   "name": "Catalyst zoo",
+   "priority": 150,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "park": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "lawn": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     }
+    }
+   },
+   "ring": [
+    [
+     44.995329,
+     -16.498323
+    ],
+    [
+     44.995329,
+     -16.496062
+    ],
+    [
+     44.996362,
+     -16.496062
+    ],
+    [
+     44.996362,
+     -16.498323
+    ]
+   ]
+  },
+  {
+   "ref": "plant-catalyst-parterre",
+   "name": "Catalyst parterre",
+   "priority": 150,
+   "props": {
+    "plant": {
+     "park": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "lawn": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     }
+    }
+   },
+   "ring": [
+    [
+     44.997036,
+     -16.497764
+    ],
+    [
+     44.997036,
+     -16.496951
+    ],
+    [
+     44.997646,
+     -16.496951
+    ],
+    [
+     44.997646,
+     -16.497764
+    ]
+   ]
+  },
+  {
+   "ref": "plant-ferment",
+   "name": "Ferment",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "park": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "lawn": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "shrubs": {
+      "density": 1,
+      "shrubs": [
+       "bush_green",
+       "oleander",
+       "lantana",
+       "bougainvillea"
+      ],
+      "flowers": [
+       "dahlia",
+       "sunflower"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     44.994862,
+     -16.493584
+    ],
+    [
+     44.994862,
+     -16.487486
+    ],
+    [
+     44.998096,
+     -16.487486
+    ],
+    [
+     44.998096,
+     -16.493584
+    ]
+   ]
+  },
+  {
+   "ref": "plant-fox-wood",
+   "name": "Fox wood",
+   "priority": 150,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0.02,
+      "clump": 0.2,
+      "species": [
+       {
+        "form": "oak",
+        "weight": 1,
+        "h": [
+         10,
+         15
+        ]
+       },
+       {
+        "form": "deciduous",
+        "weight": 1,
+        "h": [
+         12,
+         18
+        ]
+       }
+      ]
+     },
+     "lawn": {
+      "density": 0.001,
+      "clump": 0.5,
+      "species": [
+       {
+        "form": "olive",
+        "weight": 1,
+        "h": [
+         5,
+         8
+        ]
+       }
+      ]
+     },
+     "shrubs": {
+      "density": 3,
+      "shrubs": [
+       "coyote_brush",
+       "sagebrush",
+       "toyon",
+       "monkeyflower"
+      ],
+      "flowers": []
+     }
+    }
+   },
+   "ring": [
+    [
+     44.99488,
+     -16.48882
+    ],
+    [
+     44.99488,
+     -16.487575
+    ],
+    [
+     44.995167,
+     -16.487575
+    ],
+    [
+     44.995167,
+     -16.48882
+    ]
+   ]
+  },
+  {
+   "ref": "plant-links",
+   "name": "Links",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0.0078,
+      "clump": 0.2,
+      "species": [
+       {
+        "form": "pine",
+        "weight": 2,
+        "h": [
+         14,
+         22
+        ]
+       },
+       {
+        "form": "cypress",
+        "weight": 2,
+        "h": [
+         13,
+         22
+        ]
+       },
+       {
+        "form": "eucalyptus",
+        "weight": 1,
+        "h": [
+         18,
+         30
+        ]
+       }
+      ]
+     },
+     "park": {
+      "density": 0.0009,
+      "clump": 0.7,
+      "species": [
+       {
+        "form": "cypress",
+        "weight": 2,
+        "h": [
+         13,
+         22
+        ]
+       },
+       {
+        "form": "pine",
+        "weight": 2,
+        "h": [
+         14,
+         22
+        ]
+       },
+       {
+        "form": "oak",
+        "weight": 1,
+        "h": [
+         10,
+         15
+        ]
+       }
+      ]
+     },
+     "lawn": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "shrubs": {
+      "density": 0.6,
+      "shrubs": [
+       "dry_grass",
+       "prairie_grass",
+       "deer_grass"
+      ],
+      "flowers": []
+     }
+    }
+   },
+   "ring": [
+    [
+     44.991718,
+     -16.493496
+    ],
+    [
+     44.991718,
+     -16.487525
+    ],
+    [
+     44.994718,
+     -16.487525
+    ],
+    [
+     44.994718,
+     -16.493496
+    ]
+   ]
+  },
+  {
+   "ref": "plant-cemeteries",
+   "name": "Cemeteries",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "park": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "lawn": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "shrubs": {
+      "density": 0.7,
+      "shrubs": [
+       "hydrangea",
+       "lavender",
+       "rosemary",
+       "juniper_scrub"
+      ],
+      "flowers": [
+       "calla_lily",
+       "daisy"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     44.991691,
+     -16.499365
+    ],
+    [
+     44.991691,
+     -16.493775
+    ],
+    [
+     44.99461,
+     -16.493775
+    ],
+    [
+     44.99461,
+     -16.499365
+    ]
+   ]
+  },
+  {
+   "ref": "plant-scooter",
+   "name": "Scooter",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "park": {
+      "density": 0.015,
+      "clump": 0.2,
+      "species": [
+       {
+        "form": "pine",
+        "weight": 3,
+        "h": [
+         3.5,
+         7
+        ]
+       },
+       {
+        "form": "flowering",
+        "weight": 3,
+        "h": [
+         3.5,
+         7
+        ]
+       },
+       {
+        "form": "blossom",
+        "weight": 2,
+        "h": [
+         3.5,
+         7
+        ]
+       },
+       {
+        "form": "cypress",
+        "weight": 1,
+        "h": [
+         3.5,
+         7
+        ]
+       },
+       {
+        "form": "laurel",
+        "weight": 2,
+        "h": [
+         3.5,
+         7
+        ]
+       },
+       {
+        "form": "windmill",
+        "weight": 1,
+        "h": [
+         4,
+         8
+        ]
+       }
+      ],
+      "trailside": true
+     },
+     "lawn": {
+      "density": 0.003,
+      "clump": 0.3,
+      "species": [
+       {
+        "form": "blossom",
+        "weight": 1,
+        "h": [
+         3.5,
+         7
+        ]
+       }
+      ]
+     },
+     "shrubs": {
+      "density": 2.5,
+      "shrubs": [
+       "niwaki",
+       "karikomi",
+       "bamboo",
+       "tamazukuri_juniper",
+       "red_japanese_maple",
+       "weeping_cherry",
+       "black_pine_grand",
+       "mondo_grass",
+       "azalea"
+      ],
+      "flowers": [
+       "japanese_iris",
+       "tulip"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     45.019619,
+     -16.495757
+    ],
+    [
+     45.019619,
+     -16.494601
+    ],
+    [
+     45.020536,
+     -16.494601
+    ],
+    [
+     45.020536,
+     -16.495757
+    ]
+   ]
+  },
+  {
+   "ref": "plant-betes",
+   "name": "Betes",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     }
+    }
+   },
+   "ring": [
+    [
+     45.019583,
+     -16.499746
+    ],
+    [
+     45.019583,
+     -16.49718
+    ],
+    [
+     45.020571,
+     -16.49718
+    ],
+    [
+     45.020571,
+     -16.499746
+    ]
+   ]
+  },
+  {
+   "ref": "plant-orchard",
+   "name": "Orchard",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "park": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "lawn": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "shrubs": {
+      "density": 3,
+      "shrubs": [
+       "meadow_full",
+       "meadow_grass",
+       "meadow_short",
+       "clover"
+      ],
+      "flowers": [
+       "poppy",
+       "sunflower",
+       "dahlia",
+       "wildflower",
+       "dandelion",
+       "daisy"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     44.989086,
+     -16.493013
+    ],
+    [
+     44.989086,
+     -16.49098
+    ],
+    [
+     44.990163,
+     -16.49098
+    ],
+    [
+     44.990163,
+     -16.493013
+    ]
+   ]
+  },
+  {
+   "ref": "plant-arboretum",
+   "name": "Arboretum",
+   "priority": 100,
+   "props": {
+    "plant": {
+     "wood": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "park": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     },
+     "lawn": {
+      "density": 0,
+      "clump": 0,
+      "species": []
+     }
+    }
+   },
+   "ring": [
+    [
+     44.990514,
+     -16.50282
+    ],
+    [
+     44.990514,
+     -16.499441
+    ],
+    [
+     44.992903,
+     -16.499441
+    ],
+    [
+     44.992903,
+     -16.50282
+    ]
+   ]
+  },
+  {
+   "ref": "plant-arboretum-desert",
+   "name": "Arboretum desert",
+   "priority": 150,
+   "props": {
+    "plant": {
+     "shrubs": {
+      "density": 2.5,
+      "shrubs": [
+       "agave",
+       "aloe",
+       "aeonium",
+       "yucca",
+       "saguaro",
+       "barrel_cactus",
+       "golden_barrel",
+       "prickly_pear",
+       "san_pedro"
+      ],
+      "flowers": [
+       "echeveria",
+       "ice_plant"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     44.990568,
+     -16.502795
+    ],
+    [
+     44.990568,
+     -16.499466
+    ],
+    [
+     44.990999,
+     -16.499466
+    ],
+    [
+     44.990999,
+     -16.502795
+    ]
+   ]
+  },
+  {
+   "ref": "plant-arboretum-coast",
+   "name": "Arboretum coast",
+   "priority": 150,
+   "props": {
+    "plant": {
+     "shrubs": {
+      "density": 2.5,
+      "shrubs": [
+       "echium",
+       "leucadendron",
+       "westringia",
+       "rockrose",
+       "artemisia",
+       "sagebrush",
+       "buckwheat",
+       "ceanothus",
+       "lupine"
+      ],
+      "flowers": [
+       "lupine",
+       "poppy"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     44.990999,
+     -16.502795
+    ],
+    [
+     44.990999,
+     -16.499466
+    ],
+    [
+     44.99143,
+     -16.499466
+    ],
+    [
+     44.99143,
+     -16.502795
+    ]
+   ]
+  },
+  {
+   "ref": "plant-arboretum-tropical",
+   "name": "Arboretum tropical",
+   "priority": 150,
+   "props": {
+    "plant": {
+     "shrubs": {
+      "density": 2.5,
+      "shrubs": [
+       "strelitzia",
+       "nz_flax",
+       "bougainvillea",
+       "fuchsia",
+       "lantana",
+       "oleander",
+       "agapanthus",
+       "calla_lily"
+      ],
+      "flowers": [
+       "agapanthus",
+       "calla_lily"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     44.99143,
+     -16.502795
+    ],
+    [
+     44.99143,
+     -16.499466
+    ],
+    [
+     44.991861,
+     -16.499466
+    ],
+    [
+     44.991861,
+     -16.502795
+    ]
+   ]
+  },
+  {
+   "ref": "plant-arboretum-water",
+   "name": "Arboretum water",
+   "priority": 150,
+   "props": {
+    "plant": {
+     "shrubs": {
+      "density": 2.5,
+      "shrubs": [
+       "reeds",
+       "cattail",
+       "willow_scrub",
+       "bamboo",
+       "deer_grass",
+       "meadow_tussock"
+      ],
+      "flowers": [
+       "japanese_iris"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     44.991861,
+     -16.502795
+    ],
+    [
+     44.991861,
+     -16.499466
+    ],
+    [
+     44.992292,
+     -16.499466
+    ],
+    [
+     44.992292,
+     -16.502795
+    ]
+   ]
+  },
+  {
+   "ref": "plant-arboretum-sages",
+   "name": "Arboretum sages",
+   "priority": 150,
+   "props": {
+    "plant": {
+     "shrubs": {
+      "density": 2.5,
+      "shrubs": [
+       "mexican_sage",
+       "lions_tail",
+       "lavender",
+       "rosemary",
+       "thistle",
+       "mullein",
+       "goldenrod",
+       "prairie_grass"
+      ],
+      "flowers": [
+       "goldenrod",
+       "dahlia"
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     44.992292,
+     -16.502795
+    ],
+    [
+     44.992292,
+     -16.499466
+    ],
+    [
+     44.992724,
+     -16.499466
+    ],
+    [
+     44.992724,
+     -16.502795
+    ]
+   ]
+  },
+  {
+   "ref": "plant-east-streets",
+   "name": "East streets",
+   "priority": 110,
+   "props": {
+    "plant": {
+     "street": {
+      "spacing": 12,
+      "jitter": 2,
+      "minWalk": 2,
+      "minWidth": 7,
+      "species": [
+       {
+        "form": "pear",
+        "weight": 3,
+        "h": [
+         6,
+         9
+        ]
+       },
+       {
+        "form": "plum",
+        "weight": 2,
+        "h": [
+         5,
+         8
+        ]
+       },
+       {
+        "form": "deciduous",
+        "weight": 3,
+        "h": [
+         12,
+         18
+        ]
+       },
+       {
+        "form": "columnar",
+        "weight": 2,
+        "h": [
+         14,
+         20
+        ]
+       },
+       {
+        "form": "evergreen",
+        "weight": 1,
+        "h": [
+         8,
+         12
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     45.000808,
+     -16.488503
+    ],
+    [
+     45.000808,
+     -16.480118
+    ],
+    [
+     45.011229,
+     -16.480118
+    ],
+    [
+     45.011229,
+     -16.488503
+    ]
+   ]
+  },
+  {
+   "ref": "plant-south-streets",
+   "name": "South streets",
+   "priority": 110,
+   "props": {
+    "plant": {
+     "street": {
+      "spacing": 15,
+      "jitter": 4,
+      "minWalk": 2,
+      "minWidth": 6,
+      "species": [
+       {
+        "form": "fan",
+        "weight": 3,
+        "h": [
+         13,
+         20
+        ]
+       },
+       {
+        "form": "queen",
+        "weight": 2,
+        "h": [
+         9,
+         13
+        ]
+       },
+       {
+        "form": "bottlebrush",
+        "weight": 2,
+        "h": [
+         4,
+         6
+        ]
+       },
+       {
+        "form": "myrtle",
+        "weight": 1,
+        "h": [
+         7,
+         10
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "ring": [
+    [
+     44.981046,
+     -16.48539
+    ],
+    [
+     44.981046,
+     -16.480055
+    ],
+    [
+     44.988861,
+     -16.480055
+    ],
+    [
+     44.988861,
+     -16.48539
+    ]
+   ]
+  },
+  {
+   "ref": "plant-tokyo-alleys",
+   "name": "Tokyo alleys",
+   "priority": 110,
+   "props": {
+    "plant": {
+     "street": false
+    }
+   },
+   "ring": [
+    [
+     44.991915,
+     -16.487296
+    ],
+    [
+     44.991915,
+     -16.480944
+    ],
+    [
+     44.998383,
+     -16.480944
+    ],
+    [
+     44.998383,
+     -16.487296
+    ]
+   ]
+  },
+  {
+   "ref": "plant-test-lanes",
+   "name": "Test lanes",
+   "priority": 110,
+   "props": {
+    "plant": {
+     "street": false
+    }
+   },
+   "ring": [
+    [
+     45.00795,
+     -16.494601
+    ],
+    [
+     45.00795,
+     -16.490154
+    ],
+    [
+     45.010735,
+     -16.490154
+    ],
+    [
+     45.010735,
+     -16.494601
+    ]
+   ]
   }
  ]
 }

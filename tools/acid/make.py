@@ -15,7 +15,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.realpath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE)); BAKERY = os.path.join(REPO, "bakery")
 CITY = "acidcity1"
 sys.path.insert(0, HERE); sys.dont_write_bytecode = True
-import faubourg, heavy, levels, stations, tokyo
+import faubourg, greenery, heavy, levels, stations, tokyo
 # The city lies in the empty Atlantic and stays there. A pinned download is never changed, so each run first takes our own files out of the
 # pinned sources (unpin.py), and downloads.py adds them anew.
 LISTS = "--lists" in sys.argv      # only the lists (places/, laid over), at the place where the city lies already
@@ -97,7 +97,7 @@ def ground(x, y):                       # (true places)
     h = land(x, BACK(y))
     if y < -560 and x > 100: return tokyo.ground(x, y, links(x, y, h))
     if x > 620: return tokyo.ground(x, y, levels.ground(x, y, h))                     # rounds 7 and 6
-    return h if x < coast(BACK(y)) and not -345 < x else quays(x, y, h)
+    return h if x < coast(BACK(y)) and not -345 < x else quays(x, y, h) + greenery.hill(x, y, ramp)
 
 
 # round 5 (true places): a cemetery on a hill, and a golf course: greens and tees raised, bunkers dug, a pond, a swell in the fairways
@@ -802,6 +802,10 @@ PLACES = {
 }
 
 
+# round 13: woods, groves, street trees; last of all, so that every number given above stays
+GREENERY = greenery.add(O, true, inside, PLACES, lambda la, lo: ((lo - LON) * KX, (la - LAT) * RAD), ground)
+
+
 # ---------------------------------------------------------------- files
 def tiles(folder):
     edge = 256
@@ -854,7 +858,7 @@ def main(cache):
         with open(os.path.join(fixes, f"{name}.json"), "w") as f: f.write(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
     os.makedirs(os.path.join(fixes, "gardens"), exist_ok=True); laid_over()
     with open(os.path.join(fixes, "gardens", "plans.json"), "w") as f: f.write(json.dumps({"_": "Made by tools/acid/make.py: a plan for each way the gardens pass can lay out a parterre.", "list": PARTERRES}, ensure_ascii=False, indent=1) + "\n")
-    write_places()
+    write_places(); greenery.write(REPO, CITY, GREENERY, ll0)
     with open(pbf + ".source.json", "w") as f: json.dump({"url": "tools/acid/make.py", "fetched": "2026-12-29"}, f)
     sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(BAKERY, "runner"))
     import store as stores

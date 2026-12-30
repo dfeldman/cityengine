@@ -14,7 +14,7 @@ Traps
 - **Two frames in make.py.** The river was 30 m wide and is 90: what is written there between y -135 and -105 is stretched, all south of it lies 60 m further south (`R`, `BACK`, `true`). `shoot.py`, the check and the bake use true places, so **pictures south of the river need y - 60** against older notes, and so do the places named in this file.
 - `make.py | tail` hides a failure: look for "checks passed" in the bake's last lines, else you measure the bake before.
 - **The city stays at one place** (lat 45, lon -16.5; `LAT, LON` in make.py) and make.py can run as often as you like. A pinned download may not change, so make.py first calls `tools/acid/unpin.py`: it takes the paths under `acidcity1/` out of the shared sources `osm` and `terrain-tiles` (every other path is compared and keeps its hash) and drops the old snapshots of `osm-area-acidcity1`. So **after make.py always run the fetch, then the bake**; between them the sources have nothing of this city. `unpin.py` alone is a dry run, `--write` does it. Both source files are shared: never restore them from git, and do not run make.py or the fetch while another session pins. Do not write lat/lon by hand: `city.json`, the map file, `profile/streets.json` and `places/` are rewritten by the script.
-- `data/zones/acidcity1.json` covers the whole strip and must not change: every map's `city` step has `data/zones/*.json` in its code, so a change makes them all run again. The same for a file in `public/landmarks`.
+- `data/zones/acidcity1.json` may change: this map alone reads it now (`hand:data/zones/{place}.json`). `make.py` writes its `plant-...` zones (greenery.py, `ZONES`: `zones()`) and keeps the others, `acid-all` first. Older notes below that say it must not change are out of date.
 - `bake use acidcity1` refuses: `public/cities` is a link into the main checkout. `shoot.py` reads the bake through a root of links instead (`cityride --repo=tools/cache/acidcity1-shots`), which also serves for riding by hand.
 - Landmarks are real outlines under their real OpenStreetMap numbers (`tools/acid/landmarks.json`), so San Francisco's list finds them. Paris's models need another list (see groups).
 - Shops face the street only: rows on the north side of a street are seen with `bearing=180`, those on the south side with `bearing=0`; the other side is a back wall.
@@ -413,15 +413,67 @@ Gaps
 
 ## Round 12: the long rides, by the clock
 
-30 December, bake `acidcity1-58-7f3342dd`, game of port-traced (30 December, 10:32), options as in round 11 with `--ride --free --measure=900`, `nice -n 15`, one game at a time. **Paused after two rides: faubourg (115,1700) 15 min, old town (0,100) 20 min and the picture of the roof (886,928) are still to do.**
+30 December, bake `acidcity1-58-7f3342dd`, game of port-traced (30 December, 10:32), options as in round 11 with `--ride --free --measure=900`, `nice -n 15`, one game at a time.
 
 | Start | Length | Ridden | Memory start / peak / end | Frame avg / p95 / worst | Load, mean (max) |
 |---|---|---|---|---|---|
 | Tokyo corner (1120,-400) | 15 min | 5.2 km | 1688 / 2062 / 1930 MB | 16.7 / 18.0 / 27 ms | 2.4 (3.3) |
 | Shore (-600,250) | 15 min | 3.6 km | 1660 / 2251 / 2081 MB | 16.8 / 18.0 / 63 ms, at (0,-358) | 2.6 (3.5) |
+| Faubourg (115,1700) | 15 min | 4.0 km | 1758 / 2145 / 2096 MB | 16.9 / 18.0 / 67 ms, at (144,1743) | 4.0 (6.9) |
+| Old town (0,100) | 20 min | 4.6 km | 1715 / 2818 / 2608 MB | 18.4 / 28.0 / 199 ms, at (-1,93) | 7.2 (22.1), another session was building |
 
 - Both: finished by themselves, no error line, no missing shader, no graphics error, no stall, nowhere within 8 m for 20 s, no jump. Memory level from about the 5th minute: the shore's open question of round 11 is answered.
 - Falls and put-backs are not in this kind of log (only in `--ride-smoke`): not counted.
+- Faubourg and old town: finished by themselves, no error line, no missing shader, no graphics error, no stall, nowhere within 8 m for 20 s, no jump. Faubourg's memory is level from the first sixth.
+- Old town: memory still rose at the end (mean by sixth of the ride 2132, 2262, 2194, 2297, 2537, 2598 MB). Other worst frames: 186 ms (54,-149), 126 (-116,93), 123 (-5,-322), 106 (52,-303). The load was high, so the frame times do not count against the game; neither they nor the memory were looked into.
+- Roof of the bus station (886,928), with `[roof_posts] ON = 1`: the slab is **now drawn**. **No posts seen** under its near edge from 32 m (two views; the second, from 75 m, shows nothing either way). Cause not looked for.
+
+
+## Round 13: forests, groves, street trees
+`tools/acid/greenery.py` (used by `make.py`, last of all, so older numbers stay); true places. Bake `acidcity1-62-de261d2f`, 22 checks. 17004 trees in the bake (about 580 before), 16469 of them planted by hand.
+
+**How trees are made.** `natural=wood`, `landuse=forest` and parks get ground, and no tree without a zone's `plant` mix; the zones file must not change. OSM trees and `tree_row` count, their species and height do not. So the trees stand in `data/trees/acidcity1.json` (made by the script; only this map reads it): form, height, place. The game puts up to three small ones round each when others stand within 14 m; street trees are kept 14.05 m apart so that none stands in a front. Bushes grow only in a `park` area, so each wood has a park (or `nature_reserve`) under it.
+
+| Feature | Where | Status |
+|---|---|---|
+| Mount Tannin Wood: redwood, gum, pine, oak, on a new hill to about 48 m; Tannin Ridge Road (cars), Redwood Trail, Fern Trail | x -292..100, y 730..1285 | seen: closed canopy, cars, a retaining wall where the road is cut in |
+| Bois de Benzene: oak, elm and maple, plane, pine; two avenues with rows, tracks, glades (one a hole in the outline), a scrub | x 125..975, y 484..868 | seen; ridden |
+| Precipice Wood, on the slope east of the hill | x 514..676, y 192..480 | baked |
+| Fort Wood (in lines, as in the Presidio), Battery Wood | x -250..48, y -1350..-1655; x -222..48, y -1735..-2022 | seen |
+| Foret de Fontacide: oak, pine; avenue of poplars | x 552..1275, y -1735..-2030 | seen |
+| Fir Slope, Links Wood (avenue of cherries) | x 262..1048, y -936..-1078 | baked |
+| Arboretum: a grove of each of the 25 forms, walks between them | x -214..36, y -1050..-762 | seen, not each form |
+| Orchard of plum, cherry, pear, olive | x 560..700, y -1206..-1104 | seen |
+| 1645 trees in the older parks and woods (Fox Wood, Pine Barren, the long park, y 1330..1475) | | seen: the long park |
+| 4538 street trees, 24 kinds by street; none in Tokyo's alleys and the test lanes | everywhere | seen: old town, the Heights, faubourg |
+
+- Ride of 120 s from (420,700), offscreen 640x400, other work running: 808 m, frame 17.9 ms, p95 26, worst 86, memory 2466 MB, no stall, no missing shader.
+- Time: full bake after `make.py` 45 to 66 s (28 and 25 steps); no time of a full bake from before to set beside it. The step `plants` takes 0.8 s. `make.py` 40 s.
+- Not used by the bake: `species`, `leaf_type`, height of a tree; `natural=heath`, `grassland`, `landuse=orchard`.
+- 10 trees touch a path or a kerb in the bake; the game moves trees off paths by itself.
+
+## Round 14: planting by zones, as in San Francisco
+`tools/acid/greenery.py`, `zones()`: 31 zones with `plant` in `data/zones/acidcity1.json`. Bake `acidcity1-64-1957d5f2`, 22 checks, 25 s for 17 of 33 steps (37 s for the 18 steps after make.py; make.py 157 s on a loaded machine). 15180 trees (17004 before): 7264 planted by zones in woods, parks and lawns, 928 along streets by a zone's rule, 496 mapped, the rest of 6531 by hand. The hand list was 16469. Places true, x and y.
+
+| Zone (plant-...) | Where | What it tries |
+|---|---|---|
+| acid-city, priority 1 | everywhere | `wood`, `park`, `lawn`, `shrubs`, `street: register` (hand street trees stay) |
+| tannin-redwoods, benzene, precipice, battery, fontacide, fir-slope, links-wood | the outlines of round 13 | a wood each, own mix, heights and bushes; `trailside` in tannin and fir |
+| benzene-scrub; bridle-wood | 290..370, 580..640; 436..1474, 1330..1466 | a scrub; a wood with no park under it (no bushes) |
+| fort | -250..48, -1655..-1350 | bushes only: its trees stand in lines, by hand |
+| catalyst, with catalyst-zoo and catalyst-parterre | 132..490, -545..-212 | town park, `mapped: true`; density 0 among the animals and in the parterre |
+| ferment; betes | 505..985, -572..-212; 20..222, 2180..2290 | density 0, trees by hand between things that only the game's lists know |
+| fox-wood; scooter | 880..978, -570..-538; 334..425, 2184..2286 | small and dense (over 0.0078, allowed under a hectare); scooter is a Japanese garden |
+| links; cemeteries | 512..982, -922..-588; 50..490, -925..-600 | rough and four woods, bare greens; no trees between tombs |
+| orchard; arboretum and its 5 bush gardens (desert, coast, tropical, water, sages) | 550..710, -1215..-1095; -222..44, -1056..-790 | bushes and flowers; the groves stay by hand |
+| east-streets; south-streets | 905..1565, 90..1250; 1150..1570, -2110..-1240 | `street` with a rule: rows made by the bake |
+| tokyo-alleys; test-lanes | 1000..1500, -900..-180; 425..775, 885..1195 | `street: false` |
+
+- All 25 forms and all kinds of bush and flower in the library but `palm` are named by a zone. Bushes are placed by the game, not the bake: no count.
+- Measured: no zone tree within 0.3 m of a street or path (11 by hand are, as before); 3 mapped trees within 2.5 m of an animal in Bois des Betes.
+- Seen: canopy of Mount Tannin, Redwood Trail, Allee du Toluene, arboretum (desert, tropical), Square du Scooter, rows in Steep Cross and Rue des Statues, the links, the orchard. Not looked at: the other woods, bushes close up.
+- **Cannot be reached with zones on**: `thicket` (only the pass for a city without any `plant` zone reads it: `plantings.ts`, `plantCity`; try it in AcidCity2, which has none). A zone cannot plant in lines, in stands of one kind, or keep clear of the game's lists; no zone key for flowers of beds. A `clump` over about 0.3 thins a wood: Mount Tannin had 59 trees a hectare with 0.3.
+- `zones()` can be changed without make.py: `greenery.write_zones(repo, city, ll0)`, then the bake.
 
 ## BUGS
 1. `test-landmarks` takes a map with its folder's name for the whole region and wants all 2711 landmarks (`bakery/steps/test-landmarks/main.py`, `whole`). The recipe leaves that test out, so **nothing checks the 15 landmarks here**.
@@ -454,11 +506,11 @@ Gaps
 - **Water and shore**: ride the ferry and the island's paths; look at each route's boats, the ship lanes, birds, Pier 35, the beach close up; pools with weirs; not placed: Ferry Building with its gates, Pier 39's footbridge.
 - **Levels, round 1**: freeway ramps and joints, deck, footbridges, lid, passage, tunnel mouths, hole (3).
 - **Rails**: is each vehicle there and rideable; metro; level crossing at Beaker Avenue.
-- **Park**: close pictures of each tree form, court, wall, topiary and zoo animal, of peacocks, waterfowl, rocks; sea lions; Pit Place's missing asphalt; Fox Wood without trees.
+- **Park**: close pictures of each tree form, court, wall, topiary and zoo animal, of peacocks, waterfowl, rocks; sea lions; Pit Place's missing asphalt.
 - **Town**: look at each landmark, each style, the statues, terraces, observation, buskers, skyline, the twins' bridge; ride the courts; Paris's models by a list `public/landmarks/acidcity1.json`.
 - **Bake**: bugs 1, 2, 4, 6, 7, 9.
 - **Cemeteries and golf**: look at cats, the other flags, each tomb; ride through.
-- **Asked for later by the owner, not begun**: more plants. (The Salesforce gondola needs code: round 6.)
+- **Asked for by the owner**: more plants: trees done (round 13); shrubs and flowers of every kind by zone (round 14). (The Salesforce gondola needs code: round 6.)
 
 - **Round 8**: the name boards that do not show; the Empress of China, Kezar, Notre-Dame, Garnier, Philharmonie, the arch and the other monuments close up; the view inside the Camera Obscura.
 - **Round 10**: posters, graffiti, clothing, wheelchairs, motorcycles, helicopters and blimp close up; each style and each civic building; why the wood shows no critters; ride the courts.

@@ -7,12 +7,12 @@
   "url": "https://www.openstreetmap.org/copyright",
   "redistribute": true,
   "snapshots": {
-    "2026-12-a567c90f": {
+    "2026-12-4b04c093": {
       "accessed": "2026-12-30",
-      "tree": "cfce533fa41c435e9f66a65d61d14a67f57486248c4025b3e49a6f0845825df7",
+      "tree": "96f45017fe6be4f050f6276226bba19db40106253583321d7863e35c40c62e62",
       "files": 1,
-      "bytes": 132978
+      "bytes": 135033
     }
   },
-  "use": "2026-12-a567c90f"
+  "use": "2026-12-4b04c093"
 }
