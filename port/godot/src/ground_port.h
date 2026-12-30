@@ -792,11 +792,12 @@ struct GroundBuilder {
   /** one landmark's parts (landmarks.ts:1760 place): the model, its shadows, water, signs, rotors, clock hands, and its paving handed to the city once.
    *  job: drawn by its own job (LM::ring): its decks and plants are stashed for its owning tile's build */
   /** a landmark's mesh cut where its builder called lmPiece (geo/lm_level.hpp); no cuts: one piece */
-  static std::vector<Part> lmPieces(const geo::MeshBuilder& b, const std::vector<std::array<size_t, 2>>& cuts, const std::string& name, const std::string& mat) {
+  std::vector<Part> lmPieces(const geo::MeshBuilder& b, const std::vector<std::array<size_t, 2>>& cuts, const std::string& name, const std::string& mat) {
     std::vector<Part> r; const size_t n = std::max<size_t>(1, cuts.size()), nv = b.positions.size() / 3;
     for (size_t i = 0; i < n; i++) {
       const size_t v0 = i ? cuts[i][0] : 0, v1 = i + 1 < n ? cuts[i + 1][0] : nv, i0 = i ? cuts[i][1] : 0, i1 = i + 1 < n ? cuts[i + 1][1] : b.indices.size(); geo::MeshBuilder q; auto cut = [&](const auto& from, auto& to, size_t k) { if (from.size() == nv * k) to.assign(from.begin() + (long)(v0 * k), from.begin() + (long)(v1 * k)); };
       cut(b.positions, q.positions, 3); cut(b.normals, q.normals, 3); cut(b.uvs, q.uvs, 2); cut(b.colors, q.colors, 4); q.indices.reserve(i1 - i0); for (size_t j = i0; j < i1; j++) q.indices.push_back(b.indices[j] - (uint32_t)v0);
+      geo::borecut::model(q, city->boresSeen, *city->profile);   // (a painted mouth, a wall: nothing of a model stands in a tube one rides through)
       Part p; p.name = name + (n > 1 && i ? "#" + std::to_string(i) : ""); p.mat = mat; p.pri = 0; p.d = pack(q, true); if (p.d.P.size()) { Vector3 lo = p.d.P[0], hi = lo; for (int64_t j = 1; j < p.d.P.size(); j++) { lo = lo.min(p.d.P[j]); hi = hi.max(p.d.P[j]); } p.box = AABB(lo, hi - lo); } r.push_back(std::move(p));
     }
     return r;
@@ -866,9 +867,9 @@ struct GroundBuilder {
         out.parts.push_back(std::move(sp));
       }
       Part p; p.name = "landmark_" + m.name; p.mat = m.stone ? "cartoonLandmark" : "cartoonLandmarkPlain"; p.pri = 0;
-      p.d = pack(mb, true);
-      const std::string lmMat = p.mat;
-      if (levels > 1 && LM_NEAR_M > 0 && !std::getenv("GP_LMFULL")) {   // its coarser models: the same builder told to leave out what is too small to see from there; a long one in pieces (lmPiece), each with its own levels
+      const std::string lmMat = p.mat; const bool pieces = levels > 1 && LM_NEAR_M > 0 && !std::getenv("GP_LMFULL");
+      if (!pieces) { geo::borecut::model(mb, city->boresSeen, *city->profile); p.d = pack(mb, true); }
+      if (pieces) {   // its coarser models: the same builder told to leave out what is too small to see from there; a long one in pieces (lmPiece), each with its own levels
         std::vector<Part> near = lmPieces(mb, cuts, "landmark_" + m.name, lmMat); const size_t n = near.size(); std::vector<Part> more; std::vector<int> last(n, -1); const bool keep = m.in.keepLocal; m.in.keepLocal = false; size_t tri[3] = {mb.indices.size() / 3, 0, 0};
         for (int l = 1; l < std::min(levels, 3); l++) {
           geo::LM_LEVEL = l; geo::LM_CUTS.clear(); lmk::Output o; ownRoads(); const bool ok = lmk::build(m.in, [this](double x, double z) { return lmGround(x, z); }, o) && !o.indices.empty(); geo::LM_LEVEL = 0; const auto cl = std::move(geo::LM_CUTS); geo::LM_CUTS.clear(); if (!ok || cl.size() != cuts.size()) break;

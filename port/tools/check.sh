@@ -75,6 +75,7 @@ for r in "${RUNS[@]}"; do
   [ -n "${KEEP-}" ] && [ -x "$B/$t" ] && continue
   rm -f "$B/$t"
   X=""; [ $t = far_form_test ] && X="port/engine/third_party/meshoptimizer/src/*.cpp"
+  [ $t = tunnel_room_test ] && X="port/godot/src/landmarks_port.cpp"   # (a unit of its own: its headers and the tiles' have names in common)
   ( $CXX $X "port/tests/$t.cpp" $LIBS -o "$B/$t" 2> "$B/$t.err" || $CXX -std=c++20 $X "port/tests/$t.cpp" $LIBS -lpthread -o "$B/$t" 2> "$B/$t.err" || echo "COMPILE FAIL $t" ) &
   while [ "$(jobs -rp | wc -l)" -ge "$J" ]; do sleep 0.2; done
 done

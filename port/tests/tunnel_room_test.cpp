@@ -1,8 +1,10 @@
 // tunnel_room_test: nothing solid in the clear room of a tube.   tunnel_room_test [CITY...]
 // The room: from 1.2 m over the floor (a wall reaches far higher) to the vault, wall to wall (.8 m clear of it: the cut leaves slivers along the walkway), mouth to mouth, along every rideable tube. Against it: every triangle the tiles draw (ground, walls, buildings, street things) and the tubes' own portals.
 #include <cstdio>
+#include <functional>
 #include <map>
 #include <set>
+#include "../godot/src/landmarks_port.h"   // (its .cpp is linked beside it: tools/check.sh)
 #include "furniture_fine.hpp"
 #include "city_buildings.hpp"
 #include "datafs.hpp"
@@ -40,6 +42,14 @@ static void test(const std::string& root, const std::string& name) {
         if (hit) f->n++; } }
   };
   for (auto [z, x] : build) { FurnitureOut F; std::string err; TileBuild tb = buildTileFull(city, tileKeyStr(x, z), F, &err); conform::tile(tb, city); for (auto& m : tb.meshes) if (m.mat != "occluder" && m.mat.find("shadow") == std::string::npos) check(m.name.substr(0, m.name.find(':')) + " [" + m.mat + "]", m.b, (size_t)-1); }
+  // the landmarks placed at a point (painted tunnel mouths among them), as the game draws them: cut out of the tubes
+  { std::vector<Json> want; std::function<void(const std::string&, int)> rd = [&](const std::string& f, int d) { if (d > 4) return; Json a; try { a = Json::parse(cityReadFile(root + "/public/landmarks/" + f)); } catch (...) { return; }
+      if (a.type == Json::Arr) for (const Json& e : a.a) { if (e.has("include")) rd(e["include"].s, d + 1); else if (e.has("procedural") && lmk::isPorted(e["procedural"].s) && e.has("lat") && e.has("lon") && e.has("size")) want.push_back(e); } }; rd(cd.profile->id + ".json", 0);
+    int built = 0, cut = 0; for (const Json& j : want) { const Point p = cd.proj->toLocal({j["lat"].n, j["lon"].n}); const double r = std::hypot(j["size"][0].n, j["size"][1].n); bool near = false; for (auto& b : box) near |= p.x > b[0] - r && p.x < b[2] + r && p.z > b[1] - r && p.z < b[3] + r; if (!near) continue;
+      lmk::Input I; I.proc = j["procedural"].s; I.haussmann = name != "san-francisco"; I.hasSize = I.atPoint = true; I.sx = j["size"][0].n; I.sz = j["size"][1].n; I.pointX = p.x; I.pointZ = p.z; if (j.has("front") && j["front"].type == Json::Num) { I.hasFront = true; I.front = j["front"].n; } if (j.has("height")) { I.hasHeight = true; I.height = j["height"].n; } if (j.has("scale")) I.scale = j["scale"].n; if (j.has("kit") && j["kit"].type == Json::Obj) I.kitJson = j["kit"].dump();
+      lmk::Output o; try { if (!lmk::build(I, [&](double x, double z) { return city.terrain->heightAt(x, z); }, o)) continue; } catch (...) { continue; } MeshBuilder m; m.positions = std::move(o.positions); m.normals = std::move(o.normals); m.uvs = std::move(o.uvs); m.colors = std::move(o.colors); m.indices = std::move(o.indices);
+      built++; static const bool raw = std::getenv("NO_CUT") != nullptr; if (const size_t c = raw ? 0 : borecut::model(m, city.boresSeen, *city.profile)) { cut++; std::printf("  opened: %s, %zu triangles\n", j["name"].s.c_str(), c); } check("landmark " + j["name"].s, m, (size_t)-1); }
+    std::printf("  %d landmarks near a tube, %d of them opened\n", built, cut); }
   for (size_t k = 0; k < T.tunnels.size(); k++) { auto& t = T.tunnels[k]; if (t.mass) check("own portal mass", *t.mass, (size_t)-1); for (auto& m : t.mouths) check("portal face", m.portal, (size_t)-1); check("another tube", t.tube, k);
     std::printf("  %-34s %4.0f m, tube %zu triangles\n", t.name.c_str(), t.cum.back(), t.tube.indices.size() / 3); }
   int n = 0, twin = 0; for (auto& [what, f] : found) { std::printf("  %-90s %4d tri, along %.1f..%.1f off %.1f..%.1f up %.1f..%.1f ground %.1f..%.1f\n", what.c_str(), f.n, f.a0, f.a1, f.o0, f.o1, f.h0, f.h1, f.g0, f.g1); const std::string tube = what.substr(0, what.find(':')); int same = 0; for (auto& t : T.tunnels) same += tube.rfind(t.name + " " + std::to_string((int)t.cum.back()) + " m", 0) == 0 || (!t.name.empty() && tube.rfind(t.name + " ", 0) == 0);

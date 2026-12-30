@@ -55,5 +55,11 @@ inline size_t mesh(MeshBuilder& m, const std::vector<Bore>& bores, double low) {
     if (!any) out.insert(out.end(), {t0.a, t0.b, t0.c}); else { out.insert(out.end(), kept.begin(), kept.end()); cut++; } }
   if (cut) m.indices.assign(out.begin(), out.end()); return cut;
 }
+/** the same for a mesh that belongs to no tile (a landmark): the tubes round its own box. @return triangles taken out or cut */
+inline size_t model(MeshBuilder& m, const std::map<double, PackedEdge>& seen, const Profile& of) {
+  if (!ON || seen.empty() || m.indices.empty()) return 0; double x0 = 1e18, z0 = 1e18, x1 = -1e18, z1 = -1e18;
+  for (size_t i = 0; i + 2 < m.positions.size(); i += 3) { x0 = std::min(x0, m.positions[i]); x1 = std::max(x1, m.positions[i]); z0 = std::min(z0, m.positions[i + 2]); z1 = std::max(z1, m.positions[i + 2]); }
+  const auto bores = around(seen, x0, z0, std::max(x1 - x0, z1 - z0), of); return bores.empty() ? 0 : mesh(m, bores, -BELOW);
+}
 }  // namespace borecut
 }  // namespace geo
