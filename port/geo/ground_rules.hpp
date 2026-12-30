@@ -47,6 +47,7 @@ inline std::vector<QuayWall> quayWallsOf(const Json& index) {
 class GroundRules {
  public:
   std::unique_ptr<WallGround> walls, waterWalls;
+  std::shared_ptr<const surfaces::File> surfaceFile;             // post/surfaces.bin, for whoever makes a list of one kind
   surfaces::Holes holes;                                         // where the ground is open; the terrain runs on over them
   Paving paving;
   std::vector<Retype> retypes;                                   // city.ts:2753
@@ -60,7 +61,7 @@ class GroundRules {
     t.setOpen([g](double x, double z, double raw) { return g->openAt(x, z, raw); });
     t.setCut([g](double x, double z) { return g->cutAt(x, z); });
     g->changed = [T](double x0, double z0, double x1, double z1) { T->changed(x0, z0, x1, z1); };
-    if (!v3.empty()) t.setPlaza(surfaces::plazas(v3)), holes = surfaces::Holes(surfaces::open(v3));
+    if (!v3.empty()) t.setPlaza(surfaces::plazas(v3)), surfaceFile = surfaces::open(v3), holes = surfaces::Holes(surfaceFile);
     paving.tile = tile = index["tile"].num(200);
     if (squares::ON) {
       auto f = std::make_unique<squares::Field>();

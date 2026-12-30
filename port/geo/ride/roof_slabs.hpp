@@ -39,7 +39,7 @@ inline std::vector<surfaces::Surface> modelDecks(const std::vector<ModelWalkSpec
 }
 template <class C> void roofSlabs(CityFreeWorld& w, const C& city) {
   w.holes = city.rules.holes;
-  w.decks(surfaces::open(city.root + "/public/cities/" + city.city + "/v3/"));
+  w.decks(city.rules.surfaceFile);
   if (!city.proj) return; if (city.profile->modules.has("salesforce-park")) w.slabs(salesforcePark(*city.proj)); w.slabs(modelDecks(city.profile->ground.modelWalks, *city.proj));
 }
 }  // namespace ride
