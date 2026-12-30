@@ -402,6 +402,14 @@ inline std::optional<Located> locate(const RideGraph& ride, const std::function<
   const Point p = pointAt(*me, s);
   return Located{host->id, project(host->points, p).s, entry->reversed};
 }
+/** the same by the lengths of the map edges a ride edge was joined from, without the map graph (index.json `start` names a MAP edge) */
+inline std::optional<Located> locateAlong(const RideGraph& ride, Id mapEdgeId, double s) {
+  for (const RideEdge& e : ride.edgeList) {
+    double before = 0;
+    for (const OverEntry& o : e.over) { if (o.id == (double)mapEdgeId) return Located{e.id, std::clamp(before + (o.reversed ? o.length - s : s), 0.0, e.length), o.reversed}; before += o.length; }
+  }
+  return std::nullopt;
+}
 
 }  // namespace ride
 }  // namespace geo

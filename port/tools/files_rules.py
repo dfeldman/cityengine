@@ -3,7 +3,7 @@
 A rule is a function (ctx, entry) -> keys, read from sources and data alone: nothing here runs the game.
 ctx is files.Ctx: ctx.city, ctx.region, ctx.json(key), ctx.exists(key), ctx.fill(text), ctx.first(paths).
 A key may also be (key, pack, level) where one rule feeds two packs."""
-import glob, json, math, os, re, struct
+import bisect, glob, json, math, os, re, struct
 
 _images = {}
 
@@ -217,7 +217,7 @@ def stamp_files(ctx, e):
 
 
 def start_tiles(ctx, e):
-    """5 x 5 tiles round the first point of the edge the ride starts on (index.json `start`; an edge that is not in the graph: the middle one, as ride_port.cpp)."""
+    """5 x 5 tiles round the first point of the edge the ride starts on (index.json `start`; a map edge, looked up as ride_port.cpp does; one that is not in the graph: the middle edge)."""
     v3 = f'public/cities/{ctx.city}/v3'
     index, side = ctx.json(v3 + '/index.json'), ctx.json(v3 + '/ride-bike.side.json')
     cols, data = {c['name']: c for c in side['cols']}, ctx.bytes(v3 + '/ride-bike.bin')
@@ -227,9 +227,22 @@ def start_tiles(ctx, e):
         size = {'f64': 'd', 'f32': 'f', 'u32': 'I', 'i32': 'i', 'u16': 'H', 'u8': 'B'}[c['kind']]
         return struct.unpack_from(f"<{c['len']}{size}", data, c['off'])
     ids, first = col('n:id'), index['start']['edgeId']
-    i = ids.index(first) if first in ids else len(ids) // 2
-    p = col('pOff')[i]
-    tx, tz = (math.floor(col(n)[p] / index['tile']) for n in ('px', 'pz'))
+    joined, ends = col('oId'), col('oOff')   # the start names a MAP edge: the ride edge that was joined from it, and how far along (graph.hpp locateAlong)
+    k = next((k for k, x in enumerate(joined) if x == first), None)
+    if k is None:
+        i, s = (ids.index(first) if first in ids else len(ids) // 2), 0
+    else:
+        i, lens, at = bisect.bisect_right(ends, k) - 1, col('oLen'), index['start'].get('s', 0)
+        s = sum(lens[ends[i]:k]) + (lens[k] - at if col('oRev')[k] == 1 else at)
+    p, (px, pz) = col('pOff'), (col('px'), col('pz'))
+    x, z = px[p[i]], pz[p[i]]
+    for q in range(p[i] + 1, p[i + 1] if i + 1 < len(p) else len(px)):
+        d = math.hypot(px[q] - px[q - 1], pz[q] - pz[q - 1])
+        t = min(1, s / d) if d else 0
+        x, z, s = px[q - 1] + (px[q] - px[q - 1]) * t, pz[q - 1] + (pz[q] - pz[q - 1]) * t, s - d
+        if s <= 0:
+            break
+    tx, tz = math.floor(x / index['tile']), math.floor(z / index['tile'])
     have = {(t['tx'], t['ty']) for t in index['tiles']}
     return {f'{v3}/{x}_{z}.json' for x in range(tx - 2, tx + 3) for z in range(tz - 2, tz + 3) if (x, z) in have}
 

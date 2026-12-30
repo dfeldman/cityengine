@@ -1056,8 +1056,9 @@ void RidePort::_job() {
     geo::ride::warmRoute(*m.graph);  // the GPS's adjacency + nearest grid, built here rather than in the first replan (12 + 7 ms)
     m.region = m.rideCity.profile->id;
     const geo::Json& st = idx["start"];
-    m.start = {(geo::ride::Id)st["edgeId"].n, st["s"].n, false};
-    if (!m.graph->edgeIdx.count(m.start.edgeId) && !m.graph->edgeList.empty()) m.start = {m.graph->edgeList[m.graph->edgeList.size() / 2].id, 0, false};  // sf-mini: the index's start edge is not in the ride graph (edge() would throw)
+    if (const auto on = geo::ride::locateAlong(*m.graph, (geo::ride::Id)st["edgeId"].n, st["s"].n)) m.start = {on->edgeId, on->s, false};   // (it names a map edge; ride edges are joined from several)
+    else m.start = {(geo::ride::Id)st["edgeId"].n, st["s"].n, false};
+    if (!m.graph->edgeIdx.count(m.start.edgeId) && !m.graph->edgeList.empty()) m.start = {m.graph->edgeList[m.graph->edgeList.size() / 2].id, 0, false};  // an index whose start edge is not in the ride graph (edge() would throw)
     if (const char* e = std::getenv("GP_START_XZ")) { double sx, sz; if (std::sscanf(e, "%lf,%lf", &sx, &sz) == 2) if (auto on = geo::ride::nearestOnGraph(*m.graph, {sx, sz})) m.start = {on->edgeId, on->s, false}; }  // (test: start on the street nearest this TS-frame x,z)
     if (const char* e = std::getenv("GP_START_BORE")) { double sx, sz, at = 20; if (std::sscanf(e, "%lf,%lf,%lf", &sx, &sz, &at) >= 2) { double best = 1e18; for (const auto& g : m.graph->edgeList) if (g.bore && !g.foot && g.length > 40) for (const auto& p : g.points) if (const double d = std::hypot(p.x - sx, p.z - sz); d < best) { best = d; m.start = {g.id, std::min(at, g.length * 0.5), false}; } } }  // (test: start in the street tunnel nearest this place, so far along)
     // game.ts:961 START ON THE TILES YOU ARE STANDING ON: the start tile and what its build reads (5 x 5) are in before the first frame; the rest of the ring follows the rider
