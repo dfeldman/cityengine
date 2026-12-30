@@ -25,7 +25,8 @@ def here(line):
     return (math.floor((lon - origin["lon"]) * KX / tile), math.floor((lat - origin["lat"]) * KZ / tile)) in tiles
 
 
-planner.lay(map=f"public/cities/{map_name}/v3", profile=f"public/cities/{map_name}/post", places=f"public/cities/{map_name}/post/places")
+home = f"public/cities/{map_name}"
+planner.lay(map=home + "/v3", profile=home + "/post", surfaces=home + "/post", places=home + "/post/places", **{"town-heat": home + "/post"})
 hand, table = (os.path.join(os.environ["TMPDIR"], n) for n in ("by-hand.txt", "ways.tsv"))
 with open(hand, "w", encoding="utf-8") as out:
     for name in sorted(os.listdir(job.folder("by-hand"))):

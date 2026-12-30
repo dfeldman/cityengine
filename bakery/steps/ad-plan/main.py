@@ -11,7 +11,8 @@ ABSENT = [r".*/port/assets/greens/.*"]   # leaves of plants: no ad hangs on them
 
 name = job.read("map", "index.json")["id"]
 home = f"public/cities/{name}"
-planner.lay(map=home + "/v3", profile=home + "/post", words=home + "/post", places=home + "/post/places", **{"foot-low": home + "/post/places"})
+planner.lay(map=home + "/v3", profile=home + "/post", words=home + "/post", surfaces=home + "/post", places=home + "/post/places",
+            **{"town-heat": home + "/post", "foot-low": home + "/post/places"})
 with ThreadPoolExecutor(AT_ONCE) as pool:
     places = "".join(pool.map(lambda part: planner.run("ad_plan_city", "places", name, part, PARTS, absent=ABSENT), range(PARTS)))
 made = os.path.join(os.environ["TMPDIR"], "plan.bin")

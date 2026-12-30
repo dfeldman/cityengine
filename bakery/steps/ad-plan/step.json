@@ -6,6 +6,8 @@
     "profile": "product:profile",
     "words": "product:words",
     "places": "product:places",
+    "surfaces": "product:surfaces",
+    "town-heat": "product:town-heat",
     "foot-low": "product:foot-low"
   },
   "writes": ["ad-plan-*.bin"],

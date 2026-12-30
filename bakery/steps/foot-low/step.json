@@ -5,6 +5,8 @@
     "map": ["product:map/index.json", "product:map/terrain.bin", "product:map/*_*.json"],
     "profile": "product:profile",
     "places": "product:places",
+    "surfaces": "product:surfaces",
+    "town-heat": "product:town-heat",
     "by-hand": "data:bridges-*.txt",
     "list": "data:cities/{data}/places/foot-low.json?"
   },
