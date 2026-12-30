@@ -45,7 +45,7 @@ def by_path(path, *how):
 def ways(path):
     """[(way, today's name, the pictures it is made of, what tex-pack is told)]"""
     folder, out = path[:path.rfind("/") + 1], []
-    small = [(folder, "n", "astc4", 0)] if folder.startswith(HOME) and ".lo." in path and folder != HOME + "hair/" else []   # (the people's small pictures)
+    small = [(folder, "n", "astc4", 0)] if folder == HOME + "eyes/" or folder.startswith(HOME) and ".lo." in path and folder != HOME + "hair/" else []   # (the people's small pictures; eyes have no small ones)
     for of, turned, kind, halved in RULES + small:
         if of == folder:
             out.append((f"{turned}|{kind}|s{halved}", lambda t=turned, k=kind, h=halved: by_path(path, t, k, "mobile", f"s{h}"), [path], [turned, kind, halved]))
