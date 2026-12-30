@@ -40,7 +40,8 @@ int main(int argc, char** argv) {
   std::printf("%s bridges %d ground again %d missing %d | over 3 cm: deck %d ride %d free %d | ends %d over 5 cm %d | steep %d | no deck %d no ride way %d\n", name.c_str(), n, flat, missing, badDeck, badRide, badFree, ends, badEnd, steep, noDeck, noRide);
   // the worst allowed: what both cities gave on 29 Dec 2026 (not all of it is right; see known-fails.txt and RUNTIME-LEFT.md)
   const bool sf = name == "san-francisco"; const auto most = [&](const char* what, int got, int inSf, int inParis) { const int m = sf ? inSf : inParis; if (got <= m) return 0; std::printf("FAIL %s %d, at most %d\n", what, got, m); return 1; };
-  int worse = most("missing", missing, 3, 0) + most("deck over 3 cm", badDeck, 12, 9) + most("ride over 3 cm", badRide, 0, 2) + most("free over 3 cm", badFree, 30, 20) + most("ends over 5 cm", badEnd, 17, 1) + most("steep", steep, 23, 0) + most("no deck", noDeck, 0, 0) + most("no ride way", noRide, 62, 56);
+  // (deck, Paris: 9 until 30 December. The drawn road was lowered from 2.5 cm over the way to 5 mm, so that wheels do not sink: two footbridges, 197468 and 110877, came from 2.5 and 1.8 cm to 4.5 and 3.8 cm)
+  int worse = most("missing", missing, 3, 0) + most("deck over 3 cm", badDeck, 12, 11) + most("ride over 3 cm", badRide, 0, 2) + most("free over 3 cm", badFree, 30, 20) + most("ends over 5 cm", badEnd, 17, 1) + most("steep", steep, 23, 0) + most("no deck", noDeck, 0, 0) + most("no ride way", noRide, 62, 56);
   if (n < (sf ? 107 : 80)) { std::printf("FAIL only %d bridges\n", n); worse++; }
   return worse ? 1 : 0;
 }
