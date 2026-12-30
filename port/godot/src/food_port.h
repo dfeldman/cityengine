@@ -1,6 +1,7 @@
 // food_port.h — the order in the front basket of the player's bicycle: public/food/*.glb (one mesh, one 512 px WebP picture, metres, foot at y 0). Only the running order's model is in memory: read on a
 // worker while he rides to the pick-up, shown from there to the drop-off, freed then. crowd_port.cpp hangs it on the node that turns with the bars and calls tick() a frame.
 #pragma once
+#include "helping.hpp"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -45,7 +46,7 @@ public:
   void tick(const std::string& order, const std::string& emoji, bool carried, Node3D* on, float size, bool first, float dt, float speed, float steer) {
     dir = repo + "/public/food"; list(); std::string want; if (!order.empty()) { if (order[0] == '=') want = order.substr(1) + ".glb"; auto i = want.empty() ? of.find(order) : of.end(); if (want.empty() && i == of.end()) i = of.find("emoji " + emoji); if (want.empty() && i == of.end()) i = of.find("*"); if (i != of.end()) want = i->second; }
     if (want != have) { if (!have.empty()) say("freed", have); have = want; if (node) { node->queue_free(); lost(); } now = Loaded(); job.reset();
-      if (!want.empty()) { job = std::make_shared<Job>(); job->name = want; auto j = job; const std::string p = dir + "/" + want; std::thread([j, p] { load(j, p); }).detach(); } }
+      if (!want.empty()) { job = std::make_shared<Job>(); job->name = want; auto j = job; const std::string p = dir + "/" + want; helping::start(); std::thread([j, p] { const helping::End end; load(j, p); }).detach(); } }
     if (job && job->done) { now = job->got; say(now.ok ? "read" : "MISSING", job->name); job.reset(); }
     if (node && !carried) { node->queue_free(); lost(); say("out of the basket", have); }
     if (!node && carried && now.ok && on) put(on, size, first);

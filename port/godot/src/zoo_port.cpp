@@ -1,4 +1,5 @@
 // zoo_port.cpp — see zoo_port.h
+#include "helping.hpp"
 #include "tune.hpp"
 #include "zoo_port.h"
 #include "baked_people.h"
@@ -74,7 +75,7 @@ struct Menagerie {
 
   void want(const std::string& sp) {
     Kind& k = kinds[sp]; if (k.asked) return; k.asked = true; { std::lock_guard<std::mutex> l(mu); jobs.push_back(sp); if (busy) return; busy = true; } if (worker.joinable()) worker.join();
-    worker = std::thread([this]() { while (!stop) { std::string s; { std::lock_guard<std::mutex> l(mu); if (jobs.empty()) { busy = false; return; } s = jobs.front(); jobs.pop_front(); } auto m = read(s); std::lock_guard<std::mutex> l(mu); done.push_back(std::move(m)); } });
+    helping::start(); worker = std::thread([this]() { const helping::End end; while (!stop) { std::string s; { std::lock_guard<std::mutex> l(mu); if (jobs.empty()) { busy = false; return; } s = jobs.front(); jobs.pop_front(); } auto m = read(s); std::lock_guard<std::mutex> l(mu); done.push_back(std::move(m)); } });
   }
   std::unique_ptr<Model> read(const std::string& sp) const {   // worker
     auto m = std::make_unique<Model>(); m->species = sp; const std::string path = repo + "/public/models/" + gz::speciesOf(sp).file; std::string b;

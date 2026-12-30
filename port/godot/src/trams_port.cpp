@@ -1,3 +1,4 @@
+#include "helping.hpp"
 #include "tune.hpp"
 #include "trams_port.h"
 #include "quality.h"
@@ -177,7 +178,7 @@ TramFleet::TramFleet(Node3D* parent, const std::string& stock) : I(new Impl(stoc
   I->mat.instantiate(); I->mat->set_shader(I->shader);
   I->mat->set_shader_parameter("night", (float)lk::state().NIGHT);
   Impl* m = I.get();
-  m->worker = std::thread([m]() {
+  helping::start(); m->worker = std::thread([m]() { const helping::End end;
     for (size_t k = 0; k < m->models.size(); k++)
       for (size_t v = 0; v < m->models[k].size(); v++) {
         const geo::TrainModel& tm = m->models[k][v];

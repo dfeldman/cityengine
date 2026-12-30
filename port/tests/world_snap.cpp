@@ -6,6 +6,7 @@
 // to reach its worker: the driver below only says which tile is wanted and waits. No GPU, no window, a fixed date.
 #include "../godot/src/ride_port.cpp"
 
+#include "../base/helping.hpp"
 #include "../engine/app/app.hpp"
 #include "../engine/src/render.hpp"
 #include "snap/city_lines.hpp"
@@ -225,9 +226,11 @@ void settle(RidePort* r) {
     if (!r->ready) return false;
     std::lock_guard<std::mutex> lk(m.mu);
     const bool rooms = !m.shop.on || m.shop.applied || m.shop.magenta;  // (the sheet of rooms behind shop windows comes from a thread of its own)
-    const bool calm = rooms && r->ready && m.pending.empty() && !m.cur && m.rideIn.empty() && m.lmIn.empty() && !m.busy;
+    static const bool hurry = std::getenv("SNAP_HURRY");  // (a test: not waited for; the scene may differ then, traffic, crowd and rider may not)
+    const bool helped = hurry || helping::now == 0;  // (a body or a model is taken in by the step that finds it made: all are, before the next one)
+    const bool calm = rooms && helped && r->ready && m.pending.empty() && !m.cur && m.rideIn.empty() && m.lmIn.empty() && !m.busy;
     held = "tiles " + std::to_string(m.pending.size()) + ", ride data " + std::to_string(m.rideIn.size()) + ", landmarks " + std::to_string(m.lmIn.size()) +
-      ", wanted " + std::to_string(m.wanted.size()) + (m.cur ? ", one coming in" : "") + (m.busy ? ", worker busy" : "") + (rooms ? "" : ", no shop rooms");
+      ", wanted " + std::to_string(m.wanted.size()) + (m.cur ? ", one coming in" : "") + (m.busy ? ", worker busy" : "") + (rooms ? "" : ", no shop rooms") + (helped ? "" : ", helpers at work");
     still = !calm ? 0 : still + (m.idles > was ? 1 : 0);
     return still >= 3;
   }, &held);
@@ -235,7 +238,7 @@ void settle(RidePort* r) {
   r->loadingScreen = false;
 }
 
-void rideLines(RidePort* r, int second) {
+void rideLines(RidePort* r, const std::string& name) {
   Impl& m = *r->I;
   snap::Lines L;
   snap::Hash rider, cars, folk;
@@ -249,7 +252,14 @@ void rideLines(RidePort* r, int second) {
   snap::nodeLines(L, "sims:", m.simRoot);
   snap::materialLines(L, "facade-material:", m.mats);
   snap::materialLines(L, "ground-material:", m.gmats.mats);
-  L.print(stdout, "ride-" + std::to_string(second) + "s");
+  L.print(stdout, name);
+}
+
+/** SNAP_STEPS=1: every step's lines and every vehicle of it, to find the first one that differs between two runs */
+void stepLines(RidePort* r, int step) {
+  const std::string name = "step-" + std::to_string(step);
+  for (const auto& c : r->I->traffic->all()) std::printf("%s car %d edge %.0f at %.6f,%.6f heading %.5f\n", name.c_str(), c->id, (double)c->edgeId, c->at.x, c->at.z, c->heading);
+  rideLines(r, name);
 }
 
 int ride(const std::string& city, int seconds) {
@@ -258,16 +268,22 @@ int ride(const std::string& city, int seconds) {
   std::this_thread::sleep_for(std::chrono::milliseconds(3));  // (a held clock still runs for 1 ms: past it the time is exact)
   eng::clockStep(CLOCK_AT - Time::get_singleton()->get_ticks_usec() / 1e6);
   const int perSecond = 20;  // (--fixed: 0.05 s a step)
+  r->set_paused(true);  // (before the first step: what the start itself gave to other threads)
+  waitFor("the start's helpers", [&] { return app::step(1.0 / perSecond), r->ready && (helping::now == 0 || std::getenv("SNAP_HURRY")); });
+  r->set_paused(false);
   waitFor("the ride", [&] { return app::step(1.0 / perSecond), r->ready && r->I->haveOut; });  // (the first step only: from it on the tiles are asked for)
   settle(r);
+  const bool each = std::getenv("SNAP_STEPS");
+  if (each) stepLines(r, -1);
   for (int i = 0; i <= seconds * perSecond; i++) {
     eng::clockStep(1.0 / perSecond);
     app::step(1.0 / perSecond);
     settle(r);
+    if (each) stepLines(r, i);
     if (i != perSecond && i != seconds * perSecond) continue;
     eng::clockStep(REFRESH_S);  // (what is redrawn a few times a second, as the signals' lamps, is redrawn once more now that all is at rest)
     settle(r);
-    rideLines(r, i / perSecond);
+    rideLines(r, "ride-" + std::to_string(i / perSecond) + "s");
   }
   return 0;
 }

@@ -1,4 +1,5 @@
 // crowd_port.cpp — see crowd_port.h. Mirrors src/render/crowd-baked.ts; `// crowd-baked.ts:N` tags the TS line each block follows.
+#include "helping.hpp"
 #include "tune.hpp"
 #include "datafs_godot.h"
 #include "crowd_port.h"
@@ -267,7 +268,7 @@ struct CrowdFleet::Impl {
     const bool wantRider = riderNode != nullptr;
     const std::vector<std::pair<int, bool>> pl = plan;
     const int nd = dinerBodies, nr = rideBodies; const bool rolling = gq::cfg().crowdExtras;
-    worker = std::thread([this, wantRider, pl, nd, nr, rolling]() {
+    helping::start(); worker = std::thread([this, wantRider, pl, nd, nr, rolling]() { const helping::End end;
       if (wantRider && !stop.load()) { Done d; d.rider = true; d.b = bakeRiderBody(RIDER_SEED + riderPick, !gq::cfg().mobile); for (const RiderPart& p : d.b.parts) d.pictures.push_back(p.texture.empty() ? Ref<Image>() : tc::load(p.texture)); std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d)); }
 #ifdef __EMSCRIPTEN__
       for (int n = 0, late = 0; n < 2400 && late < 600 && !stop.load() && !cast.load(); n++) { std::this_thread::sleep_for(std::chrono::milliseconds(50)); if (eng::streetUp) late++; }   // the browser fetches the parts of these bodies only if the cast does not come within 30 s of the ride's start

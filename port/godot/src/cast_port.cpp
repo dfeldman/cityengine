@@ -1,4 +1,5 @@
 // cast_port.cpp: see cast_port.h.
+#include "helping.hpp"
 #include "far_form.hpp"
 #include "far_view.h"
 #include "cast_port.h"
@@ -97,7 +98,7 @@ struct CastFleet::Impl {
 };
 
 static CastFleet* g_cast = nullptr;
-CastFleet::CastFleet(Node3D* parent, const std::string& root, const geo::ride::RideGraph& map) : I(new Impl{parent, root, {}, nullptr, map}) { Impl* m = I.get(); g_cast = this; m->worker = std::thread([m] { m->load(); }); }
+CastFleet::CastFleet(Node3D* parent, const std::string& root, const geo::ride::RideGraph& map) : I(new Impl{parent, root, {}, nullptr, map}) { Impl* m = I.get(); g_cast = this; helping::start(); m->worker = std::thread([m] { const helping::End end; m->load(); }); }
 CastFleet* CastFleet::now() { return g_cast && g_cast->I->up ? g_cast : nullptr; }
 const geo::cast::Cast* CastFleet::cast() const { return I->up ? &I->cast : nullptr; }
 void CastFleet::livesIn(const geo::profile::People& folk) { const char* e = std::getenv("GP_SCHOOLDAY"); const long day = (long)((std::time(nullptr) + 3600) / 86400 + 4) % 7; I->bags = e ? std::atoi(e) != 0 : folk.schoolBags && day > 0 && day < 6; I->folk = folk; if (I->S) I->S->schoolBags = I->bags, I->S->folk = folk; }      // (day 0 = Sunday)

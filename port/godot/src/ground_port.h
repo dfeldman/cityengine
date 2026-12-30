@@ -386,7 +386,8 @@ struct LM {
   bool grounded = false;  // its MeshBuilder.grounds were handed to the city (landmarks.ts:1828 fires once, on the first build)
   // game.ts:838 the mid ring: an entry at its own point is drawn by its own job (GroundBuilder::lmJob), out to MID + 1 and dropped past MID + 2
   // (landmarks.ts:1442 dropTile), never by its owning tile's build; that tile still plants its decks and plants (stashed here by the job)
-  bool ring = false, built = false, builtFine = false;  // builtFine: built with its owning tile's fine terrain in (else built again when it comes)
+  bool ring = false, built = false;
+  std::set<std::pair<int, int>> waits;  // the tiles whose ground its job read while they were not in yet (the coarse grid answered): it is built again as each comes
   std::vector<lmk::Output::Deck> decks; std::vector<lmk::Output::Plant> plants;
 };
 
@@ -558,7 +559,7 @@ struct GroundBuilder {
     const auto [txd, tzd] = geo::keyTile(t.key);
     const int tx = (int)txd, tz = (int)tzd;
     const bool fresh = seenTiles.insert({tx, tz}).second;
-    if (fresh) for (LM& m : lms) if (m.ring && m.built && !m.builtFine && m.tx == tx && m.tz == tz) m.built = false;  // its owning tile's fine terrain is in: drawn again on it
+    if (fresh) for (LM& m : lms) if (m.ring && m.built && m.waits.erase({tx, tz})) m.built = false;  // fine terrain under it is in: drawn again on it (whichever of the two came first, it ends the same)
     std::vector<double> arrived;
     // only the buildings some landmark is fitted to (landmarks.ts:1339); the tiles are prepared, which moves the landmarks' own buildings to claimedBuildings
     // (prepare.ts:219), so both lists are read (the TS reads the raw tile: game.ts:1234 landmarks.addTile(raw))
@@ -733,9 +734,12 @@ struct GroundBuilder {
   }
 
   /** no paving is laid over a carriageway. Before EVERY lmk::build: the worker thread outlives a world, and what the last one left here reads its freed streets (crash after a second change of city) */
-  void ownRoads() { geo::apart::ROAD = [this](double x, double z) { return city->grade.deckAt(x, z).has_value(); }; }
+  void ownRoads() { geo::apart::ROAD = [this](double x, double z) { lmRead(x, z); return city->grade.deckAt(x, z).has_value(); }; }
+  bool lmReading = false; std::set<std::pair<int, int>> lmReads;   // the tiles a landmark's job asks for their ground or streets
+  void lmRead(double x, double z) { if (lmReading) lmReads.insert({(int)std::floor(x / TILE), (int)std::floor(z / TILE)}); }
+  double lmGround(double x, double z) { lmRead(x, z); return city->terrain->heightAt(x, z); }
   bool buildLandmark(LM& m, geo::MeshBuilder& out, geo::MeshBuilder* shHard = nullptr, geo::MeshBuilder* shSoft = nullptr, std::vector<double>* clocks = nullptr, std::vector<lmk::Output::Rotor>* rotors = nullptr, lmk::Output* side = nullptr) {
-    const auto hAt = [this](double x, double z) { return city->terrain->heightAt(x, z); };
+    const auto hAt = [this](double x, double z) { return lmGround(x, z); };
     if (statues.replaces(m.name)) return false;   // a model stands there
     lmk::Output o;
     m.in.keepLocal = shHard && shSoft;
@@ -812,7 +816,7 @@ struct GroundBuilder {
       if (!lmSide.shopPanes.empty()) {  // its shop windows: the glass of our own shops (geo/shopfront.hpp), each with a photographed room
         geo::MeshBuilder b; const geo::shop_interiors::Region R = geo::shop_interiors::setNamed(city->profile->shops.rooms);
         for (lmk::Output::Pane q : lmSide.shopPanes) {
-          { double g = -1e9; for (double f : {0.0, .5, 1.0}) g = std::max(g, city->terrain->heightAt(q.a[0] + (q.b[0] - q.a[0]) * f + q.n[0] * geo::BURY_OUT, q.a[2] + (q.b[2] - q.a[2]) * f + q.n[1] * geo::BURY_OUT)); if (!geo::shop_steps::seat(q.a[1], q.h, q.foot, g, *city->profile, q.top)) continue; q.b[1] = q.a[1]; }   // no window under the pavement (shop_steps.hpp)
+          { double g = -1e9; for (double f : {0.0, .5, 1.0}) g = std::max(g, lmGround(q.a[0] + (q.b[0] - q.a[0]) * f + q.n[0] * geo::BURY_OUT, q.a[2] + (q.b[2] - q.a[2]) * f + q.n[1] * geo::BURY_OUT)); if (!geo::shop_steps::seat(q.a[1], q.h, q.foot, g, *city->profile, q.top)) continue; q.b[1] = q.a[1]; }   // no window under the pavement (shop_steps.hpp)
           const uint32_t h = geo::shop_interiors::mix32((uint32_t)(int64_t)std::lround(q.seed * 100)); const int room = geo::shop_interiors::roomOfKind(R, geo::shop_interiors::kindSaid(R, q.name, q.kind), h); if (room < 0) continue;
           const double w = std::hypot(q.b[0] - q.a[0], q.b[2] - q.a[2]), wide = geo::shop_interiors::themedWide(w, {}), rid = (h % 997) / 997.0; const size_t v = b.vertexCount(); const geo::V2 uv{wide, rid};
           b.quad({geo::V3{q.a[0], q.a[1], q.a[2]}, geo::V3{q.b[0], q.b[1], q.b[2]}, geo::V3{q.b[0], q.b[1] + q.h, q.b[2]}, geo::V3{q.a[0], q.a[1] + q.h, q.a[2]}}, {q.n[0], 0, q.n[1]}, {uv, uv, uv, uv}, geo::V3{0, 0, 0}, 1);
@@ -836,7 +840,7 @@ struct GroundBuilder {
           out.groundRings.push_back(std::move(g));
         }
         if (statues.hosts(m.name)) {   // port-only: no tree grows through a pedestal that carries a statue (El Cid and Joan of Arc in Lincoln Park had trunks in their steps)
-          const auto hAt = [this](double x, double z) { return city->terrain->heightAt(x, z); }; double hx, hy, hz, hr; constexpr double CLEAR_R = 5.0;
+          const auto hAt = [this](double x, double z) { return lmGround(x, z); }; double hx, hy, hz, hr; constexpr double CLEAR_R = 5.0;
           if (lmk::host(m.in, hAt, hx, hy, hz, hr)) { std::vector<double> g; for (int i = 0; i < 8; i++) { g.push_back(hx + CLEAR_R * std::cos(i * 0.785398)); g.push_back(hz + CLEAR_R * std::sin(i * 0.785398)); } out.groundRings.push_back(std::move(g)); groundRe.push_back(geo::tileKeyStr((int)std::floor(hx / TILE), (int)std::floor(hz / TILE))); }
         }
       }
@@ -857,7 +861,7 @@ struct GroundBuilder {
       if (levels > 1 && LM_NEAR_M > 0 && !std::getenv("GP_LMFULL")) {   // its coarser models: the same builder told to leave out what is too small to see from there; a long one in pieces (lmPiece), each with its own levels
         std::vector<Part> near = lmPieces(mb, cuts, "landmark_" + m.name, lmMat); const size_t n = near.size(); std::vector<Part> more; std::vector<int> last(n, -1); const bool keep = m.in.keepLocal; m.in.keepLocal = false; size_t tri[3] = {mb.indices.size() / 3, 0, 0};
         for (int l = 1; l < std::min(levels, 3); l++) {
-          geo::LM_LEVEL = l; geo::LM_CUTS.clear(); lmk::Output o; ownRoads(); const bool ok = lmk::build(m.in, [this](double x, double z) { return city->terrain->heightAt(x, z); }, o) && !o.indices.empty(); geo::LM_LEVEL = 0; const auto cl = std::move(geo::LM_CUTS); geo::LM_CUTS.clear(); if (!ok || cl.size() != cuts.size()) break;
+          geo::LM_LEVEL = l; geo::LM_CUTS.clear(); lmk::Output o; ownRoads(); const bool ok = lmk::build(m.in, [this](double x, double z) { return lmGround(x, z); }, o) && !o.indices.empty(); geo::LM_LEVEL = 0; const auto cl = std::move(geo::LM_CUTS); geo::LM_CUTS.clear(); if (!ok || cl.size() != cuts.size()) break;
           geo::MeshBuilder b; b.positions = std::move(o.positions); b.normals = std::move(o.normals); b.uvs = std::move(o.uvs); b.colors = std::move(o.colors); b.indices = std::move(o.indices); tri[l] = b.indices.size() / 3;
           std::vector<Part> q = lmPieces(b, cl, "landmark_" + m.name, lmMat); for (size_t i = 0; i < n; i++) { if (q[i].d.I.size() == 0 || near[i].d.I.size() == 0) continue; const float at = near[i].box.size.length() * 0.5f + (l == 1 ? LM_NEAR_M : LM_MID_M); (last[i] < 0 ? near[i] : more[(size_t)last[i]]).r1 = at; q[i].r0 = at; q[i].box = near[i].box; q[i].name += "~" + std::to_string(l); last[i] = (int)more.size(); more.push_back(std::move(q[i])); }
         }
@@ -867,7 +871,7 @@ struct GroundBuilder {
       out.parts.push_back(std::move(p)); out.landmarks++;
       try { lettering.host(m.name, out); } catch (const std::exception& e) { out.error += std::string(" letters ") + m.name + ": " + e.what(); }
       { std::vector<geo::fine::Mark> q; const std::vector<double>& f = lmSide.fine; for (size_t i = 0; i + 12 < f.size(); i += 13) q.push_back({(int)f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4], {f[i + 5], f[i + 6], f[i + 7]}, {f[i + 8], f[i + 9], f[i + 10]}, f[i + 11], f[i + 12]}); clearFurniture(*city, q, m.name, nullptr);
-        for (auto& k : q) if (k.kind == geo::fine::BISTRO_TABLE || k.kind == geo::fine::METAL_CHAIR || k.kind == geo::fine::PARASOL) { const double walk = city->terrain->heightAt(k.x, k.z) + .15; if (k.y < walk && k.y > walk - .8) k.y = walk; }   // people: a house whose floor lies a little below its pavement would sink the tables outside
+        for (auto& k : q) if (k.kind == geo::fine::BISTRO_TABLE || k.kind == geo::fine::METAL_CHAIR || k.kind == geo::fine::PARASOL) { const double walk = lmGround(k.x, k.z) + .15; if (k.y < walk && k.y > walk - .8) k.y = walk; }   // people: a house whose floor lies a little below its pavement would sink the tables outside
         addFurniture(out, m.name, q); }
       // landmarks.ts:1855 rotors.ts Rotors.raise: each turning part its own node in the model's material, spun about its hub (RotorSpin)
       if (gq::cfg().rotors != 0 && !std::getenv("GP_NOROTORS")) for (const lmk::Output::Rotor& r : lmRotors) {
@@ -902,10 +906,13 @@ struct GroundBuilder {
   /** game.ts:838 a ring landmark's own build (worker): the parts of lms[i] alone, keyed by its index; its owning tile need not be built or even read */
   void lmJob(int i, TileGround& out) {
     LM& m = lms[(size_t)i];
+    lmReads.clear(); lmReading = true;
     lmParts(m, m.tx, m.tz, out, true);
+    lmReading = false; m.waits.clear();
+    for (const auto& k : lmReads) if (!seenTiles.count(k)) m.waits.insert(k);
     if (beforeMesh) beforeMesh(i, out);  // (trace grid: the last look at the CPU meshes)
     meshParts(out);  // (as tile() ends)
-    m.built = true; m.builtFine = seenTiles.count({m.tx, m.tz}) > 0 || (m.in.hasBaseY && !m.in.drape); lmJobs++;  // (one on its own datum reads no ground)
+    m.built = true; lmJobs++;
   }
 
   /** tileKey "tx,tz" must be an ingested tile with its 3x3 neighbours (the caller ingests everything) */

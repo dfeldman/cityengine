@@ -1,4 +1,5 @@
 // statues_port.cpp — see statues_port.h. Counterparts: render/statues.ts (Statues), render/vases.ts (Vases), render/paris/roundabout-monuments.ts; geo/statues.hpp, geo/vases.hpp.
+#include "helping.hpp"
 #include "datafs_godot.h"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "statues_port.h"
@@ -326,12 +327,13 @@ void StatuePool::setup(std::shared_ptr<StatuesShared> sh, gp::GroundMats* mats) 
   m.slots.resize(sh->entries.size());
   if (sh->vasesOn && !sh->vaseEntries.empty()) {
     m.vroot = memnew(Node3D); m.vroot->set_name("vases"); add_child(m.vroot);
-    m.vtask = WorkerThreadPool::get_singleton()->add_task(Callable(this, "_vases"), false, "vases");
+    helping::start(); m.vtask = WorkerThreadPool::get_singleton()->add_task(Callable(this, "_vases"), false, "vases");
   }
 }
 
 /** statues.ts:455 the vases' cells, built off the main thread: the vases.ts constructor over the terrain heights sampled at init */
 void StatuePool::_vases() {
+  const helping::End end;
   Impl& m = *I; const StatuesShared& S = *m.sh;
   const auto h = [&S](double x, double z) { const auto it = S.vaseHeights.find({x, z}); return it == S.vaseHeights.end() ? 0.0 : it->second; };
   m.vout = geo::vases::buildCells(S.vaseEntries, S.origin, h, S.box);
@@ -344,6 +346,7 @@ void StatuePool::_vases() {
 
 /** a model file read by GLTFDocument (a worker task): its scene, its bounds in the loader's own frame (Babylon's: glTF's x mirrored) */
 void StatuePool::_load(int jobId) {
+  const helping::End end;
   Impl& m = *I; Impl::Job* job = nullptr;
   { std::lock_guard<std::mutex> g(m.mu); if (jobId >= 0 && (size_t)jobId < m.jobs.size()) job = m.jobs[(size_t)jobId].get(); }
   if (!job) return;
@@ -546,7 +549,7 @@ void StatuePool::tick(double dt, double x, double z) {
       m.jobs.push_back(std::unique_ptr<Impl::Job>(new Impl::Job()));
       Impl::Job& j = *m.jobs.back(); j.key = k; j.path = path; j.metal = metal;
       it = m.models.emplace(k, Impl::Model()).first; it->second.loading = true; m.inflight++;
-      j.task = WorkerThreadPool::get_singleton()->add_task(Callable(this, "_load").bind((int)m.jobs.size() - 1), false, "statue");
+      helping::start(); j.task = WorkerThreadPool::get_singleton()->add_task(Callable(this, "_load").bind((int)m.jobs.size() - 1), false, "statue");
     }
     Impl::Model& md = it->second;
     if (s.pending != k) { md.refs++; s.pending = k; }

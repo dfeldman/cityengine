@@ -1,4 +1,5 @@
 // people_port.cpp — see people_port.h
+#include "helping.hpp"
 #include "tune.hpp"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "people_port.h"
@@ -104,7 +105,7 @@ struct Fleet {
   void want(int g) {   // bake a group's bodies, once
     if (asked[g]) return; asked[g] = true; { std::lock_guard<std::mutex> l(mu); for (int i = 0; i < BODIES[g]; i++) jobs.push_back({g, i}); if (busy) return; busy = true; }
     if (worker.joinable()) worker.join();
-    worker = std::thread([this]() {
+    helping::start(); worker = std::thread([this]() { const helping::End end;
       while (!stop) { std::pair<int, int> j; { std::lock_guard<std::mutex> l(mu); if (jobs.empty()) { busy = false; return; } j = jobs.front(); jobs.pop_front(); }
         cityport::CrowdBody b = j.first == BEACH ? cityport::bakeBeachBody(j.second) : j.first == CABLE ? cityport::bakeCableBody(j.second) : cityport::bakeBuskerBody(j.second);
         b.entKind = j.second; Ref<Image> hr; if (hairRead.insert(b.hairTexture).second) hr = BakedShader::readHair(b.hairTexture); std::lock_guard<std::mutex> l(mu); done.push_back({j.first, std::move(b), hr}); }

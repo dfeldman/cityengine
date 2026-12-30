@@ -1,4 +1,5 @@
 // DogsPort — see dogs_port.h. dog-walks.ts: DogWalks.update / step (geo/dogs.hpp) plus the draw: Dog.create meshes (body, eyes, mouth), the skeleton, the lead tube.
+#include "helping.hpp"
 #include "tune.hpp"
 #include "dogs_port.h"
 #include "dogs.hpp"
@@ -84,7 +85,7 @@ struct DogsPort::Impl {
     std::vector<size_t> order(jobs.size());
     for (size_t i = 0; i < order.size(); i++) order[i] = i;
     std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) { return w[a] > w[b]; });   // dog-walks.ts: the commonest here first
-    worker = std::thread([this, jobs, order]() {
+    helping::start(); worker = std::thread([this, jobs, order]() { const helping::End end;
       for (size_t o : order) {
         if (stop.load()) return;
         auto g = std::make_shared<gd::DogGeometry>(gd::buildDogGeometry(jobs[o].second, gd::Quality::low));   // dog-walks.ts QUALITY 'low'

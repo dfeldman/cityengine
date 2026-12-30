@@ -1,4 +1,5 @@
 // cast_riders.cpp: see cast_riders.h.
+#include "helping.hpp"
 #include "cast_riders.h"
 #include <atomic>
 #include <chrono>
@@ -97,7 +98,7 @@ struct CastRiders::Impl {
     if (pedals) for (int i : {5, 6}) put(i == 5 ? "pedalL" : "pedalR", S * cr * Transform3D(Basis(X, -m.r.crank), node(i)), m.paint);
   }
 };
-CastRiders::CastRiders(Node3D* parent, double helmets, int pick) : I(new Impl) { Impl* m = I.get(); m->parent = parent; m->helmets = helmets; m->pick = pick; g_riders = this; m->worker = std::thread([m] { m->bike = castBike(Impl::points(), 1, false); m->mc = castMachines(PRAM_Y, PRAM_Z, Chair().plateZ); m->cap = helmet(false); m->lid = helmet(true); m->stage = 1; }); }
+CastRiders::CastRiders(Node3D* parent, double helmets, int pick) : I(new Impl) { Impl* m = I.get(); m->parent = parent; m->helmets = helmets; m->pick = pick; g_riders = this; helping::start(); m->worker = std::thread([m] { const helping::End end; m->bike = castBike(Impl::points(), 1, false); m->mc = castMachines(PRAM_Y, PRAM_Z, Chair().plateZ); m->cap = helmet(false); m->lid = helmet(true); m->stage = 1; }); }
 CastRiders::~CastRiders() { if (g_riders == this) g_riders = nullptr; if (I->worker.joinable()) I->worker.join(); }
 bool CastRiders::ready() const { return I->up; }
 CastRiders* CastRiders::now() { return g_riders && g_riders->I->up && CastFleet::now() ? g_riders : nullptr; }

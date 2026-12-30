@@ -1,4 +1,5 @@
 // boats_port.cpp — see boats_port.h. Counterparts: render/boats.ts boatsLayer (geo/boats.hpp), render/river-traffic.ts RiverTraffic (geo/river_traffic.hpp).
+#include "helping.hpp"
 #include "places/rowing_lakes.hpp"
 #include "tune.hpp"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
@@ -268,7 +269,7 @@ BoatFleet::BoatFleet(Node3D* parent, gp::GroundMats* mats, const geo::CityData& 
   if (specs.empty()) { m.built = true; return; }
   Impl* mp = &m;
   const int dense = std::getenv("GP_BOATDENSE") ? std::atoi(std::getenv("GP_BOATDENSE")) : 0;  // test aid: this many boats on the path (so one is over loaded water)
-  m.worker = std::thread([mp, specs = std::move(specs), cap, dense]() mutable {
+  helping::start(); m.worker = std::thread([mp, specs = std::move(specs), cap, dense]() mutable { const helping::End end;
     // our own bodies are instances and cost nothing here; the others are dealt out one a path a round until `cap` are given (mobile: fewer movers), so no path goes without
     std::vector<std::unique_ptr<rt::Traffic>> trs; std::vector<std::vector<char>> keep; size_t most = 0; int left = cap;
     const auto ours = [](const rt::Boat& b) { return ownBoats() && (b.kind == "sailboat" || ownKind(b.kind, b.bodyL * 2, 0) >= 0); };

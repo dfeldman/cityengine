@@ -968,7 +968,7 @@ static void runLmJob(RidePort::Impl& m, int id) {
   if (lg) std::fprintf(stderr, "[lmlog] ring job %d %s\n", id, m.ground.lms[(size_t)id].name.c_str());
   m.ground.lmJob(id, *e.g);
   if (m.veg.ready) for (const std::vector<double>& r : e.g->groundRings) m.veg.clear(r);  // landmarks.ts:1828 its paving: the trees and plants on it go
-  if (std::getenv("GP_LMLOG")) { const gp::LM& l = m.ground.lms[(size_t)id]; std::fprintf(stderr, "[lmlog] ring build %s tile %d,%d: %zu parts, %.0f ms%s\n", l.name.c_str(), l.tx, l.tz, e.g->parts.size(), nowMs() - t0, l.builtFine ? "" : " (coarse ground)"); }
+  if (std::getenv("GP_LMLOG")) { const gp::LM& l = m.ground.lms[(size_t)id]; std::fprintf(stderr, "[lmlog] ring build %s tile %d,%d: %zu parts, %.0f ms%s\n", l.name.c_str(), l.tx, l.tz, e.g->parts.size(), nowMs() - t0, l.waits.empty() ? "" : " (coarse ground)"); }
   if (!e.g->error.empty()) UtilityFunctions::printerr(String("RidePort landmark: ") + e.g->error.c_str());
   std::lock_guard<std::mutex> lk(m.mu);
   for (const std::string& gk : m.ground.groundRe) { int x = 0, z = 0; if (std::sscanf(gk.c_str(), "%d,%d", &x, &z) == 2 && m.claimed.erase({x, z})) m.rebuilds++; }  // its paving / decks: those tiles are built again

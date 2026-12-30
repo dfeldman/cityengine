@@ -1,3 +1,4 @@
+#include "helping.hpp"
 #include "tune.hpp"
 #include "cars_port.h"
 #include "../../geo/carkit/car_ground.hpp"
@@ -365,7 +366,7 @@ struct CarFleet::Impl {
       for (;;) {
         Job j;
         { std::unique_lock<std::mutex> g(mu); cv.wait(g, [&] { return stop.load() || !jobs.empty(); }); if (stop.load()) return; j = std::move(jobs.front()); jobs.pop_front(); }
-        ck::BuildResult r = ck::buildBody(j.spec);
+        const helping::End end; ck::BuildResult r = ck::buildBody(j.spec);
         JobDone d; d.key = j.key; d.layout = r.layout; d.geo = r.body.build();
         std::lock_guard<std::mutex> g(mu); doneQ.push_back(std::move(d));
       }
@@ -391,7 +392,7 @@ struct CarFleet::Impl {
   Shape* shapeFor(const std::string& key, const ck::CarSpec& spec) {  // carkit Fleet.add: the shape for this spec, built once (null while its build is on the worker: the caller draws the stand-in)
     auto it = shapes.find(key);
     if (it != shapes.end()) return it->second.get();
-    if (pending.insert(key).second) { { std::lock_guard<std::mutex> g(mu); jobs.push_back({key, spec}); } cv.notify_one(); }
+    if (pending.insert(key).second) { helping::start(); { std::lock_guard<std::mutex> g(mu); jobs.push_back({key, spec}); } cv.notify_one(); }
     return nullptr;
   }
   Shape* shapeFor(Track& t) { return shapeFor(t.key, t.spec); }
@@ -575,8 +576,10 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
     t.x = v.at.x; t.z = v.at.z; t.heading = v.heading; t.y = v.y; t.far = d0 > FAR_M;
   }
   t.seen = m.frame;
-  if (t.real >= 0 && !m.real.up) { if (!m.real.on()) t.real = -1; else return false; }
-  if (t.real >= 0 && t.spec.length != m.real.body[t.real].length) { const auto& b = m.real.body[t.real]; t.spec.length = b.length; t.spec.width = b.width; t.spec.height = b.height; v.size = geo::sim::Size{b.length, b.width}; }
+  // (its size at once, not with its model: the traffic keeps its distances by it, and how soon the models are read must not move a car)
+  if (t.real >= 0 && m.real.on() && (ins.second || !v.size)) v.size = m.real.size[t.real];
+  if (t.real >= 0 && !m.real.up) { if (!m.real.on()) { t.real = -1; v.size.reset(); } else return false; }
+  if (t.real >= 0 && t.spec.length != m.real.body[t.real].length) { const auto& b = m.real.body[t.real]; t.spec.length = b.length; t.spec.width = b.width; t.spec.height = b.height; }
   const double dt = m.dt;
   // the footprint drawn, for the traffic sim's boxes (collisions, being held behind it): sim/traffic.ts `size`  (street-fleet.ts:340)
   if (!v.size) v.size = geo::sim::Size{t.spec.length, t.spec.width};

@@ -1,4 +1,5 @@
 // entertainers_port.cpp — see entertainers_port.h. Counterpart: render/street-entertainers.ts (the layer's build, update's draw; the bake is crowd_bake.cpp bakeEntertainerBody).
+#include "helping.hpp"
 #include "tune.hpp"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "entertainers_port.h"
@@ -164,7 +165,7 @@ struct Fleet {
 
   void startWorker() {
     started = true;
-    worker = std::thread([this]() {
+    helping::start(); worker = std::thread([this]() { const helping::End end;
       for (int i = 0; i < NBAKE; i++) {
         if (stop.load()) return;
         cityport::CrowdBody b = cityport::bakeEntertainerBody(i);

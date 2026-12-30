@@ -1,4 +1,5 @@
 // sky_life_port.cpp — see sky_life_port.h. Counterparts: render/aircraft.ts (geo/aircraft.hpp), render/birds.ts + assetkit/birdkit (geo/birds.hpp).
+#include "helping.hpp"
 #include "sky_life_port.h"
 #include "../../geo/sound_scene.hpp"
 #include "city_data.hpp"   // (first of the geo headers: see layers_port.cpp)
@@ -407,7 +408,7 @@ struct SkyLife::Impl {
       const br::Kind& k = kv.second;
       if (k.n == 0 && !bkinds.count(kv.first)) continue;
       auto it = bkinds.find(kv.first);
-      if (it == bkinds.end()) { if (built >= 1) continue; const auto f = birdPre.find(kv.first); if (f == birdPre.end()) { if (birdPre.empty()) birdPre[kv.first] = std::async(std::launch::async, [spec = *k.spec] { return birdOf(spec); }); continue; }
+      if (it == bkinds.end()) { if (built >= 1) continue; const auto f = birdPre.find(kv.first); if (f == birdPre.end()) { if (birdPre.empty()) helping::start(), birdPre[kv.first] = std::async(std::launch::async, [spec = *k.spec] { const helping::End end; return birdOf(spec); }); continue; }
         if (!readyPre(f->second)) continue; const BirdPre pre = f->second.get(); birdPre.erase(f); built++; it = bkinds.emplace(kv.first, BKind()).first; makeKind(kv.first, k, it->second, pre); }
       BKind& b = it->second;
       if (b.cap < k.cap) {   // the drawer's cap doubled: more instances
@@ -464,7 +465,7 @@ struct SkyLife::Impl {
       const cr::Kind& k = kv.second;
       if (k.n == 0 && !ckinds.count(kv.first)) continue;
       auto it = ckinds.find(kv.first);
-      if (it == ckinds.end()) { if (built >= 1) continue; const auto f = critPre.find(kv.first); if (f == critPre.end()) { if (critPre.empty()) critPre[kv.first] = std::async(std::launch::async, [spec = *k.spec] { return cr::buildCritter(spec); }); continue; }
+      if (it == ckinds.end()) { if (built >= 1) continue; const auto f = critPre.find(kv.first); if (f == critPre.end()) { if (critPre.empty()) helping::start(), critPre[kv.first] = std::async(std::launch::async, [spec = *k.spec] { const helping::End end; return cr::buildCritter(spec); }); continue; }
         if (!readyPre(f->second)) continue; const cr::CritterGeometry g = f->second.get(); critPre.erase(f); built++; it = ckinds.emplace(kv.first, CKind()).first; makeCKind(kv.first, k, it->second, g); }
       CKind& b = it->second;
       if (b.cap < k.cap) {   // the drawer's cap doubled: more instances

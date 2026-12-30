@@ -1,6 +1,7 @@
 // boats_own.h — draws the port's own boats (geo/boat_fleet.hpp), moving and moored: a MultiMesh a kind and level, its glass a second one, and round each boat a square of water (shaders/boat.gdshader,
 // boat-glass.gdshader, boat-water.gdshader). boats_port.cpp puts them, once a frame. GP_BOXBOATS=1: the TypeScript's boxes instead.
 #pragma once
+#include "helping.hpp"
 #include "../../geo/boat_fleet.hpp"
 #include "tune.hpp"
 #include <algorithm>
@@ -37,7 +38,7 @@ struct OwnBoats {
   struct Kind { Lod lod[LODS]; double L = 1, B = 1, deck = 1, top = 3, mast = 0; } kind[KINDS];
   Lod water; std::vector<Array> arrays, glass; std::thread th; std::atomic<int> stage{0}; int made = 0; bool up = false; Ref<ShaderMaterial> mat, gmat, wmat; long tris = 0; std::string city; bool bay = true;   // bay: San Francisco, so the historic ships are built too
   ~OwnBoats() { if (th.joinable()) th.join(); }
-  void start() { th = std::thread([this] { for (int k = 0; k < KINDS; k++) for (int l = 0; l < LODS; l++) lay(k, l); for (int q = 0; q < 4; q++) lay(KINDS + q, 1); stage = 1; }); }
+  void start() { helping::start(); th = std::thread([this] { const helping::End end; for (int k = 0; k < KINDS; k++) for (int l = 0; l < LODS; l++) lay(k, l); for (int q = 0; q < 4; q++) lay(KINDS + q, 1); stage = 1; }); }
   void lay(int k, int l) {
     const geo::boatfleet::Boat q = k >= KINDS ? geo::boatfleet::speck(k - KINDS) : (!bay && k >= geo::boatfleet::BALCLUTHA && k <= geo::boatfleet::CARRIER) ? geo::boatfleet::build(geo::boatfleet::ROWBOAT, 0) : geo::boatfleet::build(k, LODS - 1 - l); if (!l) { kind[k].L = q.L; kind[k].B = q.B; kind[k].top = q.top; kind[k].mast = q.mastY; }
     const int64_t n = (int64_t)q.v.size(); PackedVector3Array P, N; PackedColorArray C; PackedVector2Array U, U2; P.resize(n); N.resize(n); C.resize(n); U.resize(n); U2.resize(n);

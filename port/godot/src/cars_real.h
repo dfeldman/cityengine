@@ -5,12 +5,14 @@
 #include <cstring>
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/classes/texture2d_array.hpp>
+#include "helping.hpp"
 #include "datafs_godot.h"
 #include "tex_compress.h"
 #include "far_form.hpp"
 #include "far_view.h"
 #include "tune.hpp"
 #include "work_vans.hpp"
+#include "cars_sizes.h"
 namespace cityport { namespace {
 TUNE(double, REAL_LOD0, 16); TUNE(double, REAL_LOD1, 48);   // metres: the full body, then the simpler ones (7,000 / 3,000 / 1,100 triangles); the phones have a fourth of THIN_CAR from gq carThin on
 TUNE(double, REAL_FAR, 1.6);                                // x carFar: a simple body costs little more than the box stand-in, so they reach farther
@@ -23,12 +25,16 @@ struct RealFleet {
   struct Body { ck::CarLayout L; double length = 0, width = 0, height = 0, headY = 1.18, headZ = 0.29, roofY = 1.45;   // headY, headZ: a driver's head, from where the glass is
     Lod lod[LEVELS]; };
   Body body[NBODY]; std::vector<std::string> names8; std::vector<const char*> trades; std::vector<Array> arrays; std::vector<Ref<Image>> pages; std::thread th; std::atomic<int> stage{0}; std::atomic<bool> stop{false}; bool up = false; int made = 0; Ref<ShaderMaterial> mat, vanMat; std::string sidesFile; Ref<Image> sidesIm; Ref<ImageTexture> sidesTex; Ref<Texture2DArray> skins; FarView view;
+  geo::sim::Size size[NBODY];   // what the traffic is told of each, from the start and whatever `th` does (cars_sizes.h; load() compares)
   bool on() const { return stage.load() >= 0; }
 
   void start(const std::string& root, const std::vector<std::string>& names) {
     names8.clear(); trades.clear(); for (size_t i = 0; i < 8 && !names.empty(); i++) names8.push_back(names[i % names.size()]);   // (work_vans.hpp wants eight)
     for (const std::string& n : names8) trades.push_back(n.c_str());
-    th = std::thread([this, root] { load(root); }); }
+    static_assert(sizeof CAR_SIZES / sizeof CAR_SIZES[0] == NREAL, "tools/cars/sizes.py");
+    for (int c = 0; c < NREAL; c++) size[c] = {CAR_SIZES[c][0], CAR_SIZES[c][1]};
+    for (int c = NREAL; c < NREAL + geo::vans::KIT_TAXI; c++) { const auto s = geo::vans::specOf(c - NREAL); size[c] = {s.length, s.width}; }
+    helping::start(); th = std::thread([this, root] { const helping::End end; load(root); }); }
   ~RealFleet() { stop = true; if (th.joinable()) th.join(); }
   Ref<Image> page(const std::string& f) {
     if (gq::cfg().mobile) if (Ref<Image> im = tc::packed(f, std::to_string(SIZE / 2) + "|car"); im.is_valid()) return im;
@@ -76,7 +82,9 @@ struct RealFleet {
           for (int64_t i = 0; i < m; i++) { const int64_t o = t.keep[(size_t)i]; const float *a3 = &t.p[(size_t)i * 3], *b3 = &t.n[(size_t)i * 3]; P2.set(i, Vector3(a3[0], a3[1], a3[2])); N2.set(i, Vector3(b3[0], b3[1], b3[2])); C2.set(i, C[o]); V.set(i, U[o]); V2.set(i, U2[o]); } for (size_t i = 0; i < t.index.size(); i++) J.set((int64_t)i, (int32_t)t.index[i]);
           Array f; f.resize(Mesh::ARRAY_MAX); f[Mesh::ARRAY_VERTEX] = P2; f[Mesh::ARRAY_NORMAL] = N2; f[Mesh::ARRAY_COLOR] = C2; f[Mesh::ARRAY_TEX_UV] = V; f[Mesh::ARRAY_TEX_UV2] = V2; f[Mesh::ARRAY_INDEX] = J; arrays.push_back(f); } }
       if (glass[0] > -9) { const bool tall = mx[1] > 2.3; B.headZ = glass[0] - (tall ? CAB_BACK : HEAD_BACK); B.headY = std::min(glass[1] - HEAD_UNDER, std::max(1.12, glass[2] + (tall ? 0.45 : 0.27))); static const bool log = std::getenv("GP_CARLOG") != nullptr; if (log) std::fprintf(stderr, "CARHEAD %d z %.2f y %.2f glass front %.2f top %.2f sill %.2f high %.2f\n", c, B.headZ, B.headY, glass[0], glass[1], glass[2], mx[1]); }
-      B.length = e[1] - e[0]; B.width = 2 * mx[0] - 0.12; B.height = mx[1]; double f = -9, r = 9, tr = 0;
+      B.length = e[1] - e[0]; B.width = 2 * mx[0] - 0.12; B.height = mx[1];
+      if (std::fabs(B.length - size[c].len) > 0.002 || std::fabs(B.width - size[c].wid) > 0.002) UtilityFunctions::printerr("cars: cars_sizes.h is older than cars.bin (tools/cars/sizes.py)");
+      double f = -9, r = 9, tr = 0;
       for (auto& [k, w] : wheels) { ck::WheelSlot s; s.side = k.second; s.x = k.second * (w[2] < 0.3 ? w[3] - 0.13 : (w[2] + w[3]) / 2); s.y = w[0]; s.z = w[4]; s.radius = std::max(0.2f, w[1]); s.width = 0.24; s.steers = s.z > 0; B.L.wheels.push_back(s); f = std::max(f, s.z); r = std::min(r, s.z); tr = std::max(tr, 2 * std::fabs(s.x)); }
       if (B.L.wheels.size() < 4) { ok = false; break; } B.L.wheelbase = f - r; B.L.track = tr; B.L.frontAxleZ = f; B.L.rearAxleZ = r; B.L.maxSteer = 0.62; B.L.min = {-mx[0], 0, e[0]}; B.L.max = {mx[0], mx[1], e[1]}; }
     for (int c = NREAL; c < NBODY && ok && !stop; c++) work(c);
