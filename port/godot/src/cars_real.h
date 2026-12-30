@@ -31,7 +31,7 @@ struct RealFleet {
   void start(const std::string& root, const std::vector<std::string>& names) {
     names8.clear(); trades.clear(); for (size_t i = 0; i < 8 && !names.empty(); i++) names8.push_back(names[i % names.size()]);   // (work_vans.hpp wants eight)
     for (const std::string& n : names8) trades.push_back(n.c_str());
-    static_assert(sizeof CAR_SIZES / sizeof CAR_SIZES[0] == NREAL, "tools/cars/sizes.py");
+    static_assert(sizeof CAR_SIZES / sizeof CAR_SIZES[0] == NREAL, "cars/sizes.py");
     for (int c = 0; c < NREAL; c++) size[c] = {CAR_SIZES[c][0], CAR_SIZES[c][1]};
     for (int c = NREAL; c < NREAL + geo::vans::KIT_TAXI; c++) { const auto s = geo::vans::specOf(c - NREAL); size[c] = {s.length, s.width}; }
     helping::start(); th = std::thread([this, root] { const helping::End end; load(root); }); }
@@ -83,7 +83,7 @@ struct RealFleet {
           Array f; f.resize(Mesh::ARRAY_MAX); f[Mesh::ARRAY_VERTEX] = P2; f[Mesh::ARRAY_NORMAL] = N2; f[Mesh::ARRAY_COLOR] = C2; f[Mesh::ARRAY_TEX_UV] = V; f[Mesh::ARRAY_TEX_UV2] = V2; f[Mesh::ARRAY_INDEX] = J; arrays.push_back(f); } }
       if (glass[0] > -9) { const bool tall = mx[1] > 2.3; B.headZ = glass[0] - (tall ? CAB_BACK : HEAD_BACK); B.headY = std::min(glass[1] - HEAD_UNDER, std::max(1.12, glass[2] + (tall ? 0.45 : 0.27))); static const bool log = std::getenv("GP_CARLOG") != nullptr; if (log) std::fprintf(stderr, "CARHEAD %d z %.2f y %.2f glass front %.2f top %.2f sill %.2f high %.2f\n", c, B.headZ, B.headY, glass[0], glass[1], glass[2], mx[1]); }
       B.length = e[1] - e[0]; B.width = 2 * mx[0] - 0.12; B.height = mx[1];
-      if (std::fabs(B.length - size[c].len) > 0.002 || std::fabs(B.width - size[c].wid) > 0.002) UtilityFunctions::printerr("cars: cars_sizes.h is older than cars.bin (tools/cars/sizes.py)");
+      if (std::fabs(B.length - size[c].len) > 0.002 || std::fabs(B.width - size[c].wid) > 0.002) UtilityFunctions::printerr("cars: cars_sizes.h is older than cars.bin (cars/sizes.py)");
       double f = -9, r = 9, tr = 0;
       for (auto& [k, w] : wheels) { ck::WheelSlot s; s.side = k.second; s.x = k.second * (w[2] < 0.3 ? w[3] - 0.13 : (w[2] + w[3]) / 2); s.y = w[0]; s.z = w[4]; s.radius = std::max(0.2f, w[1]); s.width = 0.24; s.steers = s.z > 0; B.L.wheels.push_back(s); f = std::max(f, s.z); r = std::min(r, s.z); tr = std::max(tr, 2 * std::fabs(s.x)); }
       if (B.L.wheels.size() < 4) { ok = false; break; } B.L.wheelbase = f - r; B.L.track = tr; B.L.frontAxleZ = f; B.L.rearAxleZ = r; B.L.maxSteer = 0.62; B.L.min = {-mx[0], 0, e[0]}; B.L.max = {mx[0], mx[1], e[1]}; }
