@@ -27,6 +27,7 @@
 #include "package.hpp"
 #include "projection.hpp"
 #include "ride/foot_low.hpp"
+#include "road_steps.hpp"
 #include "ride/model_walks.hpp"
 #include "roofs.hpp"
 #include "terrain.hpp"
@@ -133,6 +134,7 @@ struct CityData {
           const Json m = Json::parse(text);
           lt.t = adaptTile(m, idx);
           footlow::lower(footlow::tableOf(*home), lt.t.edges);  // (port) footbridges down to their banks (ride/foot_low.hpp)
+          roadsteps::level(lt.t.edges);  // (port) no street climbs a wall (road_steps.hpp)
           if (modelLevel) ride::liftPackedWalks(modelLevel, lt.t.edges);  // map/store.ts:77
           if (prepare) lt.t = prepare(lt.t);
           lt.tx = m["tx"].n; lt.ty = m["ty"].n; lt.present = true;
