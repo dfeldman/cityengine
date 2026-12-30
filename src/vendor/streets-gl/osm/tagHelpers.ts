@@ -99,7 +99,8 @@ export function parseMeters(str: string = '', defaultUnitsFactor: number = 1): n
 }
 
 export function parseHeight(str: string = '', fallback?: number): number {
-	return parseMeters(str) ?? fallback;
+	const metres = parseMeters(str); // (NaN: a text with a ' or an m in it that is no number)
+	return (Number.isNaN(metres) ? undefined : metres) ?? fallback;
 }
 
 export function parseRoofLevels(tags: Record<string, string>, key: string): number {
