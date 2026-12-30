@@ -86,7 +86,14 @@ int main(int argc, char** argv) {
       Json got = Json::object(), tw = Json::array();
       for (auto& t : terrain.tweaks()) tw.push(tweakJson(t));
       got.set("tile", index["tile"].n); got.set("tweaks", tw); got.set("nTiles", (double)files.size()); got.set("quayWalls", (double)qw.size());
-      report("setup", jsonDiff(row["setup"], got));
+      // the old game pressed its two holes into the ground as pits; since 29 Dec 2026 they are real holes (places/holes.json, surfaces/hole_cut.hpp)
+      Json want = row["setup"]; Json keep = Json::array(); int holes = 0;
+      for (const Json& t : want["tweaks"].a) {
+        const std::string& name = t["name"].s; const bool hole = t["kind"].s == "pit" && (name.rfind("Canyoneaustrate", 0) == 0 || name.rfind("La Pyramide invers", 0) == 0);
+        if (hole) holes++; else keep.push(t);
+      }
+      want.set("tweaks", keep); if (city == "cite-mini" && holes != 2) report("setup", "two pits that became holes expected in the old list");
+      report("setup", jsonDiff(want, got));
     } else if (row.has("q")) {
       const double x = row["q"][0].n, z = row["q"][1].n;
       Json got = Json::object();
