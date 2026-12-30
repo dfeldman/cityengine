@@ -19,7 +19,7 @@
  *
  * The usual causes: a ride edge the ride graph INVENTED (a link across a split road, a roundabout spoke, a midline
  * between two carriageways) with heights from the wrong place; two ways at different levels joined as one; a way
- * whose heights were changed after the ride graph was built (rebuild it: `npm run bake -- <city> --rides`).
+ * whose heights were changed after the ride graph was built (rebuild it: `python3 bakery/bake <city>`).
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

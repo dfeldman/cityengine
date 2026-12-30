@@ -61,44 +61,43 @@ package.json names no sibling paths: `npm install` runs `tools/link-siblings.mjs
 
     npm run osm:fetch
 
-Downloads the Geofabrik extract for the region into `tools/cache/osm/`. Without it the bake falls back to
-public Overpass instances, which are rate-limited to the point of being unusable for a city-sized box — see
-`docs/OSM-DATA.md`. Needs `osmium` (`brew install osmium-tool`).
+Downloads the Geofabrik extract for the region into `tools/cache/osm/`, for the step that pins a map's downloads
+(`bakery/tools/downloads.py`; the bake itself never asks the network) — see `docs/OSM-DATA.md`. Needs `osmium` (`brew install osmium-tool`).
 
 **2. The city packages** — this is the big one
 
-    npm run bake san-francisco
-    npm run bake paris-centre
+    python3 bakery/bake san-francisco && bakery/bake use san-francisco
+    python3 bakery/bake paris-centre && bakery/bake use paris-centre
 
-Writes the city's **shipped bake**, `public/cities/<city>/v3/`, and its **bake-private files**, `tools/cache/bake/<city>/`
-(see "What a bake writes" below). **Nothing renders without this.** With
-the local extract the OSM phase is a minute or two; the rest of the bake (terrain, facades, the ride graph,
-plantings) is the bulk of the time. The bake also generates the city's signs (step 3) on its own.
+Details: `bakery/README.md`. `use` writes the city's **shipped bake**, `public/cities/<city>/v3/`. The tools in `tools/` also
+need its **bake-private files**: `python3 bakery/tools/package.py MAP tools/cache/bake/MAP --replace`, after each `use`
+(see "What a bake writes" below). **Nothing renders without this.** The signs (step 3)
+are made apart.
 
 **What a bake writes** (tools/bake-files.ts; since 2026-10-14):
 
 | Where | What | Who reads it |
 |---|---|---|
 | `public/cities/<id>/v3/` | `index.json` (with the **bake number**), the v3 tiles, `terrain.bin`, `ride-bike.json`, `ride-run.json`, `river.json` (a city with a river) | the game: every file but the index fetched as `?b=<bake>`; the build copies it for the cities on `src/cities.json` |
-| `tools/cache/bake/<id>/` (gitignored) | `package.json` (the whole CityPackage), the v2 `index.json` + `tiles/` + `terrain.bin` v3 is converted from, `decks-undo.json`, `bake.json` | the secondary tools only, through `readPackage` / `readV2`, which refuse when `bake.json` is not the shipped bake number — never stale |
+| `tools/cache/bake/<id>/` (gitignored) | `package.json` (the whole CityPackage), the v2 `index.json` + `tiles/` + `terrain.bin` v3 is converted from, `bake.json` | the secondary tools only, through `readPackage` / `readV2`, which refuse when `bake.json` is not the shipped bake number — never stale |
 | `src/cities.json` (committed) | the live cities (`live` in tools/cities.ts) with where each is | the game's city list, bundled |
 
-Anything that rewrites a shipped file (`bake --rides`, `bake --decks`, `npm run map:v3`, `tools/rides.ts`, `tools/river.ts`)
+Anything that rewrites a shipped file (`bakery/bake use`, `tools/rides.ts`, `tools/river.ts`)
 records a new bake number in both places, so no browser pairs files from two bakes. Only San Francisco is live for now.
 
 Once baked, a city is published with the site (README, "Baked cities"): its shipped bake goes into the build and
 up to the site's bucket with the code.
 
-**San Francisco only: the lidar ground under the cliffs** (optional; without it the bake warns and keeps the
-smoother terrain-tile cliffs at Lands End and Sutro)
+**San Francisco only: the lidar ground under the cliffs** (the source `usgs-lidar` of the bake, already pinned;
+only to make it anew)
 
     python3 -m venv tools/lidar/.venv && tools/lidar/.venv/bin/pip install -r tools/lidar/requirements.txt
     tools/lidar/.venv/bin/python tools/lidar/dtm.py san-francisco     # USGS 3DEP lidar → tools/cache/lidar/dtm-san-francisco.json
 
-Run it before `npm run bake san-francisco` (it needs no earlier bake: the origin comes from tools/cities.ts). SF's street trees (DataSF) and assessor rolls (data.sf.gov) are
-fetched by the bake itself.
+It needs no earlier bake: the origin comes from tools/cities.ts. SF's street trees (DataSF) and assessor rolls (data.sf.gov)
+are pinned sources too.
 
-**3. Sign lettering** (also run by the bake; `public/models/signs/`, and `public/models/` is ignored wholesale)
+**3. Sign lettering** (`public/models/signs/`, and `public/models/` is ignored wholesale)
 
     npm run signs
 

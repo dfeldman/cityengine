@@ -2,7 +2,7 @@
 
 Makes the files of a city that the game reads. It works like a CI system, for assets instead of code: steps with declared inputs, run only when something changed, tested before anything uses them, and every result traceable to its sources.
 
-It grows here, on the branch `port-traced`, beside the C++ game, and will replace `tools/bake.ts`, `port/tools/postbake.py` and the scripts round them. **We say "bake", never "build"**: buildings are something else. The whole plan and the reasons: [plans/bake-refactor/PLAN.md](../plans/bake-refactor/PLAN.md).
+It grows here, on the branch `port-traced`, beside the C++ game, and has replaced `tools/bake.ts`; it will replace `port/tools/postbake.py` and the scripts round it too. **We say "bake", never "build"**: buildings are something else. The whole plan and the reasons: [plans/bake-refactor/PLAN.md](../plans/bake-refactor/PLAN.md).
 
 ## Use
 
@@ -33,7 +33,7 @@ Only `use` touches the game's folders. The first time, and whenever it finds fil
 ## Where it stands (29 December 2026)
 
 - Done: runner, store, tests as steps, trace, clean, use; sources, made assets, credits, Node packages. The four steps of the old post-bake (`places`, `profile`, `words`, `surfaces`), which still use its modules in `port/tools/postbake`.
-- `tools/bake.ts` is cut into steps ([SPLIT.md](../plans/bake-refactor/SPLIT.md)): the tiles, ride graphs and far city equal those of the old command on the test areas. The full list of steps: "The steps of a map".
+- The old `tools/bake.ts` was cut into steps ([SPLIT.md](../plans/bake-refactor/SPLIT.md)): the tiles, ride graphs and far city equal those of the old command, on the test areas and in full Paris and San Francisco (29 December 2026). The full list of steps: "The steps of a map".
 - A download that is not there stops the step, with the file and the query, unless the recipe says the map has none: `"params": {"city": {"without": ["usgs-lidar"]}}`. No step asks the network: "A new map", below, gets and pins them.
 - What `landmark-places` makes is not put into the game yet: the file is one per region, and a test area would overwrite its city's.
 - The files equal those of `postbake.py`, byte for byte, but for these: `profile.json` no longer keeps keys of its former self that no source has; a test area gets its city's lists of holes, decks and tunnels; `courts`, `setts` and `zoo-herds` come from their steps; `foot-low` comes from its step but for a city whose recipe says `"take": "list"`.

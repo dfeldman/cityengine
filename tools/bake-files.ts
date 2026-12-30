@@ -11,7 +11,7 @@
  *   tools/cache/bake/<id>/                 BAKE-PRIVATE — gitignored, never published, never read by the game; what the
  *     package.json                           secondary tools read, because it is whole and easy to process: the
  *     index.json, tiles/, terrain.bin        CityPackage (was public/cities/<id>.json), the v2 tiles v3 is converted
- *     decks-undo.json                        from (`npm run map:v3`), the bridge decks' undo (`bake --decks`)
+ *     decks-undo.json                        from, the bridge decks' undo (old bakes only)
  *     bake.json                              and the bake number they belong to
  *
  * NEVER STALE: every write to the shipped files records a NEW bake number in both places (`recordBake`), and the
@@ -81,10 +81,10 @@ export function isBaked(id: string): boolean {
 /** Throws unless the private files belong to the bake that shipped (or there is none). */
 export function assertFresh(id: string): void {
   const s = shippedBake(id), w = workBake(id)
-  if (!existsSync(packageFile(id))) throw new Error(`${id} is not baked here (no ${packageFile(id)}): npm run bake -- ${id}`)
+  if (!existsSync(packageFile(id))) throw new Error(`${id} is not baked here (no ${packageFile(id)}): see docs/ASSETS.md, step 2 (bakery/tools/package.py makes them)`)
   if (s === null || w === null || s !== w) {
     throw new Error(`${id}: the bake-private files (bake ${w ?? 'none'}) are not the bake that shipped (${s ?? 'none'}) — `
-      + `re-bake (npm run bake -- ${id}) before reading them`)
+      + `make them from the bake in use (python3 bakery/tools/package.py ${id} tools/cache/bake/${id} --replace)`)
   }
 }
 

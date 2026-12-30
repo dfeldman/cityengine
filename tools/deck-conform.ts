@@ -4,7 +4,7 @@
  * — on the deck, the deck's height; the chain off it regraded. Mutates the edges' `heights`, `bridge` and `ramp`.
  *
  * Called by tools/bake.ts once the streets have their heights (after the bridges and the bored tunnels, before the
- * ride graphs and the tiles), and by `npm run bake -- <city> --decks` on a package already baked.
+ * ride graphs and the tiles), and by the old bake on a package already baked.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

@@ -67,11 +67,11 @@ def _bake_of(f: Path):
 def assert_fresh(city: str) -> None:
     """Exit unless the bake-private files belong to the bake that shipped (tools/bake-files.ts `assertFresh`)."""
     if not (work_dir(city) / 'package.json').exists():
-        raise SystemExit(f'{city} is not baked here (no {work_dir(city) / "package.json"}): npm run bake -- {city}')
+        raise SystemExit(f'{city} is not baked here (no {work_dir(city) / "package.json"}): see docs/ASSETS.md, step 2 (bakery/tools/package.py makes them)')
     s, w = _bake_of(shipped_dir(city) / 'index.json'), _bake_of(work_dir(city) / 'bake.json')
     if s is None or w is None or s != w:
         raise SystemExit(f'{city}: the bake-private files (bake {w or "none"}) are not the bake that shipped '
-                         f'({s or "none"}) — re-bake (npm run bake -- {city}) before reading them')
+                         f'({s or "none"}) — make them from the bake in use: python3 bakery/tools/package.py {city} tools/cache/bake/{city} --replace')
 
 
 def package_file(city: str) -> Path:

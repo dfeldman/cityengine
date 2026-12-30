@@ -1,5 +1,5 @@
 // ground CITY LAT,LON,METRES … : every surface round those places, cell by cell, from the tiles as the game builds them.
-// Copied from port/tools/upper/dump.cpp, which does not compile since the game's profile changed (two names, mended here); only its MAP half.
+// The MAP half of the former port/tools/upper/dump.cpp.
 // MAP: metres a cell. DUMP: the file, added to: cell x z, lat, lon, height, raw height, lid's level, then height:name of each surface from above.
 // LIDID: only round that lid. ENGINE_REPO: the data's root.
 #include <cstdlib>

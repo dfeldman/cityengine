@@ -1,13 +1,13 @@
 # Taking the old bake away
 
-What can be deleted once the cities baked by `bakery/` have been compared with the old ones. Nothing in `bakery/` imports `tools/*.ts` any more.
+Done on 29 December 2026. What was deleted once the cities baked by `bakery/` had been compared with the old ones. Nothing in `bakery/` imports `tools/*.ts` any more.
 Checked on 29 December 2026 by following every import, and by a search for the names in `tools/`, `src/`, `port/`, `tests/`, `package.json` and the docs. What was
 found outside the lists below is comments only.
 
 ## First
 
-1. Compare full San Francisco and Paris. Only four test areas have been compared so far (Cité, San Francisco, Sausalito, Montréal): every file is the same but for the new `post/stamp.json`.
-   Both new tests of the landmarks pass on today's tiles of both cities (run by hand on `public/cities/*/v3`, not yet in a bake of the whole city).
+1. Done, 29 December 2026: full Paris and San Francisco are equal to the old bake. Paris but for one building with a broken height; San Francisco but for `bake`/`baked` in
+   `index.json` and `farmass.bin`, which the old tool wrote in random order.
 2. **Save the old private packages** if they may be needed: `tools/cache/bake/<city>/` is ignored by git, and the next step writes over it.
 3. **After each `bake use MAP`, for the inspection tools**: `python3 bakery/tools/package.py MAP tools/cache/bake/MAP --replace`. About 70 tools (at-point, level-map, tour-sheet,
    junctions, rides ...) and four tests read these files through `tools/bake-files.ts`, and refuse them if their number is not that of `public/cities/MAP/v3`. `--replace` is needed

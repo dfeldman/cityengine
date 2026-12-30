@@ -1,9 +1,9 @@
 /**
- * Street tunnels a rider can go through (tools/tunnels.ts): a straight profile mouth to mouth, only under a hill,
+ * Street tunnels a rider can go through (bakery/lib/bake/tunnels.ts): a straight profile mouth to mouth, only under a hill,
  * only for street classes, and the pavements inside with it.
  */
 import { describe, expect, it } from 'vitest'
-import { boreTunnels, type TunnelEdge } from '../tools/tunnels.ts'
+import { boreTunnels, type TunnelEdge } from '../bakery/lib/bake/tunnels.ts'
 
 // a hill 30 m high over x = 0..300, the streets outside at 0 (west) and 10 (east)
 const hill = (x: number): number => (x <= 0 ? 0 : x >= 300 ? 10 : 30 * Math.sin((Math.PI * x) / 300) + (10 * x) / 300)

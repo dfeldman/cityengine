@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyStreetPaint, markBrickSquares, PAINT_BIKE, PAINT_TRANSIT } from '../tools/street-paint.ts'
+import { applyStreetPaint, markBrickSquares, PAINT_BIKE, PAINT_TRANSIT } from '../bakery/lib/bake/street-paint.ts'
 import type { PackedArea } from '../src/city/package.ts'
 
 describe('a region\'s street paint (Market Street, owner 2026-10-04)', () => {

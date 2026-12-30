@@ -22,7 +22,7 @@ How a city becomes a map. Written for changing the map, not for reading the game
 The map is **baked offline** into static files. The game never touches OSM or a DEM at play time.
 
 ```
-npm run bake san-francisco          # tools/bake.ts
+python3 bakery/bake san-francisco   # then: bakery/bake use san-francisco; details: bakery/README.md
 ```
 
 writes `public/cities/san-francisco/`:
@@ -111,7 +111,7 @@ path · track · bridleway · cycleway · service; `highway` = motorway · trunk
 
 ### Fetched but NOT used — worth knowing before you widen anything else
 
-`areaKind()` (`tools/bake.ts`) maps an OSM polygon to one of exactly eight baked kinds:
+`areaKind()` (`bakery/lib/bake`) maps an OSM polygon to one of exactly eight baked kinds:
 
 ```
 water · sand · dirt · wood · park · pitch · grass · paved
@@ -181,23 +181,22 @@ and creates a band with detail layers but no ride-box machinery.
 
 ## 5. The bake, in order
 
-`tools/bake.ts`, roughly:
+The steps are in `bakery/steps`, the code in `bakery/lib/bake`. Roughly:
 
 1. **Fetch** both queries. Append the region's hand-authored stairways as synthetic ways with negative ids.
-2. **Join near misses** — paths stopping a few metres short of the way they obviously run into (`tools/gaps.ts`).
+2. **Join near misses** — paths stopping a few metres short of the way they obviously run into (`near-misses.ts`).
    OSM does this constantly.
 3. **Buildings** — supersede outlines by their parts (§8); infer level counts from tagged neighbours where the
-   mapper gave none (`tools/heights.ts`); classify each to an archetype and a style (§6).
+   mapper gave none (`storeys.ts`); classify each to an archetype and a style (§6).
 4. **Edges** — split ways at junctions, derive surface / width / oneway / layer / bridge / tunnel, then keep
    **only the largest connected component**. An unreachable island of three streets is worse than nothing: it
    shows on the map and cannot be ridden to.
 5. **Terrain** — sample both grids; run `bareEarth` to strip buildings and vegetation out of the DEM; compute
    the datum; level streets kerb-to-kerb (§9).
-6. **Bridges** — `tools/bridges.ts` gives each bridge *chain* a height profile and ramps the ways climbing onto it.
+6. **Bridges** — `bridges.ts` gives each bridge *chain* a height profile and ramps the ways climbing onto it.
 7. **The rest** — areas, rails, POIs, landmarks, furniture, walls, boats, sports courts (fitted once, whole),
    plantings.
-8. **Split into tiles** and write (§13). Also writes `docs/<city>-archetypes.csv`, one row per building with the
-   rule that decided it — the audit trail for §6.
+8. **Split into tiles** and write (§13).
 
 The in-memory `CityPackage` is never written whole: the fine grid alone is 511 MB.
 

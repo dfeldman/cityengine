@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inferLevels, type TaggedNeighbour } from '../tools/heights.ts'
+import { inferLevels, type TaggedNeighbour } from '../bakery/lib/bake/storeys.ts'
 import { region } from '../src/city/region.ts'
 
 /** a w × d rectangle centred on the origin */

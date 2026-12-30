@@ -99,6 +99,8 @@ In the step `city`, the passes stand in the order of the old lines, in both reci
 
 In the river's band the mistake does not show: `lids-over-underpasses` makes tunnels again of the roads that the survey has under ground. So `cite-mini` was equal all the time, and so are the areas at the Pont National (with the Quai de Bercy under the Avenue des Terroirs de France) and the Pont de Neuilly. `maillot-mini` has the short tunnels of the ring road away from the river: 255 tiles and the index were different before the change, none after it. It has a recipe now, as a test.
 
+The whole of `paris-centre`, 29 December 2026: of 12,783 files, `5_-26.json` differs, by the height of one building (550934869: none in the old bake, 24 m in the new), and with it the size of that tile in the index and the far city. The whole of `san-francisco`, the same day: of 9,215 files only `index.json` (`bake`, `baked`) and `farmass.bin` differ; the old tool wrote the latter in random order, and with one worker it is equal.
+
 ## Notes
 
 1. The records were read a few lines earlier or later than here. They depend on the place only and change nothing else.

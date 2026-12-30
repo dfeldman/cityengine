@@ -18,7 +18,7 @@ Related: `LADDER.md` (the tiers and treatments), `KIT.md` (the parts), `KIT-DESI
         │
         ▼
   ┌─────────────────────────────────────────────────────────┐
-  │ BAKE  (tools/bake.ts)                                   │
+  │ BAKE  (python3 bakery/bake)                             │
   │                                                         │
   │  ways + relations ──► building outlines                 │
   │           │                                             │
@@ -362,7 +362,7 @@ from three sources. The first one I quoted was the wrong one.
 
 ### What already exists to build on
 
-The pieces are written; the spine is missing. `tools/bake-audit.ts` (three gates, fails early),
+The pieces are written; the spine is missing. The bake's steps `test-landmark-lists` and `test-landmarks`,
 `tools/audit-builders.ts` (`auditCity`), `tools/nonbuildings.ts`, `src/city/ring-forms.ts` (triage flag, now
 a bake stage), `tools/review-page.ts` (verdicts, provenance, export keyed by run).
 

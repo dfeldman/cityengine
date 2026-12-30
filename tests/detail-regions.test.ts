@@ -1,11 +1,11 @@
 /**
- * Detail regions (tools/detail.ts, docs/VERSAILLES.md): where Paris is modelled on the way to Versailles, and the
+ * Detail regions (bakery/lib/bake/detail-regions.ts, docs/VERSAILLES.md): where Paris is modelled on the way to Versailles, and the
  * filter that cuts a region's fetch down to it. Every number a Paris bake depends on is pinned here, because the
  * bake takes hours and a wrong one would only show at its end.
  */
 import { describe, expect, it } from 'vitest'
 import { bboxOf, city, detailBboxOf } from '../tools/cities.ts'
-import { detailKm2, detailOutlines, detailTest, filterToRegion, regionBbox, regionsOf } from '../tools/detail.ts'
+import { detailKm2, detailOutlines, detailTest, filterToRegion, regionBbox, regionsOf } from '../bakery/lib/bake/detail-regions.ts'
 import type { OverpassResult, OsmWay } from '../tools/overpass.ts'
 import { Projection } from '../src/city/geo.ts'
 

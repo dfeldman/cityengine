@@ -40,7 +40,8 @@ shipped bake (`public/cities/<city>/v3/`, stamped with its **bake number**) is c
 (`tools/r2-upload.sh`): one bucket for code and cities (owner, 2026-10-15: many cities, but not so many they
 cannot all live with the code).
 
-    npm run bake san-francisco
+    python3 bakery/bake san-francisco        # bakes the city; details: bakery/README.md
+    bakery/bake use san-francisco            # puts it where the game reads it
     npm run build && sh tools/r2-upload.sh && sh tools/r2-prune.sh --yes
 
 ## Street Runner
@@ -223,7 +224,7 @@ Street tunnels under a hill are ridden, driven and walked through — San Franci
 Sacramento, under Nob Hill), the Broadway Tunnel and the Baker-Barry Tunnel. Highway and railway tunnels are
 still left out — but for the one a ridden bridge runs through (the Yerba Buena tunnel, see the bridges below).
 
-- **The bake** (`tools/tunnels.ts`) finds a *bore*: a chain of tunnel carriageways of an ordinary street class with
+- **The bake** (`bakery/lib/bake/tunnels.ts`) finds a *bore*: a chain of tunnel carriageways of an ordinary street class with
   two mouths, under ground that is never below it and well above it somewhere (not an underpass). It gets its own
   heights, straight from mouth to mouth at the streets outside — the explicit Z, not the hill above — and
   `bore: true`, which lets it into the ride graph and the traffic. Its pavements come with it. The bake log says
@@ -363,15 +364,15 @@ the ways are put on it** — OSM says where a way runs, the model says how high.
   roadways from, so the two cannot disagree): a strip along the model's axis — or along a curved `path` — with a
   half-width and a height at each point; for a double-deck bridge one per OSM `layer`, which is what tells the
   roadways apart. `public/landmarks/<region>/bridges.json` places the model; the same transform places its decks.
-- **The bake conforms the ways** (`src/city/bridge-decks.ts`, called from `tools/bake.ts`): a way on a deck takes the
+- **The bake conforms the ways** (`src/city/bridge-decks.ts`, called from the bake): a way on a deck takes the
   deck's height. Off the deck's end, the chain of *structures* (bridges, ways above layer 0) is regraded as straight
   grades between what is known — the deck, a junction with a way on the ground, the bake's own height 900 m along —
   with each junction where the grades of everything meeting there agree. A way on the ground that leaves a deck is
   brought to it within a 5% cone. Where the chain lands on an ordinary street, the junction is put on the ground
   and the bake's own 60 m ramp is taken back out of the streets there. A regraded ramp is held 5 m clear of what
   it crosses. Whatever is left standing off the ground is marked a bridge, and a tunnel a deck runs through a bore.
-- **Trying a profile** takes two minutes, not twenty: `npm run bake -- <city> --decks` re-conforms a package already
-  baked (from what it was before, `decks-undo.json`) and rewrites the tiles, the ride files and v3.
+- **Trying a profile**: change the constant and bake a small map of the place (`python3 bakery/bake MAP`); only the
+  steps it touches run again.
   `npx vite-node tools/bridge-fit.ts -- --conform --chain` measures it in seconds without writing anything: every
   way against its deck, every regraded way's grade, every crossing without headroom.
   `tools/bridge-chain.ts` lists what hangs off a bridge.
@@ -403,8 +404,8 @@ the ways are put on it** — OSM says where a way runs, the model says how high.
 
 ## Where it comes from
 
-Everything is fetched **once, offline** by `npm run bake`, which writes one file per city into
-`public/cities/`. The game touches no network service while it runs — a rider halfway through a session does
+Everything is fetched **once** and pinned as sources of the bake (`bakery/README.md`). `python3 bakery/bake MAP` bakes a
+city from them without the network, and `bakery/bake use MAP` puts it into `public/cities/`. The game touches no network service while it runs — a rider halfway through a session does
 not want a tile server outage, and a platform in a garage may have no internet at all.
 
 ```
@@ -422,16 +423,17 @@ never reach is worse than not having it.
 relation — which is how courtyard blocks and anything with a hole in it are mapped — is missing from the
 bake, and so is the Seine, which is why the water shader is written but has not yet had a real river to
 draw. The Loop's 843 buildings against Brooklyn's 1 800 is mostly this. Relation support is the first thing
-to add to `tools/overpass.ts`.
+to add to the bake's queries.
 
-Adding a city is one entry in `tools/cities.ts` and a re-bake. That is what "anywhere on the planet" means in
+Adding a city is a few small files of data and a bake (`port/NEW-CITY.md`). That is what "anywhere on the planet" means in
 practice. Licensing is in [CREDITS.md](CREDITS.md).
 
 ## What is in here
 
 ```
 tools/facadegen/   the painter: seamless wall materials and an element atlas, Pillow only
-tools/             the city baker: overpass, the city list, a Playwright shot harness
+bakery/            the bake: steps, recipes, sources, tests
+tools/             tools that look at a baked city, a Playwright shot harness
 src/city/          the facade grammar, the style table, the street graph, geo, the package format
 src/sim/           ride physics, the navigator and its commit-distance steering
 src/render/        the facade shader, building meshes, the streaming city

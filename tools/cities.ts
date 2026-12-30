@@ -1,6 +1,6 @@
 /**
  * The cities. Adding one is an entry here and a re-bake — which is what "anywhere on the planet" means in
- * practice: anywhere someone has run `npm run bake`, and doing so is one command.
+ * practice: anywhere someone has run `python3 bakery/bake`, and doing so is one command.
  *
  * Each is a small box rather than a whole city, because a bake grows with area and because a rider covers a
  * few kilometres in half an hour. A square kilometre or two of somewhere dense is a far better ride than
@@ -63,7 +63,7 @@ export interface CitySpec {
    * Whether the city is offered to the player. The work has gone into San Francisco and Central Paris, and a
    * half-built city in the menu is worse than no city: the others keep their specs (the boxes, the style
    * weights, the skylines are all real work worth keeping) but stay out of the menu until they are finished.
-   * `npm run bake <id>` still bakes one by name — this gates only what index.json lists.
+   * `python3 bakery/bake <id>` still bakes one by name — this gates only what index.json lists.
    */
   live?: boolean
   /** a small test area cut from a real city (sf-mini): skips the landmark-manifest audit, which cannot apply */

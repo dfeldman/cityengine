@@ -24,7 +24,7 @@ const arg = (n: string, f = ''): string => (process.argv.find((a) => a.startsWit
 const city = arg('city', 'san-francisco')
 const file = resolve(ROOT, 'docs', `${city}-archetypes.csv`)
 if (!existsSync(file)) {
-  console.error(`no ${file} — it is written by a bake (npm run bake ${city}), so run one first`)
+  console.error(`no ${file} — the old bake wrote it, the new one (bakery/) does not`)
   process.exit(1)
 }
 

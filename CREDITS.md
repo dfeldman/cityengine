@@ -7,7 +7,7 @@ attribution below. Nothing is scraped, photographed or traced from a copyrighted
 
 **© OpenStreetMap contributors**, licensed under the [Open Database License](https://opendatacommons.org/licenses/odbl/)
 (ODbL 1.0). Street geometry, building footprints, their tags, parks, water and mapped trees all come from OSM,
-fetched through the [Overpass API](https://overpass-api.de/) by `npm run bake` and shipped as the baked city
+fetched through the [Overpass API](https://overpass-api.de/) for the bake (`python3 bakery/bake`) and shipped as the baked city
 packages in `public/cities/`.
 
 The ODbL requires that the attribution travels with the data, so each baked package carries the copyright line

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carveSeabed, rasterGuards, SEABED_BAKE_DEPTH, SEABED_BAKE_LIFT } from '../tools/seabed.ts'
+import { carveSeabed, rasterGuards, SEABED_BAKE_DEPTH, SEABED_BAKE_LIFT } from '../bakery/lib/bake/sea-bed.ts'
 
 // a 400 m strip: land for x < 0, sea beyond; a pier ring out at x 200..220; everything 2 m over the sea
 const step = 4, cols = 201, rows = 21, x0 = -200, z0 = -40, sea = 0

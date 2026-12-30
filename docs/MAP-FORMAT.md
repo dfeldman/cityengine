@@ -5,13 +5,13 @@ project changed direction ([DIRECTION.md](../DIRECTION.md)). This is the spec; `
 thing as types, and the two must not drift.
 
 **Status (2026-09-28, evening).** The bake writes v3 natively (from a zone-driven terrain model), the game
-reads v3 by default and places buildings, far massing and trees at their baked heights, and older bakes convert
-with `npm run map:v3 -- <city>`. §12 is the order things move in, §13–§14 what was measured. `sf-mini` is a
-500 m test area of San Francisco that bakes in about 15 s (`npm run bake -- sf-mini`).
+reads v3 by default and places buildings, far massing and trees at their baked heights, and older bakes are
+no longer converted: bake the city again (`python3 bakery/bake MAP`, then `bakery/bake use MAP`). §12 is the order things move in, §13–§14 what was measured. `sf-mini` is a
+500 m test area of San Francisco that bakes in about 15 s (`python3 bakery/bake sf-mini`).
 
 Code: `src/map/` — `format.ts` (these types), `convert.ts` + `convert-city.ts` (v2 → v3), `adapt.ts` (v3 → v2),
 `patch.ts`, `store.ts` (the game's map loader — v3 is its only format since 2026-10-14), `footing.ts` (the building-foot rule, shared with the renderer).
-`tools/map-v3.ts` is the CLI; `tests/map-v3.test.ts` holds the round trip and the patch verbs.
+The bake calls them (`bakery/lib/bake/tile-writer.ts`); `tests/map-v3.test.ts` holds the round trip and the patch verbs.
 
 Read [TILE-V2.md](TILE-V2.md) first. It is the measured case for everything in §2, and none of it is
 re-argued here.
@@ -369,7 +369,7 @@ A way's booleans pack into `flags`:
 | 32 | ramp | |
 | 64 | crossing | |
 | 128 | park (set at load from the tile's areas, as today — never baked) | |
-| 256 | bore: a street tunnel under a hill, ridden and drawn as a tunnel (tools/tunnels.ts; 2026-09-29) | |
+| 256 | bore: a street tunnel under a hill, ridden and drawn as a tunnel (bakery/lib/bake/tunnels.ts; 2026-09-29) | |
 | 512 | cut: a street running down into a tunnel mouth, drawn at its own level below the ground (2026-09-29) | |
 | 1024 | authored: a way the region drew itself, drawn by the model it belongs to | |
 | 2048 | busRight: a bus lane on the right curb of the way's direction, painted red (2026-10-04) | |
@@ -456,7 +456,7 @@ today; planting is next (the `plant` property below). Any behaviour that depends
 on a place's name, never a per-city code hook.
 
 **They are bake input**, authored in lat/lon in `data/zones/<region>.json` then `data/zones/<city>.json` (a
-city's zone of the same `ref` replaces its region's), read by `tools/bake.ts` (`loadZones`,
+city's zone of the same `ref` replaces its region's), read by the bake (`loadZones`,
 `src/map/zones.ts`), and written into the v3 index in city centimetres. **Patches cannot change them** — a zone
 that changes the ground changes every height baked from it, which only a bake can redo. `data/zones/
 san-francisco.json` is a STARTER set of rough rectangles (the big parks, the coast) to be replaced with real
@@ -544,7 +544,7 @@ PatchOp =
 - **Adds** are in city coordinates, with z optional (0 = "put it on the ground", resolved at load from the
   terrain). The loader files each add into the tile containing its centre.
 - **Overrides of `z`** are allowed, and are how a patch lifts a way onto a deck.
-- **Baking in**: `npm run map:v3 -- <city> --patches` applies the set and writes the result; baked records
+- **Baking in**: no command does it now (`map:v3 --patches` went with the old bake). Baked records would
   keep `patched: true` so the editor can show them. A baked-in set is removed from the live file.
 - **The editor** writes this file and nothing else (dev server only). It is the answer to "we cannot modify
   streets": a street is a way with a ref, and moving it is an `override` with a `pts` field — x,y,z triples in
@@ -636,8 +636,7 @@ Eviction must free everything built from a tile. A binary format does not fix a 
 
 Each step leaves the game working and is checkable on its own.
 
-1. ✅ **Spec, types, converter, adapter, patches.** `tools/map-v3.ts` converts baked v2 tiles to v3 (no
-   re-bake). `adapt(convert(tile))` equals the tile — held by `tests/map-v3.test.ts` on checked-in fixtures
+1. ✅ **Spec, types, converter, adapter, patches.** `src/map/convert.ts` converts v2 tiles to v3. `adapt(convert(tile))` equals the tile — held by `tests/map-v3.test.ts` on checked-in fixtures
    (a 3×3 of San Francisco, a 2×2 of central Paris), and checked by hand over all of the Marais and central
    Paris. The game reads v3 behind `?map=v3` and draws the same (§13).
 2. **The landmark manifest becomes the first patch set** (`tools/manifest-to-patches.ts`), resolved to refs.

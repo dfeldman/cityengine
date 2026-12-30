@@ -10,7 +10,7 @@ Kept up to date after every commit of weight. The plan: PLAN.md. How the old bak
 | The bake cut into steps, recipes switched | done, 35085a2f: 85 passes, none asks which city it is in; small maps equal byte for byte |
 | Places as data, Montréal test area | done, fc610dc1; NEW-MAP.md is the way for a new city |
 | paris-centre against the old bake | done, 29 December 2026 (code 2d20d2ec): of 12,783 files only tile 5_-26 differs (building b550934869, whose height was not a number in the old bake), with its size in index.json and farmass.bin; river.json is new. Bake it again from the data of the day before it goes into use |
-| san-francisco against the old bake | under way |
+| san-francisco against the old bake | done, 29 December 2026: of 9,215 files only bake and baked in index.json differ, and farmass.bin, which the old tool wrote in random order (equal with one worker) |
 | Packs and web files by content | done in bakery/; the game's side is with the runtime session |
 | Planners in C++, shops, lists | in the recipes |
 | Pictures, letters, sounds, statues, browser sheets | steps in `shared`; what differs from today is not in use. MADE-ASSETS.md: what is no step |
@@ -31,7 +31,7 @@ Kept up to date after every commit of weight. The plan: PLAN.md. How the old bak
 The owner keeps `data/appearance/dataset` (46 MB) and `plans/restyle` (21 MB) as they are: they will likely be used. `public/appearance` (8.5 MB) goes with the old browser game. The rest is code, data of cities, indexes, expected results of tests and notes.
 
 ## With the runtime session
-Agreed with the runtime session: it changes `town.hpp` to read post/town-heat.json; foot-low.json moves to post/places at the switch (tell it the commit); `port/tools/upper` is deleted by us then. foot-low, checked: no row was ever corrected by hand; San Francisco takes the new table (the test is no worse); Paris keeps the old one until `RISE` in `port/tests/foot_low_make.cpp` lets a group of 11 ways pass that would rise 0.31 m (limit 0.30).
+Agreed with the runtime session: it changes `town.hpp` to read post/town-heat.json; foot-low.json moves to post/places at the switch (tell it the commit); `port/tools/upper` is deleted (29 December 2026; the step `upper` replaces it). foot-low, checked: no row was ever corrected by hand; San Francisco takes the new table (the test is no worse); Paris keeps the old one until `RISE` in `port/tests/foot_low_make.cpp` lets a group of 11 ways pass that would rise 0.31 m (limit 0.30).
 
 ## Answered by the owner, 29 December 2026
 - Tripo: a paid account with full rights. Lettering from macOS fonts is fine for signs. Packs are fetched from dash.dfeldman.org.

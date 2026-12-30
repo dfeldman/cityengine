@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { busSide } from '../tools/bake.ts'
+import { busSide } from '../bakery/lib/bake/street-tags.ts'
 
 describe('bus lanes from OSM tags (2026-10-04)', () => {
   it('reads the forms San Francisco uses', () => {

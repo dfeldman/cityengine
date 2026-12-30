@@ -12,7 +12,7 @@ In a fresh clone, first restore the game's binaries, which are not in Git ([BINA
 1. **Region**, if none fits: `port/data/regions/<region>.json` with `extends`. Only what differs. Fields and keys: `port/geo/profile/*.hpp`, `geo/furniture_catalog.hpp`. A key that no catalogue has is drawn as nothing or as the default: write it on the list of wishes below, not in the data.
 2. **City**: `port/data/cities/<city>/city.json` (id, names, origin, box, region, language, time zone, bicycle), with `"map": false` until step 5.
 3. **Language**, if new: `port/data/languages/<lang>/`. A subject that is missing leaves signs empty, nothing breaks. City words: `cities/<city>/words/`.
-4. **Bake** (old TypeScript): an entry in `tools/cities.ts`, `python3 port/tools/postbake/bake_regions.py` (gives the bake the region), then `npm run bake <city>` and `npm run map:v3 -- <city>`. Start with a small box. See docs/MAP-FORMAT.md and docs/ASSETS.md.
+4. **Bake**: `python3 port/tools/postbake/bake_regions.py` for a new region, a place and a recipe, the downloads, then `python3 bakery/bake MAP` and `bakery/bake use MAP`. Start with a small box. Step by step: [bakery/NEW-MAP.md](../bakery/NEW-MAP.md).
 5. Take out `"map": false`; `python3 port/tools/postbake/city_list.py` (menu and web page). The menu picture is `shot`.
 6. **Post-bake**: `python3 port/tools/postbake.py <city>`. Then the lists of places, `cities/<city>/places/*.json` (CITY-MODULES.md, "Lists of places") and what is true of single places, `cities/<city>/profile/*.json`. None is required.
 7. **Landmarks**: `public/landmarks/<city>.json`. Use the city's name, not the region's, or a second city of the region gets them too.
@@ -29,7 +29,7 @@ Seen in pictures: road paint, yellow or white centre lines, side of driving, sho
 - As Montreal: red kerbs, a habit of the United States that comes with `roadPaint: ""`.
 
 ## Code that still cannot say it with data
-- `tools/bake.ts` compares the region with "paris" about 40 times (line by line: BAKE-CHOICES.md) (or with "san-francisco"): each is a choice a new city gets the San Francisco side of. The biggest piece of work before a real map; go through them with the first small bake.
+- The bake: what still shows two cities is in [bakery/NEW-MAP.md](../bakery/NEW-MAP.md), "Where two cities still show".
 - By region name, with San Francisco or nothing for all others: aircraft (`aircraft.hpp`), colonies of birds and critters, hand-kept markets, litter places, 3D letters, names on the map (`map_data.cpp`), deliveries (`deliveries.hpp`: no dishes of its own means none). Most are on the list in CITY-MODULES-LEFT.md.
 - `roadPaint` is one word for a whole country's marks ("" or "paris"): kerb colours, stop lines and STOP words should be fields of their own.
 - One second language a city (`shopDistricts`): Signs keeps one list. Montreal's Chinatown is fine, a city with three quarters is not.

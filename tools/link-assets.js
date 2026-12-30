@@ -68,8 +68,8 @@ for (const name of readdirSync(pub)) {
   if (name === 'cities') {
     for (const id of LIVE) {
       const v3 = join(from, id, 'v3')
-      if (!existsSync(v3)) throw new Error(`${id} is on src/cities.json but has no shipped bake (${v3}): npm run bake -- ${id}`)
-      if (!JSON.parse(readFileSync(join(v3, 'index.json'), 'utf8')).bake) throw new Error(`${id}'s shipped bake has no bake number: re-bake it (npm run bake -- ${id})`)
+      if (!existsSync(v3)) throw new Error(`${id} is on src/cities.json but has no shipped bake (${v3}): python3 bakery/bake ${id}, then bakery/bake use ${id}`)
+      if (!JSON.parse(readFileSync(join(v3, 'index.json'), 'utf8')).bake) throw new Error(`${id}'s shipped bake has no bake number: re-bake it (python3 bakery/bake ${id}, then bakery/bake use ${id})`)
       cpSync(v3, join(to, id, 'v3'), { recursive: true })
     }
     console.log(`  cities -> ${LIVE.join(', ')} (their v3/ only)`)
