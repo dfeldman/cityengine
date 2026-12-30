@@ -6,7 +6,7 @@
 {"at":"-2,-3 only-roads markings","n":1,"nv":1376,"ni":2064,"h":"2258f284 45e347c5 ae8739c5 ebc57e45 7e9afbb5"}
 {"at":"-2,-3 only-roads retaining","n":1,"nv":2268,"ni":3402,"h":"aaaf400b 84098045 faf41944 02f5dee5 d1877533"}
 {"at":"-2,-3 only-roads road:asphalt","n":1,"nv":172,"ni":480,"h":"1e7e0edc c83cc305 c9a6655a e0f86737 fbaf0ed1"}
-{"at":"-2,-3 only-roads road:grass","n":1,"nv":3291,"ni":5310,"h":"681c947b b21150f8 b5544191 bd7f6f77 7786c3f8"}
+{"at":"-2,-3 only-roads road:grass","n":1,"nv":3832,"ni":8625,"h":"37292b4b 4376ae45 5ead9886 93e7b729 86efdd9d"}
 {"at":"-2,-3 only-walks corridor","n":1,"nv":4134,"ni":7734,"h":"7ca055c8 00345b65 3c818795 d4d787c7 265c2ed6"}
 {"at":"-2,-3 only-walks walks","n":1,"nv":432,"ni":66,"h":"64282bec a32df79d f0977e95 43edc4a5 da07318a"}
 {"at":"-2,-2 only-roads ground:occluder:drop","n":3,"nv":5049,"ni":5049,"h":"42cffd61 39e81858 65622f05 c4f747ec 425638cd"}
@@ -15,7 +15,7 @@
 {"at":"-2,-2 only-roads markings","n":1,"nv":1092,"ni":1638,"h":"b397a408 6c5bc985 75a62ae5 d47f18dd 22354a37"}
 {"at":"-2,-2 only-roads retaining","n":1,"nv":2192,"ni":3288,"h":"a9ac8a8c 14271b25 94fd0a2d 3e0163b5 d08aa78d"}
 {"at":"-2,-2 only-roads road:asphalt","n":1,"nv":477,"ni":1107,"h":"fa83203b 6e6a4e18 bf94cfe1 cc43af8a 4700737e"}
-{"at":"-2,-2 only-roads road:grass","n":1,"nv":1580,"ni":2679,"h":"7f832852 713c6b05 8cd37a10 b818ec6a f611cc48"}
+{"at":"-2,-2 only-roads road:grass","n":1,"nv":1580,"ni":3726,"h":"7f832852 713c6b05 8cd37a10 b818ec6a cc82c6db"}
 {"at":"-2,-2 only-walks corridor","n":1,"nv":1480,"ni":3363,"h":"f79f8c83 0485c145 3fac5d5c 71af1219 de32d799"}
 {"at":"-2,-2 only-walks walks","n":1,"nv":288,"ni":66,"h":"c2ff03f1 dc780545 95e74b95 71486085 4f090fb2"}
 {"at":"-1,-2 only-roads flatroad:asphalt","n":1,"nv":1276,"ni":1914,"h":"3e2278ac 0dc17e05 7a4fea05 ad9e84c5 21c97ee6"}
@@ -25,8 +25,8 @@
 {"at":"-1,-2 only-roads markings","n":1,"nv":5892,"ni":8838,"h":"1a92927e 53de9d85 e5b6fd4d 7d7e1f9d daab1813"}
 {"at":"-1,-2 only-roads retaining","n":1,"nv":8612,"ni":12918,"h":"f16b1225 370065a5 567c794e 8e8bab15 98b73e57"}
 {"at":"-1,-2 only-roads road:asphalt","n":1,"nv":1586,"ni":3882,"h":"59fdb75f 741cfaa5 e424e08c 22f6ea04 e2313981"}
-{"at":"-1,-2 only-roads road:grass","n":1,"nv":10601,"ni":25815,"h":"49b25aa7 39a11d58 b5fb87b5 f838a3b9 f4d53706"}
-{"at":"-1,-2 only-walks corridor","n":1,"nv":19150,"ni":38889,"h":"9fd089be 500890e5 9da88a9a 64fdbdd6 85821875"}
+{"at":"-1,-2 only-roads road:grass","n":1,"nv":10867,"ni":29439,"h":"b5af8123 8ae4c778 a1e2f217 8fc61e21 9c192ec0"}
+{"at":"-1,-2 only-walks corridor","n":1,"nv":19150,"ni":40470,"h":"b3e5aa59 500890e5 9da88a9a 64fdbdd6 c51de5ba"}
 {"at":"-1,-2 only-walks ground:occluder:lidtop","n":3,"nv":80853,"ni":209385,"h":"eb01a478 17659e98 8cf6b685 f09886e8 27ef76a8"}
 {"at":"-1,-2 only-walks lidtop:asphalt","n":1,"nv":26951,"ni":69795,"h":"5cd1d240 e7022238 200c4305 4b1b565c d234d801"}
 {"at":"-1,-2 only-walks walks","n":1,"nv":3300,"ni":1050,"h":"b96d70bc 3950672d be0c659d 0dfaf73d e6be3ef2"}
@@ -49,8 +49,8 @@
 {"at":"-1,-1 only-roads markings","n":1,"nv":2588,"ni":3882,"h":"24c6cf18 8be92c05 87d82bf8 bc6df8f5 c39c3667"}
 {"at":"-1,-1 only-roads retaining","n":1,"nv":5480,"ni":8220,"h":"ca5cc657 13cd3095 6eda28ac 270d86ad bff40465"}
 {"at":"-1,-1 only-roads road:asphalt","n":1,"nv":3468,"ni":7401,"h":"fafd87ff 573ff505 dbc28e42 2c86a546 42d0ba2a"}
-{"at":"-1,-1 only-roads road:grass","n":1,"nv":12202,"ni":23610,"h":"e957069a e59bc325 8f52f85c 5ce96f2b 501d4b78"}
-{"at":"-1,-1 only-walks corridor","n":1,"nv":32418,"ni":53676,"h":"c2f573ac 0484b3a5 20b7939e 67921eed 976e514d"}
+{"at":"-1,-1 only-roads road:grass","n":1,"nv":13058,"ni":36330,"h":"70950bdb 6127eda5 d5d757b0 94b99566 1db1ad20"}
+{"at":"-1,-1 only-walks corridor","n":1,"nv":32418,"ni":54207,"h":"07758ed0 0484b3a5 20b7939e 67921eed 241885b2"}
 {"at":"-1,-1 only-walks ground:occluder:lidtop","n":3,"nv":4614,"ni":9684,"h":"da10c52c 5b17bd65 6b5a2b55 92b46d51 a0438e42"}
 {"at":"-1,-1 only-walks lidtop:asphalt","n":1,"nv":1538,"ni":3228,"h":"a4c801cc 69febda5 40b85635 9e1b32b9 378925cf"}
 {"at":"-1,-1 only-walks walks","n":1,"nv":2810,"ni":72,"h":"19d96a3c df04fc19 08ddeecd bdeaca29 060d02f0"}
@@ -61,8 +61,8 @@
 {"at":"0,-1 only-roads markings","n":1,"nv":6632,"ni":9948,"h":"928cd5d7 b1ab7f45 563a100d 57ad3c55 c4a62a3d"}
 {"at":"0,-1 only-roads retaining","n":1,"nv":4092,"ni":6138,"h":"8e8b665a de1d163d 935a08c8 a8e01e25 1b0b148b"}
 {"at":"0,-1 only-roads road:asphalt","n":1,"nv":2882,"ni":5559,"h":"d82da09c 583169a5 8cc43848 0771f7a2 45643482"}
-{"at":"0,-1 only-roads road:grass","n":1,"nv":15021,"ni":30675,"h":"f6cbad65 2d17e118 65af019d 7687eacf 1aa0d6f8"}
-{"at":"0,-1 only-walks corridor","n":1,"nv":32369,"ni":52980,"h":"33d1f8d2 16011cd8 83288585 ba8c1dc2 a76e7870"}
+{"at":"0,-1 only-roads road:grass","n":1,"nv":16040,"ni":43245,"h":"8a04bc11 c6fb3345 e7cd5520 f4c7548a 75d5a0a4"}
+{"at":"0,-1 only-walks corridor","n":1,"nv":32369,"ni":54132,"h":"45d643ad 16011cd8 83288585 ba8c1dc2 68e6b23a"}
 {"at":"0,-1 only-walks ground:occluder:lidtop","n":3,"nv":12294,"ni":30915,"h":"62cd5f6a 768ddd65 40016a67 025b2951 885f0311"}
 {"at":"0,-1 only-walks lidtop:asphalt","n":1,"nv":4098,"ni":10305,"h":"8f368f12 75961da5 e664cb47 8beac6b9 9cfda15c"}
 {"at":"0,-1 only-walks walks","n":1,"nv":1220,"ni":378,"h":"9750fa97 927aeb7d b0c57f6a 1996e07d 5a3ce82c"}
@@ -74,8 +74,8 @@
 {"at":"1,-1 only-roads retaining","n":1,"nv":244,"ni":366,"h":"50630ec8 2171d6fd 9a7fe311 12987865 b867c8ff"}
 {"at":"1,-1 only-roads road:asphalt","n":1,"nv":1637,"ni":3786,"h":"d4d37b3d e4469598 1268d6aa 76c297c2 094faf4a"}
 {"at":"1,-1 only-roads road:cobblestone","n":1,"nv":220,"ni":480,"h":"93836ef6 b7a1c005 a6d8ff5e d29dd54b 3332b127"}
-{"at":"1,-1 only-roads road:grass","n":1,"nv":8973,"ni":14658,"h":"c71c61f0 3e551b18 d2d52b2c 163d4a55 8c427127"}
-{"at":"1,-1 only-walks corridor","n":1,"nv":43357,"ni":67737,"h":"c4a389c2 024ad618 5aa04b60 85749511 cf14beb2"}
+{"at":"1,-1 only-roads road:grass","n":1,"nv":9239,"ni":25851,"h":"06fb8be5 2090d538 a53d4468 2b935fbb 8a178380"}
+{"at":"1,-1 only-walks corridor","n":1,"nv":43357,"ni":68436,"h":"bee501be 024ad618 5aa04b60 85749511 ca0bcd14"}
 {"at":"1,-1 only-walks walks","n":1,"nv":2280,"ni":0,"h":"c220f715 9e1b2b8d 8d14908d fc7c8115 8e53a420"}
 {"at":"2,-1 only-roads ground:occluder:road","n":2,"nv":264,"ni":672,"h":"48204e81 b3c40d45 5515e465 ddfdda11 dbcafb72"}
 {"at":"2,-1 only-roads markings","n":1,"nv":52,"ni":78,"h":"77d86048 8e3a0a85 c8cddfee 0daf3a95 42501077"}
@@ -92,7 +92,7 @@
 {"at":"-2,0 only-roads road:asphalt","n":1,"nv":997,"ni":2733,"h":"aad5c1ad 9fc5bd98 575dba57 68dd59f2 59c5119d"}
 {"at":"-2,0 only-roads road:cobblestone","n":1,"nv":111,"ni":291,"h":"10189a75 3e0f1fb8 e375acc2 28349722 e75774a2"}
 {"at":"-2,0 only-roads road:grass","n":1,"nv":316,"ni":474,"h":"0efaba23 9cf9ba05 14e9db75 5851d435 66770b05"}
-{"at":"-2,0 only-walks corridor","n":1,"nv":4179,"ni":7740,"h":"7da5129e 81c9a978 14bcad97 8dd87a3b b4aa059b"}
+{"at":"-2,0 only-walks corridor","n":1,"nv":4179,"ni":8013,"h":"175a42b3 81c9a978 14bcad97 8dd87a3b ed30e9b5"}
 {"at":"-2,0 only-walks walks","n":1,"nv":2888,"ni":0,"h":"804655fd c91843a5 8565cbbd 6b241d55 8e53a420"}
 {"at":"-1,0 only-roads flatroad:asphalt","n":1,"nv":636,"ni":954,"h":"fb35ddd5 aaf1a605 ddfd9205 6de6e4c5 9abff8fe"}
 {"at":"-1,0 only-roads ground:occluder:drop","n":3,"nv":22797,"ni":22797,"h":"857f0065 e82dbb18 77568005 ae1354ec 81790ff0"}
@@ -102,8 +102,8 @@
 {"at":"-1,0 only-roads retaining","n":1,"nv":896,"ni":1344,"h":"0f95c197 c96cdc5d 7f2413b5 7cb17005 7fc30d41"}
 {"at":"-1,0 only-roads road:asphalt","n":1,"nv":1485,"ni":3369,"h":"7c9027da 78fa6f18 9d0bc838 845c478f c9960d8a"}
 {"at":"-1,0 only-roads road:cobblestone","n":1,"nv":62,"ni":156,"h":"2a6c7403 e12af9e5 22b44eae cb1c9c25 c5393874"}
-{"at":"-1,0 only-roads road:grass","n":1,"nv":5273,"ni":10377,"h":"a2c4d16c f731ca58 f975344f 12bd59cc 79b802a3"}
-{"at":"-1,0 only-walks corridor","n":1,"nv":10998,"ni":17007,"h":"13ca8f03 9216ee65 094e5d73 a84005d7 458d6dca"}
+{"at":"-1,0 only-roads road:grass","n":1,"nv":5543,"ni":15153,"h":"9805e402 3f9c9c38 23771dde fe42463e 51eeca3b"}
+{"at":"-1,0 only-walks corridor","n":1,"nv":10998,"ni":17283,"h":"df1b3f32 9216ee65 094e5d73 a84005d7 3d7bb632"}
 {"at":"-1,0 only-walks walks","n":1,"nv":2316,"ni":0,"h":"338b2a8f a46a9471 a80fb97d 0100508d 8e53a420"}
 {"at":"0,0 only-roads flatroad:asphalt","n":1,"nv":1908,"ni":2862,"h":"197190c5 622d9685 59ecba85 440172c5 8dbefaba"}
 {"at":"0,0 only-roads ground:occluder:drop","n":3,"nv":62019,"ni":62019,"h":"e6ccf6b7 ab962a78 3e594f85 4bc5e66c c847c270"}
@@ -112,8 +112,8 @@
 {"at":"0,0 only-roads markings","n":1,"nv":5420,"ni":8130,"h":"8801e2be 7cbb7b05 6d0670b5 ac452535 325033b3"}
 {"at":"0,0 only-roads retaining","n":1,"nv":8480,"ni":12720,"h":"724b8e32 e803a71d 29e8fb71 5392d445 e0c0b4a5"}
 {"at":"0,0 only-roads road:asphalt","n":1,"nv":2171,"ni":4896,"h":"cbb879c4 9e2956f8 2257bd6f e1d3273c aa57b0d8"}
-{"at":"0,0 only-roads road:grass","n":1,"nv":14715,"ni":26061,"h":"5821704b 0e3c46f8 bd37805a 324a4bd1 ee0fe87a"}
-{"at":"0,0 only-walks corridor","n":1,"nv":22254,"ni":35067,"h":"61bf4497 df964ee5 1d457e65 dfeb752c ab7a2fae"}
+{"at":"0,0 only-roads road:grass","n":1,"nv":15088,"ni":40215,"h":"2e96dfda 9a596ec5 a380a72d 279eb0e1 f143a739"}
+{"at":"0,0 only-walks corridor","n":1,"nv":22254,"ni":35091,"h":"4e892add df964ee5 1d457e65 dfeb752c 292fc593"}
 {"at":"0,0 only-walks ground:occluder:lidtop","n":3,"nv":12294,"ni":29502,"h":"c949fe9a 768ddd65 5d35c1b6 025b2951 a735a0cf"}
 {"at":"0,0 only-walks lidtop:asphalt","n":1,"nv":4098,"ni":9834,"h":"48dae3b6 75961da5 0f2a84f2 8beac6b9 5a81c052"}
 {"at":"0,0 only-walks walks","n":1,"nv":2992,"ni":624,"h":"6a359f8a d4e46425 817d87a5 65e958a5 3db357e0"}
@@ -124,7 +124,7 @@
 {"at":"1,0 only-roads markings","n":1,"nv":108,"ni":162,"h":"6f58442a 9decc705 7de0ebca 239f1c65 67f67977"}
 {"at":"1,0 only-roads retaining","n":1,"nv":32,"ni":48,"h":"21f66329 90e4242d 891c63ae c8423dc5 a84c6bfd"}
 {"at":"1,0 only-roads road:asphalt","n":1,"nv":212,"ni":507,"h":"e7eb083f 0c500085 8d020070 df26eab5 99089106"}
-{"at":"1,0 only-roads road:grass","n":1,"nv":371,"ni":618,"h":"15acda5e 03515778 5ce1b447 99f2d5d5 2a2bfa02"}
+{"at":"1,0 only-roads road:grass","n":1,"nv":398,"ni":807,"h":"fecce644 56d424e5 af43f002 ce53497e 591dbea2"}
 {"at":"1,0 only-walks corridor","n":1,"nv":1033,"ni":2253,"h":"0b49b526 ddf4b358 96ece37b 225648d8 a1bd3d09"}
 {"at":"1,0 only-walks walks","n":1,"nv":128,"ni":0,"h":"622b699e 89ff478d 5b60b0dd be3dfec5 8e53a420"}
 {"at":"2,0 only-roads ground:occluder:road","n":1,"nv":454,"ni":1230,"h":"17c1c8a8 2a07c165 e38ad2ad 9f6005b5 030a0a69"}
@@ -139,8 +139,8 @@
 {"at":"0,1 only-roads markings","n":1,"nv":3508,"ni":5262,"h":"eb761c95 edf13285 9625f0f7 27193415 e071da6b"}
 {"at":"0,1 only-roads retaining","n":1,"nv":6652,"ni":9978,"h":"d18e519f f185e105 13f4177b 8f3937a5 be1bd237"}
 {"at":"0,1 only-roads road:asphalt","n":1,"nv":953,"ni":2472,"h":"8e412808 03c91858 9deb7d50 7498b22a ee6a16e2"}
-{"at":"0,1 only-roads road:grass","n":1,"nv":17871,"ni":33501,"h":"716a0a6e 328409b8 73582185 36016fcb ebac785c"}
-{"at":"0,1 only-walks corridor","n":1,"nv":21352,"ni":35883,"h":"a2165462 586be745 187c341e dc05f36f a965314b"}
+{"at":"0,1 only-roads road:grass","n":1,"nv":20760,"ni":55635,"h":"5b4ab503 5fa58c45 3027f129 8010eef9 50aa61c4"}
+{"at":"0,1 only-walks corridor","n":1,"nv":21352,"ni":35958,"h":"e164b58f 586be745 187c341e dc05f36f 584f72aa"}
 {"at":"0,1 only-walks walks","n":1,"nv":1984,"ni":12,"h":"eeec4925 07c96ffd 2014765d 6be1d945 8636ec20"}
 {"at":"1,1 only-roads flatroad:asphalt","n":1,"nv":456,"ni":684,"h":"151f5c6a 2e260145 04a24945 32043fc5 deaa72bc"}
 {"at":"1,1 only-roads ground:occluder:drop","n":3,"nv":23157,"ni":23157,"h":"bddac8dc 761ff498 ac101205 b00b9eec e514b621"}
@@ -150,7 +150,7 @@
 {"at":"1,1 only-roads retaining","n":1,"nv":1280,"ni":1920,"h":"cdd15f83 5b9d927d 3c33568a 0b7fad65 fcb3ac65"}
 {"at":"1,1 only-roads road:asphalt","n":1,"nv":2066,"ni":4806,"h":"4bbdf5f1 7da15ca5 e005d494 24a8d005 22ff1127"}
 {"at":"1,1 only-roads road:cobblestone","n":1,"nv":124,"ni":330,"h":"20618917 95b1c605 fe00ae0f 9666699d 4eb48db2"}
-{"at":"1,1 only-roads road:grass","n":1,"nv":5234,"ni":9273,"h":"0b7ede10 2bc316a5 7992e292 7487c06a 306fed68"}
+{"at":"1,1 only-roads road:grass","n":1,"nv":5704,"ni":15612,"h":"162b916f a410b945 11108059 0838dd01 a0eb0bb5"}
 {"at":"1,1 only-walks corridor","n":1,"nv":17833,"ni":29832,"h":"a153d90f 6f37d958 ebfb1311 363c3c29 7f859f33"}
 {"at":"1,1 only-walks walks","n":1,"nv":2812,"ni":0,"h":"f8bb7a2c 330a05e5 837ae022 9940926d 8e53a420"}
 {"at":"1,2 only-roads flatroad:asphalt","n":1,"nv":2672,"ni":4008,"h":"f92257d1 fb8876c5 1ce366c5 661cd9c5 465c756c"}
@@ -160,6 +160,6 @@
 {"at":"1,2 only-roads markings","n":1,"nv":1660,"ni":2490,"h":"f5d6e28a 4d716605 8c6e3345 0c2a09f5 1f2162b7"}
 {"at":"1,2 only-roads retaining","n":1,"nv":2364,"ni":3546,"h":"ac62944b eda9362d 2b750767 061c7045 7754cf97"}
 {"at":"1,2 only-roads road:asphalt","n":1,"nv":1935,"ni":3948,"h":"8797be9c 29046db8 924ec678 56f5da57 2a69e081"}
-{"at":"1,2 only-roads road:grass","n":1,"nv":10034,"ni":17103,"h":"d99cd5a6 f4d6eaa5 5c1a52b1 db103486 380e9fb3"}
-{"at":"1,2 only-walks corridor","n":1,"nv":27188,"ni":42378,"h":"0d0a35c3 22536a85 adfabff6 fd2384a5 205b50be"}
+{"at":"1,2 only-roads road:grass","n":1,"nv":11394,"ni":29766,"h":"03b14272 d81255a5 b0c22edd acb8fbba 4bd3d795"}
+{"at":"1,2 only-walks corridor","n":1,"nv":27188,"ni":42921,"h":"ec7799df 22536a85 adfabff6 fd2384a5 21688193"}
 {"at":"1,2 only-walks walks","n":1,"nv":1052,"ni":0,"h":"eb681295 72da8ef5 ceaeda11 032bc52d 8e53a420"}
