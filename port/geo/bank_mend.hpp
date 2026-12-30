@@ -101,6 +101,12 @@ TUNE(double, BEHIND, 3.0);
 struct Piece { double p[4][2], lo, hi; };
 inline void cutBehind(TileBuild& T, const std::vector<Piece>& pieces, Terrain& ground) {
   const auto buried = [&](const std::vector<double>& P, const std::vector<uint32_t>& q) { double x = 0, y = 0, z = 0; for (uint32_t v : q) { x += P[v * 3]; y += P[v * 3 + 1]; z += P[v * 3 + 2]; } const double n = (double)q.size(); return ground.heightAt(x / n, z / n) - y / n > STEP_MOST; };
+  // a way's own width is never cut: only the paving beside it (two foot paths low between walls had gone, San Francisco -6250,39)
+  struct Seg { double ax, az, bx, bz, half; }; std::vector<Seg> ways; std::unordered_map<int64_t, std::vector<int>> wayAt; constexpr double WC = 8;
+  for (const PackedEdge* e : T.aroundEdges) { if (e->tunnel || e->bridge || e->width <= 0) continue; for (size_t i = 2; i + 1 < e->points.size(); i += 2) ways.push_back({e->points[i - 2], e->points[i - 1], e->points[i], e->points[i + 1], e->width / 2}); }
+  if (!pieces.empty()) for (int k = 0; k < (int)ways.size(); k++) { const Seg& w = ways[k]; for (double x = std::floor((std::min(w.ax, w.bx) - w.half) / WC); x <= std::floor((std::max(w.ax, w.bx) + w.half) / WC); x++) for (double z = std::floor((std::min(w.az, w.bz) - w.half) / WC); z <= std::floor((std::max(w.az, w.bz) + w.half) / WC); z++) wayAt[cellOf((x + .5) * WC, (z + .5) * WC, WC)].push_back(k); }
+  const auto onWay = [&](const std::vector<double>& P, const std::vector<uint32_t>& q) { double x = 0, z = 0; for (uint32_t v : q) { x += P[v * 3] / (double)q.size(); z += P[v * 3 + 2] / (double)q.size(); } const auto it = wayAt.find(cellOf(x, z, WC)); if (it == wayAt.end()) return false;
+    for (int k : it->second) { const Seg& w = ways[k]; const double ex = w.bx - w.ax, ez = w.bz - w.az, u = std::clamp(((x - w.ax) * ex + (z - w.az) * ez) / std::max(1e-9, ex * ex + ez * ez), 0., 1.); if (std::hypot(x - w.ax - ex * u, z - w.az - ez * u) <= w.half) return true; } return false; };
   if (pieces.empty()) return; constexpr double C = 4; std::unordered_map<int64_t, std::vector<int>> at;
   for (int k = 0; k < (int)pieces.size(); k++) { double b[4] = {1e18, 1e18, -1e18, -1e18}; for (const auto& q : pieces[k].p) { b[0] = std::min(b[0], q[0]); b[1] = std::min(b[1], q[1]); b[2] = std::max(b[2], q[0]); b[3] = std::max(b[3], q[1]); } for (double x = std::floor(b[0] / C) * C; x <= b[2]; x += C) for (double z = std::floor(b[1] / C) * C; z <= b[3]; z += C) at[cellOf(x + C / 2, z + C / 2, C)].push_back(k); }
   using Poly = std::vector<uint32_t>;
@@ -111,7 +117,7 @@ inline void cutBehind(TileBuild& T, const std::vector<Piece>& pieces, Terrain& g
       for (int k : near) { const Piece& w = pieces[k]; if (y > (w.lo + w.hi) / 2) continue; double turn = 0; for (int q = 0; q < 4; q++) { const auto &a = w.p[q], &c = w.p[(q + 1) % 4]; turn += a[0] * c[1] - a[1] * c[0]; } std::vector<Poly> rest;
         for (Poly& poly : left) { std::vector<Poly> outside; Poly in = poly; for (int q = 0; q < 4 && in.size() > 2; q++) { const auto &a = w.p[q], &c = w.p[(q + 1) % 4]; const auto side = [&](uint32_t v) { const double d = (c[0] - a[0]) * (P[v * 3 + 2] - a[1]) - (c[1] - a[1]) * (P[v * 3] - a[0]); return turn > 0 ? d : -d; };
             Poly i, o; for (size_t n = 0; n < in.size(); n++) { const uint32_t v = in[n], u = in[(n + 1) % in.size()]; const double dv = side(v), du = side(u); (dv >= 0 ? i : o).push_back(v); if ((dv >= 0) != (du >= 0)) { const uint32_t c2 = mix(v, u, dv / (dv - du)); i.push_back(c2); o.push_back(c2); } } if (o.size() > 2) outside.push_back(o); in = i; }
-          if (in.size() > 2 && buried(P, in)) { cut = true; rest.insert(rest.end(), outside.begin(), outside.end()); } else rest.push_back(poly); }
+          if (in.size() > 2 && buried(P, in) && !onWay(P, in)) { cut = true; rest.insert(rest.end(), outside.begin(), outside.end()); } else rest.push_back(poly); }
         left = std::move(rest); }
       any |= cut; for (const Poly& q : left) for (size_t n = 1; n + 1 < q.size(); n++) out.insert(out.end(), {q[0], q[n], q[n + 1]}); }
     if (any) m.indices = std::move(out);
