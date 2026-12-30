@@ -1161,3 +1161,6 @@ statues/monument-aux-fusilles-de-la-cascade-du-bois-de-boulogne	opus-helper	2026
 statues/l-ombre-488640-23228	opus-helper	2026-12-30	skip	already drawn: la-grande-ombre-l-ombre stands at the very same point (one work twice)
 statues/aristide-briand	opus-helper	2026-12-30	skip	replaced by briand-mur and briand-panneau (this model was melted)
 paris louvrePalace: second name "PAVILLON SULLY", Cour Carree side	opus-helper	2026-12-30	skip	the owner decided on 30 December 2026 to leave it off
+statues/raoul-follereau	sonnet-helper	2026-12-30	skip	pictured from three sides: stands inside the round shrubs, only the cone on its head shows; the model is 2.6 x 1.0 x 1.0 m, not judged; clear the shrubs first
+statues/aux-victimes-du-devoir-de-la-garde-republicaine	sonnet-helper	2026-12-30	skip	pictured from three sides: upright, but the model is a slab 3 m high, 2 m wide and 9 m long (depth invented from one photo) that runs into the chapels; the stand-in gen-n13250737756 stays
+statues/concorde-generic-cities	sonnet-helper	2026-12-30	done	seven stand-ins removed (gen-w54194601 -602 -607 -609 -591, gen-w54191271 -274): each drawn inside its concorde-city pavilion; generic-statues.py now skips them

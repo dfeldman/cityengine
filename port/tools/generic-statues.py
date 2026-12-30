@@ -256,6 +256,26 @@ for r in sorted(Fn,key=lambda r:h(r['id'])):
     elif k=='trough': S(0,1.25,(.36,.3),(.3,.26),zz=-D/2-.12); S(1.25,.16,(.42,.36),(.1,.1),zz=-D/2-.12); p+=[dict(kind='arc',**{'from':[0,.98,r2(-D/2+.05)],'to':[0,r2(Y-.1),r2(-D/2+.36)]},rise=.02,r=.02)]
     else: q['parts']=[dict(st(.13,(W,D),**o_),at=[0,0,0],colour='#7d7b77')]; e=max(1,min(3,int(m/1.6))); g=m/(e+.6); p+=[dict(kind='jet',at=[r2((a-(e-1)/2)*g),.05,r2((b_-(e-1)/2)*g)],height=r2(min(2.6,.6+m*.12)*(1+.35*((a+b_)%2))),r=.035) for a in range(e) for b_ in range(e)]; p.append(dict(kind='pool',at=[0,.06,0],w=r2(W-.3),d=r2(D-.3),sides=n or 4))
     q['lat'],q['lon']=ll(r,x,z); out[reg].append(q); wat[reg].append(dict(lat=q['lat'],lon=q['lon'],bearing=b,pieces=p)); used['f-'+k].append((r['x'],r['z'],r['city'],'')); FK[reg[:5],k]+=1; places.append((q['id'],'fountain-'+k,q['lat'],q['lon'],b,r['name'],False))
+# ---- works a landmark already carries: an attached statue has no lat/lon of its own, so the list of models misses it (statues.hpp attachPlace; the Concorde's cities)
+words=lambda s:set(re.findall(r'[a-z0-9]{3,}',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode()))-{'generic','statue','monument','fontaine','les','des','aux','the'}
+def attached():
+    A=[]
+    for reg in('paris','san-francisco'):
+        L='../public/landmarks/'+reg; host={}
+        for f in[L+'.json']+sorted(glob.glob(L+'/*.json')):
+            j=json.load(open(f))
+            for l in(j if isinstance(j,list) else j.get('landmarks',[])):
+                if 'lat' in l: host.setdefault(l.get('name'),l)
+        for f in glob.glob(L+'-statues.json')+glob.glob(L+'-statues-img2glb.json'):
+            for r in json.load(open(f)):
+                a=r.get('attach'); o=a and host.get(a['to'])
+                if not o or r.get('lat'): continue
+                t=math.radians(o.get('rotateDeg',0)); d=o.get('offset',[0,0,0]); x,_,z=a['at']
+                A.append((o['lat']+(z*math.cos(t)-x*math.sin(t)+d[2])/K,o['lon']+(x*math.cos(t)+z*math.sin(t)+d[0])/(K*math.cos(math.radians(o['lat']))),words(r.get('name',''))))
+    return A
+ATT=attached()
+covered=lambda q:any(math.hypot((a-q['lat'])*K,(b-q['lon'])*K*math.cos(math.radians(a)))<5 and words(q['name'])&w for a,b,w in ATT)     # near and the same name
+for g in out: out[g]=[q for q in out[g] if not covered(q)]     # dropped here, after the choosing, so that no other place changes its piece
 for g in out: json.dump(out[g],open(f'../public/landmarks/{g}-statues-generic.json','w'),ensure_ascii=False,separators=(',',':')); json.dump(wat[g],open(f'../public/landmarks/{g}-fountains-generic.json','w'),ensure_ascii=False,separators=(',',':'))
 json.dump(places,open(P+'places.json','w'),ensure_ascii=False); ownlist()
 print('baked stand-ins',dict(bakedN),'| rows without model, by what stands there:',collections.Counter((r['city'][:5],'stand-in' if r['drawn'] else 'nothing') for r in R)); print(dict(why)); print('pieces',dict(use)); print('fountains mapped',collections.Counter(r['city'][:5] for r in Fo),'small/drinking',sum(r['small'] for r in Fo),'with model',sum(bool(r['model']) for r in Fo),'by size',dict(table)); print(dict(FK),dict(fw))

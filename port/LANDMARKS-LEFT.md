@@ -10,7 +10,7 @@ None.
 
 Far stand-ins on the skyline that draw nothing: none.
 
-Statues placed in the main checkout with nothing within 15 m here (models, no code; a fountain among them may be drawn by its builder): Raoul Follereau 48.87634,2.36400. Left out on purpose: 11 more (landmarks-claims.tsv, `statues/...`).
+Statues placed in the main checkout with nothing within 15 m here (models, no code; a fountain among them may be drawn by its builder): none. Left out on purpose: 12 more (landmarks-claims.tsv, `statues/...`).
 
 ## san-francisco: placed
 
