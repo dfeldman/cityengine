@@ -7,7 +7,7 @@ Goal (owner): the cars looked fake because they were all spotless. About 15 % cl
 - godot/src/cars_real.h: custom.w = tint + 4 x (1 Paris + 2 x wear 0..63 + 128 looked after) + phase. Corners of the body that are no wheel's now carry in UV2 the ends and axles, in COLOR.a the wheel's radius (for spray, rust, bumper corners).
 - Parked = nobody in it (no driver): only those get droppings.
 ## Pictures
-bash-free: `python3 build/live/notes/cars-sheet.py OUT CITY "LL LL" GP_TIME=day [PAIR=1] [BENCH=1]` finds parked cars by the log (GP_CARLOG=1 prints PARKED x z heading body wear), picks one shabby, two dirty, two ordinary, one van; cameras are kept in build/live/cars-cams-CITY.json (delete for new ones). PAIR also takes them with the switch off.
+Pictures of parked cars: start the game with GP_CARLOG=1, which prints `PARKED x z heading body wear`, and photograph those places with `ml1-live.py shot`.
 San Francisco has parked cars ONLY on lots (no kerb bays): 37.8046,-122.4330. Paris: 48.8312,2.3854, 48.8800,2.3399.
 ## Seen (rented machine, small pictures)
 Before and after, same cameras, day: a lot in San Francisco, two streets in Paris. Dusk (Paris) and later rounds: after only. Side, front three-quarter, rear.

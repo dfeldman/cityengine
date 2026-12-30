@@ -11,6 +11,10 @@ What is being worked on, and what is half done. One entry for each project. **Up
   in `~/CityRide`, game-1230-1312, no longer starts.
 - **Next**: `todo/REPOSITORY.md`.
 
+## Pier 14, San Francisco
+- **Updated**: 30 December 2026. **State**: paused; rideable in the simulation, on the branch `pier14-walk`, not merged.
+- **Next**: `todo/PIER-14.md`.
+
 ## The new bake
 - **Updated**: 30 December 2026, from its own status page, `plans/bake-refactor/STATUS.md`. **State**: both cities, and the shared pictures, textures, shaders and sounds, are baked with it and in use.
 - **Half done**: after the rename most steps will run again on the next bake (not started; compare its result with the maps in use before `use`). Until then `bake compare` shows `profile.json` and `stamp.json` of the cities as different: their paths were put right by hand. Packs are not baked with it yet. `statues-webp` waits for its corrected models. `runtime/data/cities/paris-centre` has a ground fix at the Orangerie that no bake has yet.

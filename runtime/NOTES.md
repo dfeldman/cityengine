@@ -1,6 +1,6 @@
 # Notes that outlive the to-do list
 **Open work: RUNTIME-LEFT.md, the only list.** What was written here until 29 December 2026: `git show 4080c264:runtime/NOTES.md`.
-The bake: BAKE-CHOICES.md, on hold. Notes per subject: build/live/notes/*.md (on the Mac, not in git).
+The bake: BAKE-CHOICES.md, on hold. Notes per subject: local/helper-notes-2026-12.md (one file, on the Mac, not in git).
 
 ## Checks by subject
 - Hills: `tests/hills_check.cpp` (layers, cars); `free_rider_test hills san-francisco` (rider, camera).

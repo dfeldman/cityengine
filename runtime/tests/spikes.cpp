@@ -1,5 +1,5 @@
 // spikes — bare ground standing on end in the open, and road surface dropped with nothing over the hole; whole cities, by cause.
-//   tools/ml1.sh build spikes ; tools/ml1.sh run 'ENGINE_REPO=/scratch/ce bin/spikes CITY [lat,lon,radius | @x,z,radius …]'   (EVERY=k PART=i as in wall_poke; DUMP=1 each triangle; build/live/notes/spikes-scan.sh TAG adds up the parts)
+//   tools/ml1.sh build spikes ; tools/ml1.sh run 'ENGINE_REPO=/scratch/ce bin/spikes CITY [lat,lon,radius | @x,z,radius …]'   (EVERY=k PART=i as in wall_poke; DUMP=1 each triangle; tools/scan.sh spikes TAG adds up the parts)
 // A spike: a triangle of the tile's ground steeper than 70 degrees and over 1 m high with no wall, house or other upright thing within .5 m before its face.
 #include <cstdio>
 #include <cstdlib>

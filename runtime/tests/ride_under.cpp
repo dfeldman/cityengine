@@ -1,7 +1,7 @@
 // ride_under — the ride line of every street and path of a city against what is drawn: how many metres of it lie under the ground, and how many hang over it.
 //   bin/ride_under CITY OUT.tsv [lat,lon,half …]    without a place: the city; PART=i/n one strip of it. BEFORE=1 without bank_close.hpp, NOLOW=1 without grade.hpp's open cuts. Every 2 m of every edge:
 //   the wheel's height (free_world.hpp ground()) against the drawn ground, road, pavement over it (UNDER: by more than .3 m, not in a tunnel) and against anything drawn below it (FLOAT: by more than .3 m; on bridges FLOATB, whose decks may be a landmark's own)
-//   LID: another street's paving 2.4 m or more over a wheel that stands on the ground: a true underpass, not counted. SIDE: the same UNDER 2.2 m right and left of the middle, where he rides; beside the line, where a car is parked and where a walker goes (P, W): Terrain::heightAt, which they stand on, against the same. build/live/notes/ride_under.sh
+//   LID: another street's paving 2.4 m or more over a wheel that stands on the ground: a true underpass, not counted. SIDE: the same UNDER 2.2 m right and left of the middle, where he rides; beside the line, where a car is parked and where a walker goes (P, W): Terrain::heightAt, which they stand on, against the same. tools/scan.sh under TAG
 #include <cstdio>
 #include <cstdlib>
 #include <set>

@@ -1,5 +1,5 @@
 // ground_scan — how many bad places the ground of a whole city has, counted from the drawn layers: streets with no road drawn, the bare ground over a road, paved areas and paths under water, steps in sand, water standing in sand.
-//   tools/ml1.sh build ground_scan ; tools/ml1.sh run 'ENGINE_REPO=/scratch/ce EVERY=20 PART=3 bin/ground_scan san-francisco'   (lines "SUM kind number"; build/live/notes/ground-scan.sh adds twenty parts)
+//   tools/ml1.sh build ground_scan ; tools/ml1.sh run 'ENGINE_REPO=/scratch/ce EVERY=20 PART=3 bin/ground_scan san-francisco'   (lines "SUM kind number"; tools/scan.sh ground TAG adds up the parts)
 #include <cstdio>
 #include <cstdlib>
 #include <set>

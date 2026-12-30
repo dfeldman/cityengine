@@ -41,7 +41,7 @@ RULE: a room's light by tr_room() / tr_sheet(), to the screen by tr_window() (or
 Check: python3 tools/check-rooms.py (reads the shaders, a second; run it after adding a room kind). In the game: TR_ROOM_DEBUG = 1 paints all that goes through the glass magenta (never looked at).
 Paths moved to it: facade-material (painted panes, photographed shops, halls, flats, offices, paper on the pane, open entrances), signs-port modes 13 and 16 (goods and clutter in the window), glass.gdshaderinc (rooms, lobby, entrance lamp), landmark-surface, cartoon-material. Vehicles keep tr_pane.
 Variety: SHOP_LIT_MIN/MAX 0.35 to 1.6 (was 0.65 to 1.15).
-Pictures: build/live/notes/rooms-shots.sh TAG [times] [cities]; numbers: rooms-measure.py before after.
+Pictures: `bakery/workshop/rooms/rooms-shots.sh TAG [times] [cities]`; numbers: `rooms-measure.py TAG…` beside it.
 Room / wall beside it, before -> after (linear): noon Valencia St (sunny) 1.19 -> 0.19, Chinatown (shade) 4.12 -> 0.31, Paris 2.33 -> 0.20, 1.50 -> 0.14, 0.54 -> 0.11; dusk Valencia 2.09 -> 1.13, Chinatown 0.74 -> 0.52, Paris 0.30 -> 0.20, 3.39 -> 2.07; night unchanged within a tenth. Dusk has its own lamp level (TR_ROOM_DUSK).
 Bakes: glsl430 and glsl300es, 646 variants: only 2 failed that are real, both rain.gdshaderinc (another helper's edit in progress). --phone=low, noon, Chinatown: 0.42.
 Sheet build/live/rooms.jpg: rows SF downtown, Valencia, Chinatown, Paris x 2; columns noon, dusk, night, each before | after.

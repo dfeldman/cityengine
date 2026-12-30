@@ -3,7 +3,7 @@ The only list of open runtime work. The bake is redone after this page is empty 
 Inside a group the worst for a rider on a trainer comes first. Size S (an hour or two), M (one helper), L (several).
 **[?]** = not checked: the source says it is open, nobody has looked again since. No mark: seen in the code, or in a later note or commit, on 29 December.
 Left out, neither checked nor listed: small "look at it once" notes and matters of taste (car wear, chain-link wire, pots at night, single props and statues); they are in the old TODO and in notes/.
-**[O]** = needs the owner. Sources: T = the old TODO.md (`git show 4080c264:runtime/NOTES.md`), D = DREGS, OL = OWNER-LIST, CK = CHECKLIST, CM = CITY-MODULES-LEFT, SF = SURFACES, P = PARITY, LN = LOOK-NOTES, SO = SOUND, SH = engine/shaders/README. `notes/x` = build/live/notes/x.md (on the Mac, not in git).
+**[O]** = needs the owner. Sources: T = the old TODO.md (`git show 4080c264:runtime/NOTES.md`), D = DREGS, OL = OWNER-LIST, CK = CHECKLIST, CM = CITY-MODULES-LEFT, SF = SURFACES, P = PARITY, LN = LOOK-NOTES, SO = SOUND, SH = engine/shaders/README. `notes/x` = local/helper-notes-2026-12.md, section x.md (on the Mac, not in git).
 
 ## Ten to do first
 1. DONE 29 December, headless: six rides of 30 minutes (seeds 3, 11, 27 in both cities, mobile quality), 47 km, all PASS, longest stop 5 s, no wall or car contact. San Francisco seed 27 arrived once where the others arrived nine times: not looked into. Not covered: free riding by hand, what one sees.

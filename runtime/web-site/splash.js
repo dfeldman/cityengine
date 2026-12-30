@@ -1,4 +1,4 @@
-// the splash page (index.html). Made by build/live/notes/splash-make.py from the old src/splash.ts
+// the splash page (index.html). Came from the old src/splash.ts; edit it here
 import { CITIES } from "./cities.js";
 const STATS = { "paris-centre": { "name": "Central Paris", "roadKm": 3419, "pathKm": 5689, "buildings": 219669, "landmarks": 2083, "baked": "2026-12-04" }, "san-francisco": { "name": "San Francisco", "roadKm": 1535, "pathKm": 1655, "buildings": 111645, "landmarks": 1603, "baked": "2026-11-16" } };
 const TRAILER_URL = "trailer.mp4";
