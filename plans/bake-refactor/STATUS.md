@@ -21,7 +21,8 @@ Kept up to date after every commit of weight. The plan: PLAN.md. How the old bak
 ## Old or new, chosen by the owner from side-by-side sheets, 29 December 2026
 - New: the 24 statues whose picture differs (the old ones have shade baked in as spots), litter tags, truck sides, kiosk covers.
 - Old: the 9 statues that were trimmed by hand or made anew (Mercure, duc d'Orléans, Bordeaux, Chèvre et Enfants, Rhinocéros, Pierre de Wissant ...): the step `statues-webp` must take the corrected models as its input before it is used. Posters stay old until their fonts agree.
-- Seen on the sheets, wrong in old and new alike: Luís de Camões is in shreds; Ronsard has a loose shard at its foot.
+- San Francisco, 33 statues: 30 get their own colours, three (The Ball Player, The Doughboy, Dancing Sprites) the material bronze. To do together with putting `statues-webp` in use: take `shader` out of the 30 in public/landmarks/san-francisco-statues.json, set it to `bronze` in the three. (Agreed by the owner.)
+- Broken statues: docs/landmarks/STATUES-TODO.md.
 - Shop interiors, as rendered, stay made assets.
 
 ## What stays in a checkout after the binaries (198 MB)
