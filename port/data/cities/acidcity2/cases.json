@@ -1,0 +1,222 @@
+{
+ "_": "Made by tools/acid/make2.py. x east, z north, metres; view: what shoot.py takes; see: what must be seen. All of them in one go: tools/acid/cases.py",
+ "cases": [
+  {
+   "case": "1",
+   "x": -138,
+   "z": 178,
+   "view": "x=-138 z=178 bearing=90 dist=30 up=9 aim=-1",
+   "see": "two paths parting, both paved over their full 3 m; between them a hollow 4 m deep with a wall on each side; beyond the outer (south) path a drop of 6 m; no grass across a path"
+  },
+  {
+   "case": "1-out",
+   "x": -140,
+   "z": 170,
+   "view": "x=-140 z=170 bearing=215 dist=26 up=9 aim=-2",
+   "see": "the same from below, outside: a nearly upright wall under the outer path"
+  },
+  {
+   "case": "1-bank",
+   "x": -92.0,
+   "z": 174,
+   "view": "x=-92 z=174 bearing=200 dist=24 up=5 aim=-1",
+   "see": "one paved path of 3 m on a bank, a drop of 4 m on both sides"
+  },
+  {
+   "case": "2",
+   "x": -225,
+   "z": 207,
+   "view": "x=-225 z=207 bearing=180 dist=34 up=6 aim=5",
+   "see": "one straight wall 13 m high with a coping; the pavement ends at its foot; no teeth, no ragged stone. Twice: as San Francisco, and with --look=paris (limestone)"
+  },
+  {
+   "case": "3",
+   "x": 245,
+   "z": 200,
+   "view": "x=245 z=200 bearing=90 dist=26 up=3 aim=1.5",
+   "see": "the way into the tunnel is open: no painted wall across it"
+  },
+  {
+   "case": "3-inside",
+   "x": 235,
+   "z": 200,
+   "view": "x=235 z=200 bearing=90 dist=9 up=1.5 aim=1.2",
+   "see": "the tube is open and lit, no slab"
+  },
+  {
+   "case": "3-plain",
+   "x": 95,
+   "z": 200,
+   "view": "x=95 z=200 bearing=270 dist=26 up=3 aim=1.5",
+   "see": "the other mouth, without the painted one: open"
+  },
+  {
+   "case": "4",
+   "x": -85,
+   "z": 228,
+   "view": "x=-85 z=228 bearing=180 dist=70 up=14 aim=5",
+   "see": "both houses stand at the street's level, their east halves over the pit; not sunk to the eaves"
+  },
+  {
+   "case": "4-pit",
+   "x": -45,
+   "z": 242,
+   "view": "x=-45 z=242 bearing=90 dist=34 up=16 aim=2",
+   "see": "the pit of 8 m under their east halves: walls down to its floor, nothing in the air"
+  },
+  {
+   "case": "5",
+   "x": 245,
+   "z": 140,
+   "view": "x=245 z=140 bearing=90 dist=32 up=4 aim=1.5",
+   "see": "two tubes with one pier between them, both open"
+  },
+  {
+   "case": "5-inside",
+   "x": 235,
+   "z": 136,
+   "view": "x=235 z=136 bearing=90 dist=9 up=1.5 aim=1.5",
+   "see": "road in both tubes, no wall across, no ride line in the pier"
+  },
+  {
+   "case": "5-west",
+   "x": 95,
+   "z": 140,
+   "view": "x=95 z=140 bearing=270 dist=32 up=4 aim=1.5",
+   "see": "the same from the west"
+  },
+  {
+   "case": "6",
+   "x": 130,
+   "z": -140,
+   "view": "x=130 z=-140 bearing=0 dist=24 up=1.6 aim=5",
+   "see": "the underside of the bridge from the street below: whole, no black teeth, no road paint under it"
+  },
+  {
+   "case": "7-fork",
+   "x": 100,
+   "z": -140,
+   "view": "x=100 z=-140 bearing=90 dist=40 up=16 aim=7",
+   "see": "one road becomes two decks, the south one 0.8 m higher: no step, neither goes through the other"
+  },
+  {
+   "case": "7-merge",
+   "x": 20,
+   "z": -140,
+   "view": "x=20 z=-140 bearing=270 dist=40 up=16 aim=7",
+   "see": "the two become one again"
+  },
+  {
+   "case": "8",
+   "x": -20,
+   "z": -140,
+   "view": "x=-20 z=-140 bearing=60 dist=9 up=8 aim=6.8",
+   "see": "from the kerb of the raised road: wheels and feet on its surface"
+  },
+  {
+   "case": "8-far",
+   "x": -20,
+   "z": -140,
+   "view": "x=-20 z=-140 bearing=270 dist=180 up=20 aim=6",
+   "see": "the same from 180 m: no flicker of the road (take two pictures)"
+  },
+  {
+   "case": "9",
+   "x": -37,
+   "z": 149,
+   "view": "x=-37 z=149 bearing=200 dist=14 up=2.5 aim=3",
+   "see": "shop fronts behind the arches; no blank wall, no thin beams in the air"
+  },
+  {
+   "case": "9-walk",
+   "x": -37,
+   "z": 151.25,
+   "view": "x=-37 z=151.25 bearing=270 dist=12 up=1.7 aim=1.5",
+   "see": "under the arcade: a clear walk, shops on the left, posts on the right"
+  },
+  {
+   "case": "9-roofed",
+   "x": 15,
+   "z": 170,
+   "view": "x=15 z=170 bearing=180 dist=34 up=3 aim=1.5",
+   "see": "acidcity1's Nakamise: a covered street with shops"
+  },
+  {
+   "case": "10",
+   "x": -190,
+   "z": 53,
+   "view": "x=-190 z=53 bearing=290 dist=13 up=2.5 aim=1.2",
+   "see": "door and window of the bakery at the pavement, not sunk into the slope"
+  },
+  {
+   "case": "11",
+   "x": -200,
+   "z": 38,
+   "view": "x=-200 z=38 bearing=180 dist=26 up=6 aim=1.5",
+   "see": "a crossing on the slope: no kerb across the way"
+  },
+  {
+   "case": "12",
+   "x": -100,
+   "z": 104,
+   "view": "x=-100 z=104 bearing=180 dist=34 up=14 aim=-1",
+   "see": "the sunken yard is open; stand, acts and fence keep to its edge, nothing hangs over it"
+  },
+  {
+   "case": "13",
+   "x": -115,
+   "z": -68,
+   "view": "x=-115 z=-68 bearing=180 dist=110 up=40 aim=4",
+   "see": "one whole hall, once, not buried"
+  },
+  {
+   "case": "13-far",
+   "x": -15,
+   "z": -68,
+   "view": "x=-15 z=-68 bearing=80 dist=300 up=30 aim=5",
+   "see": "the same from afar, and while riding towards it"
+  },
+  {
+   "case": "14",
+   "x": -15,
+   "z": 95,
+   "view": "x=-15 z=95 bearing=180 dist=26 up=8 aim=0",
+   "see": "still water with a rim; no lanes of a swimming pool"
+  },
+  {
+   "case": "15-river",
+   "x": -136,
+   "z": -232,
+   "view": "x=-136 z=-232 bearing=0 dist=30 up=8 aim=-2",
+   "see": "a houseboat, afloat"
+  },
+  {
+   "case": "15-bay",
+   "x": 195,
+   "z": -245,
+   "view": "x=195 z=-245 bearing=0 dist=30 up=8 aim=-2",
+   "see": "a sailing boat, afloat"
+  },
+  {
+   "case": "15-canal",
+   "x": 54,
+   "z": -243,
+   "view": "x=54 z=-243 bearing=90 dist=24 up=8 aim=-2",
+   "see": "a Dutch barge, afloat"
+  },
+  {
+   "case": "16",
+   "x": 15,
+   "z": 219,
+   "view": "x=15 z=219 bearing=0 dist=38 up=5 aim=3",
+   "see": "two flat roofs on posts: bus station and petrol station, open under them"
+  },
+  {
+   "case": "17",
+   "x": 0,
+   "z": 0,
+   "view": "x=0 z=0 bearing=270 dist=25 up=4 aim=1.5",
+   "see": "start a ride WITHOUT GP_START_XZ (cases.py --start): it begins here, on Case Street"
+  }
+ ]
+}

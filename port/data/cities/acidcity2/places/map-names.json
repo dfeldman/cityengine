@@ -1,0 +1,157 @@
+{
+ "names": [
+  {
+   "name": "Case 1",
+   "kind": "district",
+   "at": [
+    45.001599,
+    -30.0017532
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 2",
+   "kind": "district",
+   "at": [
+    45.0018595,
+    -30.0028584
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 3",
+   "kind": "district",
+   "at": [
+    45.0017966,
+    -29.9968875
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 4",
+   "kind": "district",
+   "at": [
+    45.0020482,
+    -30.0010798
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 5",
+   "kind": "district",
+   "at": [
+    45.0012576,
+    -29.9968875
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 6",
+   "kind": "district",
+   "at": [
+    44.9987424,
+    -29.9983485
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 8",
+   "kind": "district",
+   "at": [
+    44.9987424,
+    -30.0002541
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 9",
+   "kind": "district",
+   "at": [
+    45.0013385,
+    -30.0004701
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 10",
+   "kind": "district",
+   "at": [
+    45.0004761,
+    -30.0024138
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 11",
+   "kind": "district",
+   "at": [
+    45.0003414,
+    -30.0025408
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 12",
+   "kind": "district",
+   "at": [
+    45.0009342,
+    -30.0012704
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 13",
+   "kind": "district",
+   "at": [
+    44.9993891,
+    -30.001461
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 14",
+   "kind": "district",
+   "at": [
+    45.0008534,
+    -30.0001906
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 16",
+   "kind": "district",
+   "at": [
+    45.0019673,
+    -29.9998094
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 17",
+   "kind": "district",
+   "at": [
+    45.0,
+    -30.0
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 7",
+   "kind": "district",
+   "at": [
+    44.9987424,
+    -29.9992378
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Case 15",
+   "kind": "district",
+   "at": [
+    44.9979159,
+    -30.0017278
+   ],
+   "rank": 6
+  }
+ ]
+}

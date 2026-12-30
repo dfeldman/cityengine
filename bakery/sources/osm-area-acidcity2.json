@@ -1,0 +1,18 @@
+{
+  "name": "osm-area-acidcity2",
+  "what": "An invented city in OpenStreetMap's format (tools/acid/make2.py).",
+  "maker": "cityengine",
+  "license": "ODbL-1.0",
+  "credit": "© OpenStreetMap contributors",
+  "url": "https://www.openstreetmap.org/copyright",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-8236f431": {
+      "accessed": "2026-12-30",
+      "tree": "12c7c4f4cecbbd8f543d85f7242523d8c6a6654f8bce08fff3da0fadb62bfe5e",
+      "files": 1,
+      "bytes": 2883
+    }
+  },
+  "use": "2026-12-8236f431"
+}

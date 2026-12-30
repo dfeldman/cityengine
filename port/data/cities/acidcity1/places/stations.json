@@ -1,0 +1,77 @@
+{
+ "metro": "Metro",
+ "stations": [
+  {
+   "name": "Pyramide",
+   "at": [
+    45.0007546,
+    -16.5013212
+   ]
+  },
+  {
+   "name": "Lantern Street",
+   "at": [
+    44.9974308,
+    -16.5021851
+   ]
+  },
+  {
+   "name": "Zoo",
+   "at": [
+    44.9975745,
+    -16.4983739
+   ]
+  },
+  {
+   "name": "Terminus",
+   "at": [
+    45.007986,
+    -16.4946643
+   ]
+  },
+  {
+   "name": "Surface Row",
+   "at": [
+    45.007986,
+    -16.4904465
+   ]
+  },
+  {
+   "name": "Heliport",
+   "at": [
+    45.0105283,
+    -16.4873975
+   ]
+  },
+  {
+   "name": "Ballpark",
+   "at": [
+    45.007986,
+    -16.4861525
+   ]
+  },
+  {
+   "name": "Acid Wharf",
+   "at": [
+    44.9998203,
+    -16.5041288
+   ],
+   "ferry": true,
+   "to": [
+    "Litmus Island"
+   ]
+  },
+  {
+   "name": "Litmus Island",
+   "at": [
+    44.9993712,
+    -16.5104428
+   ],
+   "ferry": true,
+   "island": true,
+   "to": [
+    "Acid Wharf"
+   ]
+  }
+ ]
+}

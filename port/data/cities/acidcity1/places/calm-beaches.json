@@ -1,0 +1,18 @@
+{
+ "beaches": [
+  {
+   "name": "Neutral Beach",
+   "south": 44.9946101,
+   "west": -16.5044464,
+   "north": 44.9979788,
+   "east": -16.5029219
+  },
+  {
+   "name": "Catalyst Cove",
+   "south": 45.0047611,
+   "west": -16.5045735,
+   "north": 45.0062882,
+   "east": -16.5034301
+  }
+ ]
+}

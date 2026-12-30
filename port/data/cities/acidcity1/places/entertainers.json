@@ -1,0 +1,48 @@
+{
+ "hotspots": [
+  {
+   "name": "Pyramid Plaza",
+   "at": [
+    45.0003953,
+    -16.5017786
+   ],
+   "acts": [
+    "mime",
+    "juggler",
+    "painter",
+    "statue",
+    "slackline",
+    "unicycle"
+   ],
+   "radius": 25
+  },
+  {
+   "name": "Terrace Square",
+   "at": [
+    44.9994251,
+    -16.5017786
+   ],
+   "acts": [
+    "painter",
+    "statue"
+   ],
+   "radius": 20
+  },
+  {
+   "name": "Place des Habits",
+   "at": [
+    45.0190892,
+    -16.4977895
+   ],
+   "acts": [
+    "mime",
+    "juggler",
+    "painter",
+    "statue",
+    "slackline",
+    "unicycle"
+   ],
+   "radius": 30
+  }
+ ]
+}

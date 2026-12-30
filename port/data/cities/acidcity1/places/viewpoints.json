@@ -1,0 +1,71 @@
+{
+ "viewpoints": [
+  {
+   "name": "Acid Khalifa",
+   "at": [
+    45.0022907,
+    -16.5011434
+   ],
+   "top": 832
+  },
+  {
+   "name": "the Twin Towers",
+   "at": [
+    45.0022907,
+    -16.4995935
+   ],
+   "top": 454
+  },
+  {
+   "name": "the Empire of Acid",
+   "at": [
+    45.0030992,
+    -16.499873
+   ],
+   "top": 445
+  },
+  {
+   "name": "the Acid Tower",
+   "at": [
+    45.000557,
+    -16.5007622
+   ],
+   "top": 322
+  },
+  {
+   "name": "the Summit Tower",
+   "at": [
+    45.0033687,
+    -16.4958076
+   ],
+   "top": 62
+  },
+  {
+   "name": "Hotel Solvent",
+   "at": [
+    45.0004222,
+    -16.5010417
+   ],
+   "top": 92
+  },
+  {
+   "name": "the Camera Obscura",
+   "at": [
+    44.9852227,
+    -16.5029474
+   ],
+   "top": 6,
+   "reach": 45,
+   "obscura": true
+  },
+  {
+   "name": "the Tea Garden's pagoda",
+   "at": [
+    44.9888789,
+    -16.482664
+   ],
+   "top": 22,
+   "reach": 22
+  }
+ ]
+}

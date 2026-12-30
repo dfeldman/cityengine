@@ -1,0 +1,28 @@
+{
+ "quarters": [
+  {
+   "name": "Lantern Quarter",
+   "at": [
+    44.9972152,
+    -16.5022867
+   ],
+   "radius": 150
+  },
+  {
+   "name": "Dirty Quarter",
+   "at": [
+    45.0190892,
+    -16.4991488
+   ],
+   "radius": 80
+  },
+  {
+   "name": "Dirty Quarter",
+   "at": [
+    45.0190892,
+    -16.496481
+   ],
+   "radius": 80
+  }
+ ]
+}

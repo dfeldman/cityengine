@@ -1,0 +1,19 @@
+{
+ "palettes": [
+  {
+   "name": "own"
+  }
+ ],
+ "entries": [
+  {
+   "name": "haussmann",
+   "palette": "own",
+   "style": "haussmann",
+   "ids": [
+    2000000091,
+    2000000096
+   ]
+  }
+ ],
+ "areas": []
+}

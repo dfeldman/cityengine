@@ -1,0 +1,10 @@
+{
+  "_": "Faults of the landmarks that stay for now, for the bake's tests test-landmark-lists and test-landmarks: only a fault that is not here fails. `fault`: no model (the game cannot make it), taken (an earlier entry has its building), not on the map (`osm`: the buildings that are not there). Take a line out when it is mended.",
+  "list": [
+    {
+      "fault": "taken",
+      "name": "Palace of Fine Arts: the exhibition hall",
+      "why": "Two models of one building: palaceHall (parks.json, of the C++ game only) and pofaHall (prominent.json, which comes first). The browser game drops the later one, the C++ game does not: look whether it draws both, and take one out (found 2026-12-29)"
+    }
+  ]
+}

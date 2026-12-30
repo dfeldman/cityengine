@@ -1,0 +1,34 @@
+{
+ "id": "acidcity2",
+ "_map": "an acid test, never in the menu: tools/acid/make2.py, CHECKLIST.md",
+ "map": false,
+ "name": "AcidCity2",
+ "title": "AcidCity2",
+ "tagline": "Only the hard cases",
+ "shot": "",
+ "order": 9,
+ "lat": 45.0,
+ "lon": -30.0,
+ "region": "san-francisco",
+ "language": "en",
+ "timeZone": "Atlantic/Azores",
+ "profile": {
+  "traits": [
+   "woodHouses",
+   "hillHouses",
+   "downtownGrid",
+   "seaWall",
+   "frontGardens",
+   "haussmann",
+   "arcades"
+  ],
+  "bike": {
+   "frame": "#7bc043",
+   "guard": "#2f3338",
+   "letters": "#f3eee2",
+   "basket": "#55585b",
+   "name": "ACID",
+   "number": "2"
+  }
+ }
+}

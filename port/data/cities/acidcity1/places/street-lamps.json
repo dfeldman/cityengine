@@ -1,0 +1,67 @@
+{
+ "rules": [
+  {
+   "name": "dragon",
+   "lamp": "dragon",
+   "streets": [
+    "Lantern Street"
+   ],
+   "ring": [
+    [
+     44.9951491,
+     -16.5038112
+    ],
+    [
+     45.001078,
+     -16.4987296
+    ]
+   ],
+   "pitch": 24,
+   "stand": "walk",
+   "paired": true,
+   "noPoles": true
+  },
+  {
+   "name": "crowned mast",
+   "lamp": "crowned mast",
+   "streets": [
+    "Station Street"
+   ],
+   "ring": [
+    [
+     44.9951491,
+     -16.5038112
+    ],
+    [
+     45.001078,
+     -16.4987296
+    ]
+   ],
+   "pitch": 24,
+   "stand": "walk",
+   "paired": true,
+   "noPoles": false
+  },
+  {
+   "name": "boulevard mast",
+   "lamp": "boulevard mast",
+   "streets": [
+    "North Quay"
+   ],
+   "ring": [
+    [
+     44.9951491,
+     -16.5038112
+    ],
+    [
+     45.001078,
+     -16.4987296
+    ]
+   ],
+   "pitch": 24,
+   "stand": "walk",
+   "paired": true,
+   "noPoles": false
+  }
+ ]
+}

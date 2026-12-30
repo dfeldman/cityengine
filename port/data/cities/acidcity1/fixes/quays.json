@@ -1,0 +1,5 @@
+{
+ "_": "Made by tools/acid/make.py. low: roads on the low quays; banks: streets along the banks (Paris's list says more).",
+ "low": "^(North Quay|South Quay|Voie |Port |Berges )",
+ "banks": "^(North|South) Quay"
+}

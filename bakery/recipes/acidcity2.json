@@ -1,0 +1,71 @@
+{
+ "_": "The hard cases alone (tools/acid/make2.py), to bake again and again. The passes that acidcity1 has too, so that a case behaves the same.",
+ "extends": "standard",
+ "data": "acidcity2",
+ "_tests": "Without test-landmarks, as acidcity1: a map with its folder's name is taken for the whole region.",
+ "tests": {
+  "package": [],
+  "map": [
+   "test-map-complete"
+  ]
+ },
+ "params": {
+  "city": {
+   "without": [
+    "usgs-lidar"
+   ],
+   "pass-changes": {
+    "1-city": [
+     {
+      "after": "bridges",
+      "add": [
+       "listed-walkways"
+      ]
+     },
+     {
+      "after": "covers",
+      "add": [
+       "overpasses"
+      ]
+     },
+     {
+      "after": "deck-ends",
+      "add": [
+       "stairs-at-deck-ends"
+      ]
+     },
+     {
+      "after": "tunnels",
+      "add": [
+       "lids-over-underpasses"
+      ]
+     }
+    ]
+   }
+  },
+  "shops-mapped": {
+   "without": [
+    "overture-places"
+   ]
+  },
+  "shops": {
+   "without": [
+    "registers"
+   ]
+  },
+  "courts": {
+   "box": [
+    -31,
+    44.9,
+    -29,
+    45.1
+   ]
+  },
+  "places": {
+   "from-steps": [
+    "courts",
+    "zoo-herds"
+   ]
+  }
+ }
+}

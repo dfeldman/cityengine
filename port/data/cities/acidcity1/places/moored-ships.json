@@ -1,0 +1,76 @@
+{
+ "ships": [
+  {
+   "model": "pampanito",
+   "stands": "pampanito",
+   "at": [
+    45.0001797,
+    -16.5055898
+   ],
+   "bearing": 0
+  },
+  {
+   "model": "jeremiah-obrien",
+   "stands": "jeremiah-obrien",
+   "at": [
+    45.0026949,
+    -16.5104936
+   ],
+   "bearing": 0
+  },
+  {
+   "model": "balclutha",
+   "stands": "balclutha",
+   "at": [
+    45.0002246,
+    -16.5070254
+   ],
+   "bearing": 134
+  },
+  {
+   "model": "ca-thayer",
+   "stands": "ca-thayer",
+   "at": [
+    44.9997575,
+    -16.5069491
+   ],
+   "bearing": 134
+  },
+  {
+   "model": "eureka",
+   "stands": "eureka",
+   "at": [
+    45.0003324,
+    -16.5078511
+   ],
+   "bearing": 134
+  },
+  {
+   "model": "hercules",
+   "stands": "hercules",
+   "at": [
+    45.0007097,
+    -16.5077749
+   ],
+   "bearing": 134
+  },
+  {
+   "model": "alma",
+   "stands": "alma",
+   "at": [
+    45.0009342,
+    -16.508156
+   ],
+   "bearing": 134
+  },
+  {
+   "model": "taj-mahal-houseboat",
+   "stands": "taj-mahal-houseboat",
+   "at": [
+    44.9953108,
+    -16.5074065
+   ],
+   "bearing": 305
+  }
+ ]
+}

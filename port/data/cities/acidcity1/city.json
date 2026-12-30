@@ -1,0 +1,856 @@
+{
+  "id": "acidcity1",
+  "_map": "an acid test, never in the menu: tools/acid/make.py, CHECKLIST.md",
+  "map": false,
+  "name": "AcidCity1",
+  "title": "AcidCity1",
+  "tagline": "Every feature once, in one square kilometre",
+  "shot": "",
+  "order": 9,
+  "lat": 45.0,
+  "lon": -16.5,
+  "region": "san-francisco",
+  "language": "en",
+  "timeZone": "Atlantic/Azores",
+  "profile": {
+    "streetSigns": "plaque",
+    "traffic": {
+      "side": "left",
+      "mix": [
+        [
+          "hatchback",
+          34
+        ],
+        [
+          "sedan",
+          14
+        ],
+        [
+          "van",
+          14
+        ],
+        [
+          "minivan",
+          8
+        ],
+        [
+          "suv",
+          6
+        ],
+        [
+          "coupe",
+          2
+        ],
+        [
+          "smart",
+          5
+        ],
+        [
+          "convertible",
+          1
+        ],
+        [
+          "boxtruck",
+          2
+        ],
+        [
+          "trucheu",
+          2
+        ],
+        [
+          "trucheu",
+          1,
+          "delivery"
+        ],
+        [
+          "sedan",
+          5,
+          "taxi"
+        ],
+        [
+          "minivan",
+          2,
+          "taxi"
+        ],
+        [
+          "hatchback",
+          1,
+          "taxi"
+        ],
+        [
+          "hatchback",
+          1,
+          "police-fr"
+        ],
+        [
+          "van",
+          1,
+          "police-fr"
+        ],
+        [
+          "van",
+          1,
+          "ambulance-fr"
+        ],
+        [
+          "firetruck",
+          1,
+          "fire"
+        ],
+        [
+          "postvan",
+          3,
+          "mail-fr"
+        ],
+        [
+          "boxtruck",
+          3,
+          "delivery"
+        ],
+        [
+          "sedan",
+          5,
+          "taxi-dark"
+        ],
+        [
+          "pickup",
+          5
+        ],
+        [
+          "convertible",
+          4
+        ],
+        [
+          "smart",
+          4
+        ],
+        [
+          "coupe",
+          4
+        ],
+        [
+          "stepvan",
+          2,
+          "delivery"
+        ],
+        [
+          "truckus",
+          2
+        ],
+        [
+          "sedan",
+          1,
+          "police"
+        ],
+        [
+          "suv",
+          1,
+          "police"
+        ],
+        [
+          "boxambulance",
+          1,
+          "ambulance"
+        ],
+        [
+          "postvan",
+          1,
+          "mail"
+        ]
+      ],
+      "twoWheelers": [
+        6,
+        8,
+        5,
+        4
+      ],
+      "refuseTrucks": 6,
+      "towTrucks": true
+    },
+    "transit": {
+      "cabin": {
+        "name": "funicular",
+        "slope": true,
+        "top": "Summit",
+        "bottom": "Foot Street"
+      }
+    },
+    "sound": {
+      "ocean": {
+        "coast": -16.5041924,
+        "south": 44.9913762,
+        "north": 45.0080848
+      }
+    },
+    "bike": {
+      "frame": "#7bc043",
+      "guard": "#2f3338",
+      "letters": "#f3eee2",
+      "basket": "#55585b",
+      "name": "ACID",
+      "number": "7"
+    },
+    "modules": [
+      "far-clusters",
+      "kiosk-spots"
+    ],
+    "traits": [
+      "woodHouses",
+      "hillHouses",
+      "downtownGrid",
+      "seaWall",
+      "frontGardens",
+      "haussmann",
+      "arcades"
+    ],
+    "furniture": {
+      "lampPosts": true,
+      "boulevardLamps": true,
+      "wallLamps": true,
+      "benches": true,
+      "terraces": true,
+      "clutter": true,
+      "bollards": {
+        "colour": "#18191b",
+        "spacing": 1.7,
+        "height": 0.9,
+        "maxPavement": 2.6
+      }
+    },
+    "furnitureSet": {
+      "busStop": "glass-shelter",
+      "tramStop": "ad-shelter",
+      "fountain": "wallace",
+      "kiosk": "green-dome",
+      "bikeShare": "bollard-row",
+      "bikeColour": "#4d5a60",
+      "street": "boulevard",
+      "market": "trestles",
+      "bikeParking": true,
+      "motoParking": true,
+      "kioskByMetro": true,
+      "squareBenches": true,
+      "cornerBarrier": "cross-rail",
+      "paradeStreet": "Harbour Drive",
+      "wallLamp": "swan-neck",
+      "treePit": "cast-grille",
+      "wayfinding": true,
+      "wildPosters": 3,
+      "column": "morris",
+      "billboard": "on-posts"
+    },
+    "signs": {
+      "tradeMarks": [
+        "carotte",
+        "cross"
+      ],
+      "boards": "by-name"
+    },
+    "shops": {
+      "outside": {
+        "boards": 1,
+        "chalk": true,
+        "market": true
+      }
+    },
+    "flags": {
+      "european": true,
+      "hotels": true
+    },
+    "people": {
+      "density": 2.2,
+      "cycling": 1.8,
+      "wardrobe": "layers",
+      "warmShare": 0.45,
+      "helmets": 0.5,
+      "schoolBags": true,
+      "carry": [
+        0,
+        12,
+        9,
+        8,
+        6,
+        7,
+        6,
+        5,
+        6,
+        6,
+        0
+      ],
+      "tops": [
+        "#1c2541",
+        "#1c2541",
+        "#101114",
+        "#101114",
+        "#2b2d31",
+        "#4a4e57",
+        "#8a8f98",
+        "#f2f0ea",
+        "#e8e0cf",
+        "#c8a97e",
+        "#c8a97e",
+        "#a47148",
+        "#d9c3a5",
+        "#6b2737",
+        "#7a1f2b",
+        "#243b2f",
+        "#3e5c76",
+        "#3b3a36",
+        "#e03131",
+        "#1f6bff",
+        "#ff6b35",
+        "#2ec4b6",
+        "#ffd23f",
+        "#9b5de5",
+        "#e71d36",
+        "#ffffff"
+      ],
+      "bottoms": [
+        "#111111",
+        "#111111",
+        "#1f2937",
+        "#263066",
+        "#0d1233",
+        "#3b4a63",
+        "#2e2a26",
+        "#4a4e57",
+        "#c8b596",
+        "#7a4b2a",
+        "#5f6f52",
+        "#a83232"
+      ],
+      "buskers": [
+        3,
+        3,
+        3
+      ],
+      "acts": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "air": {
+      "jetHeadings": [
+        0,
+        45,
+        90,
+        135,
+        180,
+        225,
+        270,
+        315
+      ],
+      "jetAlt": [
+        300,
+        900
+      ],
+      "propAlt": [
+        160,
+        420
+      ],
+      "propRate": 5,
+      "airship": true,
+      "jets": [
+        [
+          0.08,
+          0.2,
+          0.48
+        ],
+        [
+          0.05,
+          0.12,
+          0.26
+        ],
+        [
+          0.85,
+          0.32,
+          0.08
+        ],
+        [
+          0.6,
+          0.08,
+          0.12
+        ],
+        [
+          0.1,
+          0.45,
+          0.55
+        ],
+        [
+          0.06,
+          0.1,
+          0.34
+        ],
+        [
+          1.0,
+          0.42,
+          0.04
+        ],
+        [
+          0.06,
+          0.1,
+          0.34
+        ],
+        [
+          0.55,
+          0.06,
+          0.14
+        ],
+        [
+          0.1,
+          0.35,
+          0.6
+        ]
+      ],
+      "props": [
+        [
+          0.72,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.25,
+          0.6
+        ],
+        [
+          0.95,
+          0.7,
+          0.1
+        ],
+        [
+          0.2,
+          0.45,
+          0.3
+        ],
+        [
+          0.1,
+          0.2,
+          0.55
+        ],
+        [
+          0.75,
+          0.1,
+          0.1
+        ],
+        [
+          0.15,
+          0.15,
+          0.17
+        ]
+      ],
+      "helicopters": [
+        [
+          0.72,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.2,
+          0.5
+        ],
+        [
+          0.15,
+          0.15,
+          0.17
+        ],
+        [
+          0.9,
+          0.55,
+          0.05
+        ],
+        [
+          0.1,
+          0.16,
+          0.42
+        ],
+        [
+          0.82,
+          0.12,
+          0.08
+        ],
+        [
+          0.95,
+          0.78,
+          0.08
+        ],
+        [
+          0.15,
+          0.15,
+          0.17
+        ]
+      ],
+      "balloons": [
+        [
+          0.85,
+          0.12,
+          0.12
+        ],
+        [
+          0.12,
+          0.32,
+          0.75
+        ],
+        [
+          0.15,
+          0.6,
+          0.25
+        ],
+        [
+          0.5,
+          0.15,
+          0.6
+        ],
+        [
+          0.95,
+          0.45,
+          0.05
+        ],
+        [
+          0.1,
+          0.22,
+          0.6
+        ],
+        [
+          0.85,
+          0.1,
+          0.12
+        ],
+        [
+          0.95,
+          0.8,
+          0.15
+        ],
+        [
+          0.2,
+          0.55,
+          0.3
+        ]
+      ],
+      "floatPlanes": [
+        [
+          0.78,
+          0.1,
+          0.08
+        ],
+        [
+          0.95,
+          0.75,
+          0.1
+        ],
+        [
+          0.1,
+          0.3,
+          0.6
+        ]
+      ],
+      "flocks": [
+        {
+          "name": "canada-goose",
+          "count": [
+            7,
+            15
+          ],
+          "colour": [
+            [
+              0.42,
+              0.34,
+              0.26
+            ],
+            [
+              0.46,
+              0.38,
+              0.29
+            ]
+          ],
+          "scale": 1.1,
+          "speed": 17,
+          "flap": 2.8,
+          "vee": true
+        },
+        {
+          "name": "mallard",
+          "count": [
+            3,
+            7
+          ],
+          "colour": [
+            [
+              0.45,
+              0.36,
+              0.27
+            ],
+            [
+              0.5,
+              0.42,
+              0.32
+            ],
+            [
+              0.3,
+              0.35,
+              0.3
+            ]
+          ],
+          "scale": 0.65,
+          "speed": 20,
+          "flap": 5
+        },
+        {
+          "name": "crow",
+          "count": [
+            1,
+            2
+          ],
+          "colour": [
+            [
+              0.07,
+              0.07,
+              0.08
+            ]
+          ],
+          "scale": 0.55,
+          "speed": 12,
+          "flap": 3.5
+        },
+        {
+          "name": "gull",
+          "count": [
+            1,
+            3
+          ],
+          "colour": [
+            [
+              0.78,
+              0.8,
+              0.83
+            ],
+            [
+              0.7,
+              0.72,
+              0.76
+            ]
+          ],
+          "scale": 0.75,
+          "speed": 11,
+          "flap": 2.6
+        },
+        {
+          "name": "gull",
+          "count": [
+            1,
+            2
+          ],
+          "colour": [
+            [
+              0.78,
+              0.8,
+              0.83
+            ],
+            [
+              0.7,
+              0.72,
+              0.76
+            ]
+          ],
+          "scale": 0.75,
+          "speed": 11,
+          "flap": 2.6
+        },
+        {
+          "name": "pelican",
+          "count": [
+            3,
+            8
+          ],
+          "colour": [
+            [
+              0.42,
+              0.4,
+              0.38
+            ],
+            [
+              0.48,
+              0.45,
+              0.42
+            ]
+          ],
+          "scale": 1.6,
+          "speed": 13,
+          "flap": 1.4
+        },
+        {
+          "name": "greylag",
+          "count": [
+            6,
+            14
+          ],
+          "colour": [
+            [
+              0.5,
+              0.47,
+              0.42
+            ],
+            [
+              0.56,
+              0.51,
+              0.45
+            ]
+          ],
+          "scale": 1.1,
+          "speed": 16,
+          "flap": 2.8,
+          "vee": true
+        },
+        {
+          "name": "mallard",
+          "count": [
+            3,
+            7
+          ],
+          "colour": [
+            [
+              0.45,
+              0.36,
+              0.27
+            ],
+            [
+              0.5,
+              0.42,
+              0.32
+            ],
+            [
+              0.3,
+              0.35,
+              0.3
+            ]
+          ],
+          "scale": 0.65,
+          "speed": 20,
+          "flap": 5
+        },
+        {
+          "name": "crow",
+          "count": [
+            1,
+            2
+          ],
+          "colour": [
+            [
+              0.07,
+              0.07,
+              0.08
+            ]
+          ],
+          "scale": 0.55,
+          "speed": 12,
+          "flap": 3.5
+        },
+        {
+          "name": "gull",
+          "count": [
+            1,
+            3
+          ],
+          "colour": [
+            [
+              0.8,
+              0.81,
+              0.83
+            ]
+          ],
+          "scale": 0.6,
+          "speed": 11,
+          "flap": 3
+        },
+        {
+          "name": "pigeon",
+          "count": [
+            1,
+            5
+          ],
+          "colour": [
+            [
+              0.45,
+              0.48,
+              0.55
+            ],
+            [
+              0.52,
+              0.54,
+              0.6
+            ]
+          ],
+          "scale": 0.5,
+          "speed": 17,
+          "flap": 6
+        },
+        {
+          "name": "pigeon",
+          "count": [
+            1,
+            3
+          ],
+          "colour": [
+            [
+              0.45,
+              0.48,
+              0.55
+            ],
+            [
+              0.52,
+              0.54,
+              0.6
+            ]
+          ],
+          "scale": 0.5,
+          "speed": 17,
+          "flap": 6
+        },
+        {
+          "name": "swift",
+          "count": [
+            4,
+            12
+          ],
+          "colour": [
+            [
+              0.12,
+              0.11,
+              0.11
+            ],
+            [
+              0.16,
+              0.14,
+              0.13
+            ]
+          ],
+          "scale": 0.45,
+          "speed": 24,
+          "flap": 7
+        },
+        {
+          "name": "heron",
+          "count": [
+            1,
+            1
+          ],
+          "colour": [
+            [
+              0.55,
+              0.57,
+              0.6
+            ]
+          ],
+          "scale": 1.4,
+          "speed": 11,
+          "flap": 1.6
+        }
+      ]
+    }
+  }
+}

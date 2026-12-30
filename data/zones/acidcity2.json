@@ -1,0 +1,33 @@
+{
+ "v": 1,
+ "_note": "AcidCity2: fine ground (4 m), as measured. Read by this map alone.",
+ "zones": [
+  {
+   "ref": "acid2-all",
+   "name": "AcidCity2",
+   "priority": 0,
+   "props": {
+    "terrain": "fine",
+    "relief": "raw"
+   },
+   "ring": [
+    [
+     44.9865253,
+     -30.0190561
+    ],
+    [
+     44.9865253,
+     -29.9809439
+    ],
+    [
+     45.0134747,
+     -29.9809439
+    ],
+    [
+     45.0134747,
+     -30.0190561
+    ]
+   ]
+  }
+ ]
+}

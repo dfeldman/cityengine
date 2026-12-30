@@ -1,0 +1,85 @@
+{
+ "spots": [
+  {
+   "at": [
+    45.0007276,
+    -16.5011434
+   ],
+   "bearing": 0,
+   "news": true,
+   "mapped": false
+  },
+  {
+   "at": [
+    45.0001886,
+    -16.5021597
+   ],
+   "bearing": 0,
+   "news": false,
+   "mapped": false
+  },
+  {
+   "at": [
+    44.9981944,
+    -16.5003811
+   ],
+   "bearing": 3.14,
+   "news": true,
+   "mapped": false
+  },
+  {
+   "at": [
+    44.9974039,
+    -16.5011434
+   ],
+   "bearing": 0,
+   "news": false,
+   "mapped": false
+  },
+  {
+   "at": [
+    45.0178765,
+    -16.4983358
+   ],
+   "bearing": 1.57,
+   "news": true,
+   "mapped": false
+  },
+  {
+   "at": [
+    45.0168883,
+    -16.4983358
+   ],
+   "bearing": 1.57,
+   "news": true,
+   "mapped": false
+  },
+  {
+   "at": [
+    45.0159002,
+    -16.4987423
+   ],
+   "bearing": 1.57,
+   "news": true,
+   "mapped": false
+  },
+  {
+   "at": [
+    45.0194395,
+    -16.4980944
+   ],
+   "bearing": 0,
+   "news": true,
+   "mapped": false
+  },
+  {
+   "at": [
+    45.0187389,
+    -16.4974592
+   ],
+   "bearing": 0,
+   "news": true,
+   "mapped": false
+  }
+ ]
+}

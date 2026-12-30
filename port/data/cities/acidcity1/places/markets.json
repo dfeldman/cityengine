@@ -1,0 +1,22 @@
+{
+ "markets": [
+  {
+   "name": "Terrace Square",
+   "at": [
+    44.9995508,
+    -16.5017786
+   ],
+   "bearing": 0,
+   "stalls": 8
+  },
+  {
+   "name": "Place des Habits",
+   "at": [
+    45.019215,
+    -16.497637
+   ],
+   "bearing": 0,
+   "stalls": 10
+  }
+ ]
+}

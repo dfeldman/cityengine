@@ -1,0 +1,55 @@
+{
+ "balloons": [
+  {
+   "id": "acid",
+   "name": "Acid Balloon",
+   "look": "net",
+   "home": "Catalyst Park",
+   "at": [
+    44.9974668,
+    -16.4966334
+   ],
+   "moored": 0.55,
+   "top": 150,
+   "dwell": 50,
+   "climb": 80,
+   "hover": 45,
+   "descend": 80,
+   "phase": 0
+  },
+  {
+   "id": "faubourg",
+   "name": "Ballon du Faubourg",
+   "look": "net",
+   "home": "the Faubourg",
+   "at": [
+    45.0203199,
+    -16.4951724
+   ],
+   "moored": 0.4,
+   "top": 120,
+   "dwell": 40,
+   "climb": 60,
+   "hover": 60,
+   "descend": 60,
+   "phase": 0.5
+  },
+  {
+   "id": "vasque",
+   "name": "Vasque Acide",
+   "look": "fire bowl",
+   "home": "the Faubourg",
+   "at": [
+    45.0194036,
+    -16.4977895
+   ],
+   "moored": 0.1,
+   "top": 120,
+   "dwell": 40,
+   "climb": 60,
+   "hover": 60,
+   "descend": 60,
+   "phase": 0.5
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+  "_": "An invented city that has every feature once (tools/acid/make.py): OSM and elevation tiles only, no survey, no code of its own.",
+  "extends": "standard", "data": "acidcity1", "products": {"setts": ["setts"]},
+  "_tests": "Without test-landmarks: a map with its folder's name is taken for the whole region, and would need all 2711 landmarks of San Francisco (CHECKLIST.md, BUGS).",
+  "tests": {"package": [], "map": ["test-map-complete"]},
+  "params": {
+    "city": {"without": ["usgs-lidar"], "pass-changes": {"1-city": [
+      {"after": "ground-model", "add": ["funiculars-straight"]}, {"after": "bridges", "add": ["listed-walkways"]}, {"after": "covers", "add": ["overpasses"]}, {"after": "deck-ends", "add": ["stairs-at-deck-ends"]}, {"after": "tunnels", "add": ["lids-over-underpasses"]}
+    ]}},
+    "plants": {"pass-changes": {"1-city": [{"after": "place", "add": ["gardens"]}]}},
+    "shops-mapped": {"without": ["overture-places"]}, "shops": {"without": ["registers"]},
+    "courts": {"box": [-36, 44.9, -14, 45.1]},
+    "places": {"from-steps": ["courts", "zoo-herds", "setts"]},
+    "setts": {"box": [-36, 44.9, -14, 45.1], "lat": 45, "kinds": {"Square of sett 1": 0, "Square of sett 4": 3, "Square of sett 5": 2}}
+  }
+}

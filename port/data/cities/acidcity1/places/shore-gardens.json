@@ -1,0 +1,36 @@
+{
+ "gardens": [
+  {
+   "name": "Step Pool 1",
+   "style": "japanese",
+   "at": [
+    44.9965415,
+    -16.4963158
+   ]
+  },
+  {
+   "name": "Step Pool 2",
+   "style": "english",
+   "at": [
+    44.9967661,
+    -16.4969129
+   ]
+  },
+  {
+   "name": "Step Pool 3",
+   "style": "woodland",
+   "at": [
+    44.9971074,
+    -16.4974592
+   ]
+  },
+  {
+   "name": "Step Pool 4",
+   "style": "alpine",
+   "at": [
+    44.9975296,
+    -16.4979928
+   ]
+  }
+ ]
+}

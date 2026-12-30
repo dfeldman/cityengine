@@ -1,0 +1,20 @@
+{
+ "places": [
+  {
+   "name": "Pyramid Plaza",
+   "at": [
+    45.000539,
+    -16.5017786
+   ],
+   "radius": 45
+  },
+  {
+   "name": "Terrace Square",
+   "at": [
+    44.9994251,
+    -16.5017786
+   ],
+   "radius": 40
+  }
+ ]
+}

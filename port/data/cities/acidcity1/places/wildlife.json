@@ -1,0 +1,712 @@
+{
+ "birds": [
+  {
+   "kind": "redMasked",
+   "at": [
+    44.9964067,
+    -16.5017786
+   ],
+   "radius": 60,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "pigeon",
+   "at": [
+    44.9970176,
+    -16.4932668
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "pigeonChecker",
+   "at": [
+    44.9970176,
+    -16.4928349
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "pigeonDark",
+   "at": [
+    44.9970176,
+    -16.492403
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "pigeonPale",
+   "at": [
+    44.9970176,
+    -16.491971
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "dove",
+   "at": [
+    44.9970176,
+    -16.4915391
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "crow",
+   "at": [
+    44.9970176,
+    -16.4911071
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "gull",
+   "at": [
+    44.9970176,
+    -16.4906752
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "gullWestern",
+   "at": [
+    44.9970176,
+    -16.4902433
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "sparrow",
+   "at": [
+    44.9970176,
+    -16.4898113
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "sparrowHen",
+   "at": [
+    44.9970176,
+    -16.4893794
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "woodPigeon",
+   "at": [
+    44.9970176,
+    -16.4889474
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "magpie",
+   "at": [
+    44.9970176,
+    -16.4885155
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "blackbird",
+   "at": [
+    44.9970176,
+    -16.4880836
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "blackbirdHen",
+   "at": [
+    44.9970176,
+    -16.4876516
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "brewers",
+   "at": [
+    44.9962091,
+    -16.4932668
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "brewersHen",
+   "at": [
+    44.9962091,
+    -16.4928349
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "starling",
+   "at": [
+    44.9962091,
+    -16.492403
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "mourningDove",
+   "at": [
+    44.9962091,
+    -16.491971
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "bhGull",
+   "at": [
+    44.9962091,
+    -16.4915391
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "bhGullHooded",
+   "at": [
+    44.9962091,
+    -16.4911071
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "raven",
+   "at": [
+    44.9962091,
+    -16.4906752
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "jackdaw",
+   "at": [
+    44.9962091,
+    -16.4902433
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "houseFinch",
+   "at": [
+    44.9962091,
+    -16.4898113
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "houseFinchHen",
+   "at": [
+    44.9962091,
+    -16.4893794
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "americanRobin",
+   "at": [
+    44.9962091,
+    -16.4889474
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "junco",
+   "at": [
+    44.9962091,
+    -16.4885155
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "whiteCrowned",
+   "at": [
+    44.9962091,
+    -16.4880836
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "chaffinch",
+   "at": [
+    44.9962091,
+    -16.4876516
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "chaffinchHen",
+   "at": [
+    44.9954006,
+    -16.4932668
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "greatTit",
+   "at": [
+    44.9954006,
+    -16.4928349
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "robin",
+   "at": [
+    44.9954006,
+    -16.492403
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "scrubJay",
+   "at": [
+    44.9954006,
+    -16.491971
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "jay",
+   "at": [
+    44.9954006,
+    -16.4915391
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "parakeet",
+   "at": [
+    44.9954006,
+    -16.4911071
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "redMasked",
+   "at": [
+    44.9954006,
+    -16.4906752
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "blackPhoebe",
+   "at": [
+    44.9954006,
+    -16.4902433
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "heron",
+   "at": [
+    44.9954006,
+    -16.4898113
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "greatEgret",
+   "at": [
+    44.9954006,
+    -16.4893794
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "snowyEgret",
+   "at": [
+    44.9954006,
+    -16.4889474
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "cormorant",
+   "at": [
+    44.9954006,
+    -16.4885155
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "cormorantSF",
+   "at": [
+    44.9954006,
+    -16.4880836
+   ],
+   "radius": 16,
+   "least": 1,
+   "most": 2
+  },
+  {
+   "kind": "pigeon",
+   "lat": 45.0189545,
+   "lon": -16.4979673,
+   "radius": 25,
+   "least": 2,
+   "most": 5
+  },
+  {
+   "kind": "pigeonChecker",
+   "lat": 45.0192239,
+   "lon": -16.4975862,
+   "radius": 25,
+   "least": 2,
+   "most": 5
+  },
+  {
+   "kind": "sparrow",
+   "lat": 45.0193138,
+   "lon": -16.4977895,
+   "radius": 25,
+   "least": 2,
+   "most": 5
+  },
+  {
+   "kind": "crow",
+   "lat": 45.0200773,
+   "lon": -16.4988566,
+   "radius": 40,
+   "least": 2,
+   "most": 5
+  },
+  {
+   "kind": "blackbird",
+   "lat": 45.0201223,
+   "lon": -16.4992378,
+   "radius": 40,
+   "least": 2,
+   "most": 5
+  },
+  {
+   "kind": "robin",
+   "lat": 45.0200773,
+   "lon": -16.4977133,
+   "radius": 40,
+   "least": 2,
+   "most": 5
+  },
+  {
+   "kind": "greatTit",
+   "lat": 45.0201223,
+   "lon": -16.4980944,
+   "radius": 40,
+   "least": 2,
+   "most": 5
+  },
+  {
+   "kind": "jay",
+   "lat": 45.0198977,
+   "lon": -16.4974592,
+   "radius": 40,
+   "least": 2,
+   "most": 5
+  },
+  {
+   "kind": "woodPigeon",
+   "lat": 45.0200324,
+   "lon": -16.4951724,
+   "radius": 35,
+   "least": 2,
+   "most": 5
+  },
+  {
+   "kind": "magpie",
+   "lat": 45.0198977,
+   "lon": -16.4952995,
+   "radius": 35,
+   "least": 2,
+   "most": 5
+  },
+  {
+   "kind": "gullWestern",
+   "lat": 44.999461,
+   "lon": -16.5128311,
+   "radius": 90,
+   "least": 2,
+   "most": 5
+  },
+  {
+   "kind": "cormorantSF",
+   "lat": 45.0003593,
+   "lon": -16.5139745,
+   "radius": 50,
+   "least": 2,
+   "most": 5
+  },
+  {
+   "kind": "gull",
+   "lat": 44.9968559,
+   "lon": -16.5038112,
+   "radius": 60,
+   "least": 2,
+   "most": 5
+  },
+  {
+   "kind": "gullWestern",
+   "lat": 45.0029644,
+   "lon": -16.5076225,
+   "radius": 80,
+   "least": 2,
+   "most": 5
+  },
+  {
+   "kind": "snowyEgret",
+   "lat": 44.9949694,
+   "lon": -16.5041924,
+   "radius": 30,
+   "least": 2,
+   "most": 5
+  }
+ ],
+ "cats": [
+  {
+   "lat": 44.9940711,
+   "lon": -16.4949946,
+   "radius": 30,
+   "least": 2,
+   "most": 4
+  },
+  {
+   "lat": 44.9937118,
+   "lon": -16.4968113,
+   "radius": 30,
+   "least": 2,
+   "most": 4
+  },
+  {
+   "lat": 45.0190892,
+   "lon": -16.4977895,
+   "radius": 30,
+   "least": 2,
+   "most": 4
+  },
+  {
+   "lat": 45.0190892,
+   "lon": -16.4992378,
+   "radius": 30,
+   "least": 2,
+   "most": 4
+  },
+  {
+   "lat": 45.0190892,
+   "lon": -16.496481,
+   "radius": 30,
+   "least": 2,
+   "most": 4
+  },
+  {
+   "lat": 45.0200773,
+   "lon": -16.4992378,
+   "radius": 30,
+   "least": 2,
+   "most": 4
+  },
+  {
+   "lat": 45.0200773,
+   "lon": -16.4975862,
+   "radius": 30,
+   "least": 2,
+   "most": 4
+  },
+  {
+   "lat": 45.0200773,
+   "lon": -16.4951724,
+   "radius": 30,
+   "least": 2,
+   "most": 4
+  },
+  {
+   "at": [
+    44.9963169,
+    -16.5029219
+   ],
+   "radius": 60,
+   "least": 2,
+   "most": 3
+  },
+  {
+   "at": [
+    44.9950144,
+    -16.4928857
+   ],
+   "radius": 30,
+   "least": 2,
+   "most": 4
+  },
+  {
+   "at": [
+    44.9973051,
+    -16.4912342
+   ],
+   "radius": 30,
+   "least": 2,
+   "most": 4
+  },
+  {
+   "at": [
+    44.9955084,
+    -16.4892015
+   ],
+   "radius": 30,
+   "least": 2,
+   "most": 4
+  },
+  {
+   "at": [
+    44.999461,
+    -16.5017786
+   ],
+   "radius": 30,
+   "least": 2,
+   "most": 4
+  },
+  {
+   "at": [
+    44.9976644,
+    -16.4997459
+   ],
+   "radius": 30,
+   "least": 2,
+   "most": 4
+  },
+  {
+   "at": [
+    44.9975745,
+    -16.4958076
+   ],
+   "radius": 30,
+   "least": 2,
+   "most": 4
+  }
+ ],
+ "ponds": [
+  {
+   "name": "Lake Litmus",
+   "at": [
+    44.9964966,
+    -16.4950454
+   ],
+   "radius": 80,
+   "times": 8
+  },
+  {
+   "name": "Step Pool 1",
+   "at": [
+    44.9965415,
+    -16.4963158
+   ],
+   "radius": 20,
+   "times": 6
+  },
+  {
+   "name": "Step Pool 2",
+   "at": [
+    44.9967661,
+    -16.4969129
+   ],
+   "radius": 20,
+   "times": 6
+  },
+  {
+   "name": "Step Pool 3",
+   "at": [
+    44.9971074,
+    -16.4974592
+   ],
+   "radius": 20,
+   "times": 6
+  },
+  {
+   "name": "Step Pool 4",
+   "at": [
+    44.9975296,
+    -16.4979928
+   ],
+   "radius": 20,
+   "times": 6
+  }
+ ]
+}

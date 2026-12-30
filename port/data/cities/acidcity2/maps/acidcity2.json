@@ -1,0 +1,24 @@
+{
+ "id": "acidcity2",
+ "name": "AcidCity2",
+ "note": "An invented city, written by tools/acid/make2.py: only the hard cases (CHECKLIST.md beside the city).",
+ "region": "san-francisco",
+ "live": false,
+ "test": true,
+ "centre": {
+  "lat": 45.0,
+  "lon": -30.0
+ },
+ "radius": 300,
+ "ground": "grass",
+ "styles": [
+  {
+   "id": "haussmann",
+   "weight": 1
+  },
+  {
+   "id": "brick",
+   "weight": 1
+  }
+ ]
+}

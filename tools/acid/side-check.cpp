@@ -1,0 +1,11 @@
+// Which side does each moving car, and the rider, keep to in the Tokyo corner (round 7)? Build as ride-names.cpp.
+#define main other_main
+#include "free_rider_test.cpp"
+#undef main
+int main() { std::string r = ENGINE_REPO; tune::load(r + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream t; t << f.rdbuf(); o = t.str(); return true; });
+  Town c("acidcity1", 3); std::map<std::string, std::array<long, 6>> by; std::map<double, long> narrow; std::map<std::string, long> wrong;
+  for (auto& e : c.rides.edgeList) { c.nav->placeAt({e.id, e.length / 2, false}); const auto m = c.nav->at(); if (!(m.x > 1000 && m.x < 1490 && m.z > -900 && m.z < -180) || (e.id % 3)) continue; c.nav->placeAt({e.id, 1.0, false}); c.frame->clearRoute(); c.stream(c.nav->at()); c.rider->place();
+    for (int k = 0; k < 20 * 25; k++) { c.step(); if (k % 20) continue; for (auto& v : c.traffic->all()) { if (!(v->at.x > 1000 && v->at.x < 1490 && v->at.z > -900 && v->at.z < -180)) continue; const auto* g = c.map.findEdge(v->edgeId)   /* (cars drive the map's own ways, not the ride graph's) */; if (!g) continue; double best = 1e9, side = 0;
+        for (size_t i = 1; i < g->points.size(); i++) { const double ax = g->points[i - 1].x, az = g->points[i - 1].z, dx = g->points[i].x - ax, dz = g->points[i].z - az, L = std::hypot(dx, dz); if (L < .01) continue; const double t = std::min(1., std::max(0., ((v->at.x - ax) * dx + (v->at.z - az) * dz) / L / L)), px = v->at.x - ax - t * dx, pz = v->at.z - az - t * dz; if (std::hypot(px, pz) < best) best = std::hypot(px, pz), side = v->dir * (dx * pz - dz * px) / L; }   // + left of the way it drives (x east, z north)
+        auto& b = by[g->name.empty() ? (g->oneway ? "- one way" : "- two way") : g->name.c_str()]; b[0]++; b[side > .3 ? 1 : side < -.3 ? 2 : 3]++; if (g->oneway && (v->dir > 0) == (bool)g->onewayBack) b[4]++; if (g->width < 4.2) narrow[g->width]++; } } }
+  for (auto& [n, b] : by) std::printf("%-20s seen %ld: left %ld, right %ld, middle %ld; against a one-way %ld\n", n.c_str(), b[0], b[1], b[2], b[3], b[4]); std::printf("cars on ways under 4.2 m:"); for (auto& [w, n] : narrow) std::printf(" %.1f m %ld", w, n); std::printf("\n"); }

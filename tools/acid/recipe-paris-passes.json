@@ -1,0 +1,108 @@
+{
+  "_": "An invented city that has every feature once (tools/acid/make.py): OSM and elevation tiles only, no survey, no code of its own.",
+  "extends": "standard",
+  "data": "acidcity1",
+  "_tests": "Without test-landmarks: a map with its folder's name is taken for the whole region, and would need all 2711 landmarks of San Francisco (CHECKLIST.md, BUGS).",
+  "tests": {
+    "package": [],
+    "map": [
+      "test-map-complete"
+    ]
+  },
+  "params": {
+    "city": {
+      "without": [
+        "usgs-lidar"
+      ],
+      "pass-changes": {
+        "1-city": [
+          {
+            "after": "hand-levels",
+            "add": [
+              "lower-quays"
+            ]
+          },
+          {
+            "after": "fine-tiles",
+            "add": [
+              "quay-detail",
+              "bridge-ends"
+            ]
+          },
+          {
+            "after": "covers",
+            "add": [
+              "cycle-lanes-into-bridges",
+              "bridgeheads",
+              "overpasses"
+            ]
+          },
+          {
+            "after": "deck-ends",
+            "add": [
+              "stairs-at-deck-ends",
+              "deck-clearance"
+            ]
+          },
+          {
+            "after": "tunnels",
+            "add": [
+              "lids-over-underpasses"
+            ]
+          },
+          {
+            "after": "trench-walls",
+            "add": [
+              "buildings-under-decks"
+            ]
+          },
+          {
+            "after": "bridge-outlines",
+            "add": [
+              "bridges-cleared"
+            ]
+          }
+        ]
+      },
+      "raised-approaches": true,
+      "quay-streets": "^(North|South) Quay$",
+      "lower-quay-roads": "^(Port|Voie|Berges) "
+    },
+    "plants": {
+      "pass-changes": {
+        "1-city": [
+          {
+            "after": "place",
+            "add": [
+              "gardens"
+            ]
+          }
+        ]
+      }
+    },
+    "shops-mapped": {
+      "without": [
+        "overture-places"
+      ]
+    },
+    "shops": {
+      "without": [
+        "registers"
+      ]
+    },
+    "courts": {
+      "box": [
+        -36,
+        44.9,
+        -14,
+        45.1
+      ]
+    },
+    "places": {
+      "from-steps": [
+        "courts",
+        "zoo-herds"
+      ]
+    }
+  }
+}

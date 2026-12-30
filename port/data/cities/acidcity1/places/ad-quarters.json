@@ -1,0 +1,36 @@
+{
+ "quarters": [
+  {
+   "at": [
+    45.0,
+    -16.5012704
+   ],
+   "radius": 400,
+   "topics": "work drink style show"
+  },
+  {
+   "at": [
+    44.9967661,
+    -16.5012704
+   ],
+   "radius": 300,
+   "topics": "food stage bike trip"
+  },
+  {
+   "at": [
+    45.0161697,
+    -16.498539
+   ],
+   "radius": 250,
+   "topics": "stage style show"
+  },
+  {
+   "at": [
+    45.0193138,
+    -16.4977895
+   ],
+   "radius": 250,
+   "topics": "show drink bike"
+  }
+ ]
+}

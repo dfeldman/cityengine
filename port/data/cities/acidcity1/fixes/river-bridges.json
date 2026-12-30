@@ -1,0 +1,5 @@
+{
+ "_": "Made by tools/acid/make.py: small buildings on the outline of a bridge with such a name go.",
+ "names": "^(Pont|Passerelle)\\b",
+ "pylons": []
+}

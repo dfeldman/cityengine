@@ -1,0 +1,121 @@
+{
+ "names": [
+  {
+   "name": "Downtown",
+   "kind": "district",
+   "at": [
+    45.0,
+    -16.5012704
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Summit",
+   "kind": "district",
+   "at": [
+    45.0029644,
+    -16.4958076
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Catalyst Park",
+   "kind": "district",
+   "at": [
+    44.9967661,
+    -16.4958076
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Lantern Quarter",
+   "kind": "district",
+   "at": [
+    44.9977991,
+    -16.5022867
+   ],
+   "rank": 6
+  },
+  {
+   "name": "The Necropolis",
+   "kind": "district",
+   "at": [
+    44.9929931,
+    -16.4961888
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Tokyo Corner",
+   "kind": "district",
+   "at": [
+    44.9946101,
+    -16.4842469
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Acid Links",
+   "kind": "district",
+   "at": [
+    44.9931728,
+    -16.490599
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Heavy Quarter",
+   "kind": "district",
+   "at": [
+    44.9871541,
+    -16.4911071
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Chinatown",
+   "kind": "district",
+   "at": [
+    44.9889507,
+    -16.5007622
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Terminus",
+   "kind": "district",
+   "at": [
+    45.0089832,
+    -16.4923775
+   ],
+   "rank": 6
+  },
+  {
+   "name": "The Stadiums",
+   "kind": "district",
+   "at": [
+    45.014373,
+    -16.4885663
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Far Suburb",
+   "kind": "district",
+   "at": [
+    45.0184155,
+    -16.4879311
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Faubourg",
+   "kind": "district",
+   "at": [
+    45.0175171,
+    -16.4972051
+   ],
+   "rank": 6
+  }
+ ]
+}

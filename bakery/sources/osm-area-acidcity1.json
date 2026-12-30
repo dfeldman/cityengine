@@ -1,0 +1,18 @@
+{
+  "name": "osm-area-acidcity1",
+  "what": "An invented city in OpenStreetMap's format (tools/acid/make.py); the outlines of some fifteen real landmarks in it are OpenStreetMap's.",
+  "maker": "cityengine; OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "credit": "© OpenStreetMap contributors",
+  "url": "https://www.openstreetmap.org/copyright",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-a567c90f": {
+      "accessed": "2026-12-30",
+      "tree": "cfce533fa41c435e9f66a65d61d14a67f57486248c4025b3e49a6f0845825df7",
+      "files": 1,
+      "bytes": 132978
+    }
+  },
+  "use": "2026-12-a567c90f"
+}

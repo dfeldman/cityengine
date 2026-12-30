@@ -1,0 +1,17 @@
+{
+ "hotspots": [
+  {
+   "name": "Yard Plaza",
+   "at": [
+    45.0007995,
+    -30.0012704
+   ],
+   "acts": [
+    "juggler",
+    "painter",
+    "statue"
+   ],
+   "radius": 12
+  }
+ ]
+}

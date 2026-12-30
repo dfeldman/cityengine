@@ -1,0 +1,25 @@
+{
+ "source": "invented",
+ "squares": [
+  {
+   "at": [
+    45.000539,
+    -16.5017786
+   ],
+   "type": "davioud",
+   "pattern": "",
+   "n": 0,
+   "name": "Pyramid Plaza"
+  },
+  {
+   "at": [
+    44.9994251,
+    -16.5017786
+   ],
+   "type": "stone",
+   "pattern": "osm",
+   "n": 5,
+   "name": "Terrace Square"
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+  "id": "acidcity1",
+  "name": "AcidCity1",
+  "note": "An invented city, written by tools/acid/make.py: every feature of the bake and the game in one square kilometre (CHECKLIST.md beside the city).",
+  "region": "san-francisco",
+  "live": false,
+  "test": true,
+  "centre": {
+    "lat": 45.0,
+    "lon": -16.5
+  },
+  "radius": 500,
+  "box": {
+    "west": 2500,
+    "east": 1560,
+    "south": 2090,
+    "north": 2350
+  },
+  "ground": "grass",
+  "styles": [
+    {
+      "id": "victorian",
+      "weight": 2
+    },
+    {
+      "id": "brick",
+      "weight": 2
+    },
+    {
+      "id": "stucco",
+      "weight": 1
+    },
+    {
+      "id": "classical",
+      "weight": 1
+    },
+    {
+      "id": "bauhaus",
+      "weight": 1
+    },
+    {
+      "id": "haussmann",
+      "weight": 1
+    },
+    {
+      "id": "skyscraper",
+      "weight": 1
+    }
+  ],
+  "detail": {
+    "west": 2450,
+    "east": 1500,
+    "south": 2050,
+    "north": 2330
+  },
+  "skyline": [
+    {
+      "name": "Acid Eiffel",
+      "procedural": "eiffelTower",
+      "heightM": 330,
+      "bearing": 0,
+      "lat": 45.0134747,
+      "lon": -16.5330307
+    },
+    {
+      "name": "Acid Montparnasse",
+      "procedural": "montparnasse",
+      "heightM": 210,
+      "bearing": 0,
+      "lat": 44.9913762,
+      "lon": -16.4669693
+    },
+    {
+      "name": "Acid Arche",
+      "procedural": "grandeArche",
+      "heightM": 110,
+      "bearing": 60,
+      "lat": 45.0080848,
+      "lon": -16.4707806
+    },
+    {
+      "name": "Acid Mast",
+      "procedural": "sutroTower",
+      "heightM": 298,
+      "bearing": 0,
+      "lat": 45.0215596,
+      "lon": -16.4745918
+    },
+    {
+      "name": "Acid Gate Bridge",
+      "procedural": "goldenGateBridge",
+      "heightM": 227,
+      "bearing": 20,
+      "lat": 45.0233562,
+      "lon": -16.5330307
+    },
+    {
+      "name": "Acid Sacred Heart",
+      "procedural": "sacreCoeur",
+      "heightM": 83,
+      "bearing": 0,
+      "lat": 44.982393,
+      "lon": -16.4809439
+    },
+    {
+      "name": "Acid Dome",
+      "procedural": "invalidesDome",
+      "heightM": 86,
+      "bearing": 0,
+      "lat": 45.0161697,
+      "lon": -16.4796734
+    },
+    {
+      "name": "Acid Triangle",
+      "procedural": "tourTriangle",
+      "heightM": 180,
+      "bearing": 46,
+      "lat": 45.0017966,
+      "lon": -16.4656989,
+      "hx": 21,
+      "hz": 90
+    },
+    {
+      "name": "Acid First",
+      "procedural": "tourFirst",
+      "heightM": 231,
+      "bearing": 0,
+      "lat": 44.9814947,
+      "lon": -16.4682398
+    },
+    {
+      "name": "Acid Hekla",
+      "procedural": "hekla",
+      "heightM": 221,
+      "bearing": 12,
+      "lat": 45.0233562,
+      "lon": -16.4847551,
+      "hx": 28,
+      "hz": 38
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+ "_": "Made by tools/acid/make.py: the kinds are Paris's.",
+ "kinds": [
+  {
+   "kind": "litter",
+   "all": [
+    "amenity=waste_basket"
+   ],
+   "none": [
+    "indoor=yes"
+   ]
+  },
+  {
+   "kind": "recycling",
+   "all": [
+    "amenity=recycling"
+   ],
+   "none": [
+    "indoor=yes"
+   ]
+  },
+  {
+   "kind": "sanisette",
+   "all": [
+    "amenity=toilets",
+    [
+     "operator=JCDecaux",
+     "access=yes"
+    ]
+   ],
+   "none": [
+    "indoor=yes",
+    "building"
+   ],
+   "why": "the Sanisette: JCDecaux's, or a public one standing free; a café's or a park building's are not one"
+  },
+  {
+   "kind": "market",
+   "all": [
+    "amenity=marketplace"
+   ],
+   "none": [
+    "indoor=yes",
+    "covered=yes",
+    "building"
+   ]
+  },
+  {
+   "kind": "bust",
+   "all": [
+    [
+     "tourism=artwork",
+     "historic=memorial"
+    ],
+    "artwork_type=bust"
+   ],
+   "none": [
+    "indoor=yes",
+    "amenity=waste_basket",
+    "amenity=recycling",
+    "amenity=toilets",
+    "amenity=marketplace",
+    "level",
+    "support~wall|building|facade",
+    "location~wall|building|facade"
+   ],
+   "why": "a figure on a wall, or on some floor of a building, is not a figure on a plinth"
+  },
+  {
+   "kind": "bust",
+   "all": [
+    [
+     "tourism=artwork",
+     "historic=memorial"
+    ],
+    "memorial=bust"
+   ],
+   "none": [
+    "indoor=yes",
+    "amenity=waste_basket",
+    "amenity=recycling",
+    "amenity=toilets",
+    "amenity=marketplace",
+    "level",
+    "support~wall|building|facade",
+    "location~wall|building|facade",
+    "artwork_type"
+   ]
+  },
+  {
+   "kind": "statue",
+   "all": [
+    [
+     "tourism=artwork",
+     "historic=memorial"
+    ],
+    "artwork_type=statue"
+   ],
+   "none": [
+    "indoor=yes",
+    "amenity=waste_basket",
+    "amenity=recycling",
+    "amenity=toilets",
+    "amenity=marketplace",
+    "level",
+    "support~wall|building|facade",
+    "location~wall|building|facade"
+   ],
+   "why": "a figure on a wall, or on some floor of a building, is not a figure on a plinth"
+  },
+  {
+   "kind": "statue",
+   "all": [
+    [
+     "tourism=artwork",
+     "historic=memorial"
+    ],
+    "memorial=statue"
+   ],
+   "none": [
+    "indoor=yes",
+    "amenity=waste_basket",
+    "amenity=recycling",
+    "amenity=toilets",
+    "amenity=marketplace",
+    "level",
+    "support~wall|building|facade",
+    "location~wall|building|facade",
+    "artwork_type"
+   ]
+  },
+  {
+   "kind": "sculpture",
+   "all": [
+    [
+     "tourism=artwork",
+     "historic=memorial"
+    ],
+    "artwork_type=sculpture"
+   ],
+   "none": [
+    "indoor=yes",
+    "amenity=waste_basket",
+    "amenity=recycling",
+    "amenity=toilets",
+    "amenity=marketplace",
+    "level",
+    "support~wall|building|facade",
+    "location~wall|building|facade"
+   ],
+   "why": "a figure on a wall, or on some floor of a building, is not a figure on a plinth"
+  },
+  {
+   "kind": "sculpture",
+   "all": [
+    [
+     "tourism=artwork",
+     "historic=memorial"
+    ],
+    "memorial=sculpture"
+   ],
+   "none": [
+    "indoor=yes",
+    "amenity=waste_basket",
+    "amenity=recycling",
+    "amenity=toilets",
+    "amenity=marketplace",
+    "level",
+    "support~wall|building|facade",
+    "location~wall|building|facade",
+    "artwork_type"
+   ]
+  }
+ ],
+ "stands": [
+  {
+   "lat": 45.0006648,
+   "lon": -16.5019056,
+   "kind": "crepes"
+  },
+  {
+   "lat": 45.0003953,
+   "lon": -16.5015245,
+   "kind": "glaces"
+  },
+  {
+   "lat": 45.0006648,
+   "lon": -16.5016261,
+   "kind": "souvenirs"
+  },
+  {
+   "lat": 44.9995149,
+   "lon": -16.5019056,
+   "kind": "painter"
+  },
+  {
+   "lat": 44.9995149,
+   "lon": -16.5018548,
+   "kind": "painter"
+  },
+  {
+   "lat": 45.0002336,
+   "lon": -16.5003811,
+   "kind": "crepes"
+  },
+  {
+   "lat": 44.9967661,
+   "lon": -16.5034047,
+   "kind": "glaces"
+  },
+  {
+   "lat": 44.9973051,
+   "lon": -16.5034047,
+   "kind": "souvenirs"
+  }
+ ]
+}
