@@ -133,3 +133,13 @@ Test steps proposed with them, for a baked city:
 - a tunnel's floor lies at least its clear height under the ground above;
 - two streets that cross without a common junction are more than 4 m apart in height, or one of them is a structure;
 - no piece of a street is steeper than 40 % (today 144 pieces in San Francisco, 149 in Paris: start from these counts as the limit, then lower it).
+
+## Map data that the bake reads wrongly, and that would show most in Tokyo
+
+Reported by the runtime session, 29 December 2026; not checked here. Its notes with counts: port/build/live/notes/tokyo-audit.md (not in Git). To do as a step of its own after Paris and San Francisco are in use, since both cities change, and before Tokyo is baked.
+
+1. **`level` is ignored.** Only `tunnel` and `layer` are read (src/city/street-tags.ts:77-102). Round the Forum des Halles 121 footways and stairs that lie wholly under the ground pass as ways on the surface, and 87 shops and eateries under the ground are in pois.bin (port/tools/poi-bake.py:216-245; also named-places.ts:28-48, and benches, bins and toilets in furniture.ts). Cure: one shared test "not at street level" (highest level below 0, `location=underground`, or indoor without a level 0) that all of them use.
+2. **Shops on upper floors** are not told from those on the ground floor, so a bar upstairs can take the front of the shop below it. Cure: ground floor first, upper floors left out; keep the level in the record if that costs nothing.
+3. **Widths of streets without a tag.** Japan would get the default: a residential street of 7 m, of it 3.4 m road and two pavements of 1.8 m with trees and lamps. A usual street in Tokyo is 4 m from wall to wall without a pavement. The widths by class belong in the region's data (port/data/regions/japan.json), and no tree or pole is placed where there is no pavement.
+
+Test steps proposed with them: no way on the surface whose level is wholly below 0; no shop front from a node with a level other than 0.
