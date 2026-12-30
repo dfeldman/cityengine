@@ -1,17 +1,6 @@
 [
   {
     "osm": [
-      "relation/2856915"
-    ],
-    "name": "Ancienne porcelainerie de Clignancourt",
-    "procedural": "porcelaineriesClignancourt",
-    "front": 180,
-    "exactFront": true,
-    "height": 17,
-    "note": "montmartre/index.ts → industrial/porcelainerie-clignancourt.ts. OSM relation 2856915 (103 rue Marcadet; holds the monument node 3612399012 and the corner turret). The builder's header plan is way 77770890's (105-107 rue Marcadet, 10 m off), so its outline is fitted into this footprint. front 180 + exactFront keeps the plan north-up. What survives in life is mostly the turret; this draws the builder's works block."
-  },
-  {
-    "osm": [
       "way/49071402"
     ],
     "name": "École élémentaire Gustave Rouanet",
