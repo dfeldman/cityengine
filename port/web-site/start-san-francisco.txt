@@ -7,6 +7,7 @@ port/tune/shaders.conf
 port/tune/web.conf
 port/build/shaders/glsl300es-first.json
 port/engine/shaders/warm.txt
+port/assets/cars/sizes.json
 port/assets/cars/sides-en.webp
 port/assets/cities.json
 public/cities/san-francisco/v3/index.json
