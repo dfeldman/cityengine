@@ -159,6 +159,8 @@ Bugs and unproven things in what exists; first the ones that are likely to show 
 - Street and deck disagree in height: 1,335 of 19,004 places in Paris, 136 of 8,235 in San Francisco, up to 6 m (`decks_ask_test compare CITY`); expressways over streets will have many. The heights are the bake's; the game follows the street | M | D
 - Boats: a city is either a bay or a river (godot/src/boats_port.cpp:85): in a bay `hand-boats.json` is silently ignored, no barges, one set of boats a city, `ferryIslands` cannot be set by a city. Tokyo has a bay AND rivers and canals (AcidCity1) | M | CM
 - Water edges (AcidCity1, metres x,z): walks on a pier drawn as green cycle paths (-600,330), breakwaters with grass on top (-750,430), bands like contour lines on shallow water (-680,385, not looked at again on its latest bake) | S | T
+- Hedges and fences round golf greens and fairways: geo/fences.hpp greens() fences 70 % of all lawns and does not ask geo/golf.hpp, which keeps plants off the same courses (found by AcidCity1; the Presidio course likely too) | S | T
+- Presidio National Cemetery (way 158606174) has no graves: no entry in public/landmarks/san-francisco-cemeteries.json (style "military-tablet"); the file is an input of the bake, so together with the next bake | S | D
 - Three or more levels in one place: never tested. The list of decks is asked by height, so it should hold; AcidCity1's Tokyo corner has the test | S | T
 - Forked tubes and tunnels without a hill above them are not drawn (Peripherique, MacArthur, Geary) | M | D
 - Banks of rivers and canals painted as torn stone (group "Ten", 6); Tokyo's rivers run between concrete walls | M | T
