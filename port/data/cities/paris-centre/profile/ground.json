@@ -226,6 +226,13 @@
   ],
   "terrainTweaks": [
     {
+      "name": "Musée de l'Orangerie: the survey read the light well on its north side as a pit 8 m deep under half the house; the model sank into it to its eaves and looked like a torn stone bank beside the path. Level with the terrace",
+      "kind": "level",
+      "y": 2.6,
+      "fade": 1,
+      "ring": [[48.8636661, 2.3226906], [48.8634671, 2.3233027], [48.8636314, 2.3234261], [48.8638304, 2.3228141]]
+    },
+    {
       "name": "Hôtel de Ville: the bed before the middle of the main front, where the survey read its trees or a tent as a mound 1.4 m high over the foot of the building; level with the square",
       "kind": "level",
       "y": 2.0,

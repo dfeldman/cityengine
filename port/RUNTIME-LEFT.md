@@ -11,7 +11,7 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 3. Rider or camera under the road on steep San Francisco streets: mostly done (29 December). Left: streets baked with a step of 2 to 4 m in them (Donahue -8351,8753; Minnesota 1868,-3348), see "Rider off the ground" below.
 4. Bike console and HUD: DONE on 29 Dec (the lines in group 2). Open: a look on the real iPhone at 1 m.
 5. Raised roads: the pavement's concrete over the wheels is NOT seen (30 December: painted before the deck's road, no depth; pictures of three places). Open: where two decks fork or merge, the higher one's road lies over the wheels on the lower: group 1. And the wedges where two ways meet.
-6. Paris banks painted as stone wall with torn tops ("sand dune"), about 111 places: the largest ugly thing along the Seine.
+6. Paris banks painted as stone wall with torn tops: mostly cured 30 December (notes/banks-30dec.md): unmapped walls get a straight wall with a coping, paving ends at its foot; the "Tuileries bank" was the Orangerie sunk in a pit of the baked ground. Left: ground close to mapped quay walls, slopes wider than 1.5 m; other landmarks standing in pits not searched.
 7. Delivery times and sight cards: hands-off rides should earn 4 to 5 stars, and 21 of 96 cards name a sight that never shows.
 8. Four known fails (tests/known-fails.txt), two of them real: cloth on the riders and a kerb step in Paris.
 9. Frame time again on a quiet Mac, full quality, both cities: one ride gave p95 40 -> 53 ms and nobody has settled it.

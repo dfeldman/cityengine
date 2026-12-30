@@ -719,6 +719,7 @@ inline void buildCorridorEtc(City& c, TileBuild& T) {
     refineAtWalls(T.corridor, *c.terrain);
     { auto d = c.terrain->drapeSteps(T.corridor.positions); while (d.step()) {} }
     liftOnLids(c, T.corridor.positions);
+    if (bankclose::here(c, T.tx, T.tz)) bankmend::feet(T, T.corridor, *c.terrain);
     if (bankmend::here(c, T.tx, T.tz)) { bankmend::ramp(T.corridor, *c.terrain); bankmend::banks(T, T.corridor, *c.terrain); if (c.profile->traits.seaWall) searim::clip(T.corridor, *c.terrain); }      // (port: bank_mend.hpp, paving over a small step in the ground)
     dropSteep(T.corridor, STREET_LAYER_MAX_GRADE);
     T.push("corridor:" + k, GROUP::corridor, "road:concrete:layer:corridor", std::move(T.corridor));

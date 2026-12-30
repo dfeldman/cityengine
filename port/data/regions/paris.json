@@ -136,7 +136,7 @@
   "sound": {"bank": "paris"},
   "transit": {"stock": "metro", "tram": "tram"},
   "surface": {"pavement": "granite", "kerb": "granite", "grass": "lush", "setts": true, "stoneSquares": true, "stabilisedPaths": true, "cliffFaces": true},
-  "banks": {"mend": false, "close": false, "edge": false, "stone": "limestone"},
+  "banks": {"mend": false, "close": true, "edge": false, "stone": "limestone"},
   "bridges": {"oneDeck": true, "footStyles": false},
   "wildlife": "river-town",
   "boats": {"moored": "seine"},
