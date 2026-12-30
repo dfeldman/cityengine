@@ -65,6 +65,7 @@ int main(int argc, char** argv) {
       if (!d.empty()) fail("ride " + std::to_string(id), d);
     } else if (k == "rideTotal") {
       int on = 0;
+  if (std::getenv("ROWS")) for (const RideEdge& e : g.edgeList) if (e.onModel) { Json o = Json::object(); o.set("k", std::string("ride")); o.set("id", (double)e.id); o.set("before", arr(before[e.id])); o.set("heights", arr(e.heights)); std::printf("ROW %s\n", o.dump().c_str()); }   // (a new bake numbers its edges anew: these rows take the place of the golden's)
       for (const RideEdge& e : g.edgeList) if (e.onModel) { on++; if (!goldRide.count(e.id)) fail("ride", "extra lifted edge " + std::to_string(e.id)); }
       if (on != (int)goldRide.size() || on != lifted) fail("rideTotal", "lifted " + std::to_string(lifted) + " onModel " + std::to_string(on) + " want " + std::to_string(goldRide.size()));
       if ((size_t)w["edges"].n != g.edgeList.size()) fail("rideTotal", "edge count");
