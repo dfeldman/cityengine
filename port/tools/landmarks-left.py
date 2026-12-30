@@ -110,7 +110,11 @@ def main():
     for city, name in CITIES.items():
         w = load(REPO, name + '.where.json')
         places, stops, rows, seen = (w or {}).get('at', {}), tour_stops(city), [], set()
+        # (geo/prepare.hpp dropLooseSigns: a sign model whose building's builder writes the name itself is not drawn, on purpose)
+        lettered = {e['name'].split(' ')[0] for e in entries[city] if e.get('procedural') and e.get('osm') and e['procedural'] not in no}
         for e in entries[city]:
+            if e.get('file', '').startswith('models/signs/') and e['name'].split(' ')[0] in lettered:
+                continue
             what = e.get('procedural') or e.get('file')
             if not what or (what not in no and 'file' not in e) or (what, e.get('name')) in seen:
                 continue

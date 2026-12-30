@@ -77,7 +77,7 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - [?] Ads: Paris has too few upright ones (one advert three times in 500 m); backs of shelter panels blank; more flyers for SF | S | T
 - [?][O] Statues: 25 famous Paris ones without a model (Louis XIV, Saint-Michel first), garden Buddha, Briand: need ml1 and the owner's picks | L | T, OL D6
 - [?] Landmarks: Moscone North and West, Fisherman's Wharf second pass, cemeteries flat, 52 simple fountains | L | T, OL D8, CK
-- Paris yellow wall letter box (only the standing POSTE_BOX exists); Ripley's sign 37.80817,-122.41553, the one placed landmark without a builder | S | D, LANDMARKS-LEFT
+- Paris yellow wall letter box (only the standing POSTE_BOX exists) | S | D, LANDMARKS-LEFT
 - [?] Golden Gate at night: Bay Bridge lamps, fog bank over the Gate, several cloud layouts | M | T, notes/clouds
 - [?] Looks: Fleet Week ships, gondola banner, beach fires, better pedestrian underpasses | M | T, OL H8
 - [?] Rocks: Lands End and Buena Vista cubes, riprap off (RIPRAP false), falls angular from 25 m | M | T, OL G9

@@ -14,9 +14,7 @@ Statues placed in the main checkout with nothing within 15 m here (models, no co
 
 ## san-francisco: placed
 
-| priority | name | builder | file (src/render/landmarks) | lines | place | why |
-|---|---|---|---|---|---|---|
-| middle | Ripley's sign | `models/signs/ripleys.glb` | model file |  | 37.80817, -122.41553 | 62 m from a tour stop |
+None.
 
 Far stand-ins on the skyline that draw nothing: none.
 
