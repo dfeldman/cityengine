@@ -51,3 +51,9 @@ Agreed with the runtime session: it changes `town.hpp` to read post/town-heat.js
 - `bake source fetch NAME`: brings back what the store lacks from assetmgr, by hash.
 - Upload runs since 29 December, all but `cityengine-src-data` (map downloads: after both cities are pinned). 175 files that the bucket held sealed stay sealed.
 - Undecided: 24 files of `cityengine-statues-own` (12 statues) are public there, but sealed in the bucket by an earlier session; that index is not uploaded.
+
+## Later: found by the runtime session, 30 December 2026
+
+- **Roofs over shopping streets are left out.** `canopy` in bakery/lib/bake/city/building-outlines.ts drops every `building=roof` with layer 1 or more, because of the roofs over raised railway platforms. Wanted: drop it only where a raised railway runs under or through it (rail-levels.ts looks for that), keep the others. Matters for Tokyo's covered streets. Test case: acidcity2 case 9, x,z 15,180. The game already draws such roofs, on posts.
+- Such a roof gets a guessed shape from the style around it (109 in Paris are `mansard`): it should be flat. The game draws them flat whatever the bake says.
+- A tunnel that is no bore keeps the heights of the hill over it: way 274187 (Chaussée Basse, Paris) climbs to 12 m inside.
