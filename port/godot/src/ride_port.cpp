@@ -406,6 +406,17 @@ struct RidePort::Impl {
   // game.ts:838 the mid ring's landmarks (gp::LM::ring): each its own build, keyed by its index in ground.lms, built and dropped by the worker as the focus moves
   struct LmEvt { bool drop = false; int id = 0; std::unique_ptr<gp::TileGround> g; };
   std::deque<LmEvt> lmIn;            // worker -> main (under mu), in order
+  // worker -> main (under mu): the shared pictures (a wall's page; gmats' textures), each loaded once a ride by the first tile or landmark that needs it. They go ahead of the meshes, for
+  // two queues bring those: what was built next could be drawn first, and its material, made once a ride, stayed without its picture
+  std::vector<std::pair<std::string, Ref<Image>>> pagesIn, imagesIn;
+  void sendPics(std::vector<std::pair<std::string, Ref<Image>>>& pages, std::vector<std::pair<std::string, Ref<Image>>>& images) {
+    std::lock_guard<std::mutex> lk(mu); for (auto& q : pages) pagesIn.push_back(std::move(q)); for (auto& q : images) imagesIn.push_back(std::move(q)); pages.clear(); images.clear();
+  }
+  void takePics() {   // main thread: before any mesh that was taken from a queue gets its material
+    decltype(pagesIn) pg, im; { std::lock_guard<std::mutex> lk(mu); pg.swap(pagesIn); im.swap(imagesIn); }
+    for (auto& q : pg) pageTex[q.first] = ImageTexture::create_from_image(q.second);
+    gmats.addImages(im);
+  }
   std::map<int, Node3D*> lmNodes;    // main: the drawn ones
   TKey lmFocus{-999999, -999999}; bool lmTurn = true;  // worker: the focus the ring was last taken at; a landmark build takes every other turn of the tile loop
   std::vector<TKey> dataWanted;      // main -> worker (under mu): the data ring, the ones ahead first
@@ -970,6 +981,7 @@ static void runLmJob(RidePort::Impl& m, int id) {
   if (m.veg.ready) for (const std::vector<double>& r : e.g->groundRings) m.veg.clear(r);  // landmarks.ts:1828 its paving: the trees and plants on it go
   if (std::getenv("GP_LMLOG")) { const gp::LM& l = m.ground.lms[(size_t)id]; std::fprintf(stderr, "[lmlog] ring build %s tile %d,%d: %zu parts, %.0f ms%s\n", l.name.c_str(), l.tx, l.tz, e.g->parts.size(), nowMs() - t0, l.waits.empty() ? "" : " (coarse ground)"); }
   if (!e.g->error.empty()) UtilityFunctions::printerr(String("RidePort landmark: ") + e.g->error.c_str());
+  { decltype(m.pagesIn) none; m.sendPics(none, e.g->images); }
   std::lock_guard<std::mutex> lk(m.mu);
   for (const std::string& gk : m.ground.groundRe) { int x = 0, z = 0; if (std::sscanf(gk.c_str(), "%d,%d", &x, &z) == 2 && m.claimed.erase({x, z})) m.rebuilds++; }  // its paving / decks: those tiles are built again
   m.ground.groundRe.clear();
@@ -1323,6 +1335,7 @@ void RidePort::_job() {
     // instead of piling up for the whole ride (geo::forgetMemoModels); the next build that wants one makes it again, the same
     geo::forgetMemoModels({"velib|", "moto|", "parking|"});
     if (m.onTile) m.onTile(*out);
+    m.sendPics(out->pages, out->extra.images);
     if (meshing.valid()) meshing.wait();
     { std::lock_guard<std::mutex> lk(m.mu); inHand++; building = false; }
     meshing = std::async(std::launch::async, [&m, &inHand, &building, o = out.release()] {
@@ -1697,9 +1710,7 @@ void RidePort::_process(double delta) {
           t = std::move(m.pending.front()); m.pending.pop_front();
         }
         const TKey k{t->tx, t->tz};
-        // (first of all, and also from a tile that comes too late: a shared picture is loaded once a ride, by the first tile that needs it. Dropped with its tile it left every shop sign a row of blank boxes and every house of a style without its wall)
-        for (auto& pg : t->pages) m.pageTex[pg.first] = ImageTexture::create_from_image(pg.second);
-        m.gmats.addImages(t->extra.images);
+        m.takePics();
         if (dist(k) > view_ring + geo::memcap::keep(gq::cfg().viewKeep)) { std::lock_guard<std::mutex> lk(m.mu); m.claimed.erase(k); m.dropped++; continue; }
         m.leaves.put(k.first, k.second, std::move(t->veg.leaves), t->veg.fall); m.litter.put(k.first, k.second, std::move(t->veg.fall)); m.lamps.put(k.first, k.second, std::move(t->extra.heads)); m.litTiles.insert(k); for (double id : t->extra.lit) m.litIds.insert(id);  // city.lit / litTiles: published for the signals (city.ts:3893)
         m.curRoot = memnew(Node3D);
@@ -1763,7 +1774,7 @@ void RidePort::_process(double delta) {
       auto old = m.lmNodes.find(e.id);  // (a rebuild replaces it in the same frame)
       if (old != m.lmNodes.end()) { old->second->queue_free(); remove_child(old->second); m.lmNodes.erase(old); }
       if (!e.drop && e.g && !e.g->parts.empty()) {
-        m.gmats.addImages(e.g->images);
+        m.takePics();
         Node3D* r = memnew(Node3D); r->set_name(String(("lm_" + std::to_string(e.id)).c_str())); add_child(r);
         for (const gp::Part& pt : e.g->parts) r->add_child(gp::makeNode(pt, sp::isShadowPart(pt) ? sp::material(pt.mat) : m.gmats.get(pt), String(pt.name.c_str())));
         m.lmNodes[e.id] = r;
