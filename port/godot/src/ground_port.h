@@ -387,7 +387,8 @@ struct LM {
   // game.ts:838 the mid ring: an entry at its own point is drawn by its own job (GroundBuilder::lmJob), out to MID + 1 and dropped past MID + 2
   // (landmarks.ts:1442 dropTile), never by its owning tile's build; that tile still plants its decks and plants (stashed here by the job)
   bool ring = false, built = false;
-  std::set<std::pair<int, int>> waits;  // the tiles whose ground its job read while they were not in yet (the coarse grid answered): it is built again as each comes
+  std::set<std::pair<int, int>> waits;  // the tiles whose ground its job read while they were not in yet (the coarse grid answered): it is built again, once, when those that are being loaded are in (lmDue)
+  bool due = false;                     // one of them has come since the last build
   std::vector<lmk::Output::Deck> decks; std::vector<lmk::Output::Plant> plants;
 };
 
@@ -559,7 +560,7 @@ struct GroundBuilder {
     const auto [txd, tzd] = geo::keyTile(t.key);
     const int tx = (int)txd, tz = (int)tzd;
     const bool fresh = seenTiles.insert({tx, tz}).second;
-    if (fresh) for (LM& m : lms) if (m.ring && m.built && m.waits.erase({tx, tz})) m.built = false;  // fine terrain under it is in: drawn again on it (whichever of the two came first, it ends the same)
+    if (fresh) for (LM& m : lms) if (m.ring && m.built && m.waits.erase({tx, tz})) m.due = true;  // fine terrain under it is in: drawn again on it (lmDue says when)
     std::vector<double> arrived;
     // only the buildings some landmark is fitted to (landmarks.ts:1339); the tiles are prepared, which moves the landmarks' own buildings to claimedBuildings
     // (prepare.ts:219), so both lists are read (the TS reads the raw tile: game.ts:1234 landmarks.addTile(raw))
@@ -624,6 +625,15 @@ struct GroundBuilder {
     }
     if (std::getenv("GP_LMLOG")) std::fprintf(stderr, "[lmlog] ring at %d,%d: %zu placed, %zu wait\n", fx, fz, pendingLm.size() - keep.size(), keep.size());
     lmKeep(keep, re);
+  }
+  /** the ring landmarks to build again: something they waited for has come, and nothing they wait for is still coming. A tile that does not
+   *  exist, or lies outside the ring `loading` round the focus, holds nothing back: should it come later, the landmark is built again then. */
+  void lmDue(int fx, int fz, int loading, const std::function<bool(int, int)>& exists) {
+    for (LM& m : lms) {
+      if (!m.due || !m.built) continue;
+      bool coming = false; for (const auto& [x, z] : m.waits) coming = coming || (cheb(x, z, fx, fz) <= loading && exists(x, z));
+      if (!coming) m.due = m.built = false;
+    }
   }
   /** the nearest ring landmark within midRing of the focus not drawn yet (or built before its tile's fine terrain came), -1 if none */
   int lmNext(int fx, int fz) const {
@@ -908,7 +918,8 @@ struct GroundBuilder {
     LM& m = lms[(size_t)i];
     lmReads.clear(); lmReading = true;
     lmParts(m, m.tx, m.tz, out, true);
-    lmReading = false; m.waits.clear();
+    lmReading = false; m.waits.clear(); m.due = false;
+    static const bool log = std::getenv("GP_LMLOG") != nullptr; if (log) std::fprintf(stderr, "[lmlog] build %s\n", m.name.c_str());
     for (const auto& k : lmReads) if (!seenTiles.count(k)) m.waits.insert(k);
     if (beforeMesh) beforeMesh(i, out);  // (trace grid: the last look at the CPU meshes)
     meshParts(out);  // (as tile() ends)

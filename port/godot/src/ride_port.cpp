@@ -1181,6 +1181,7 @@ void RidePort::_job() {
         for (int id : gone) { RidePort::Impl::LmEvt e; e.drop = true; e.id = id; m.lmIn.push_back(std::move(e)); }
         if (std::getenv("GP_LMLOG") && !gone.empty()) std::fprintf(stderr, "[lmlog] ring drop %zu landmark(s) at focus %d,%d\n", gone.size(), f.first, f.second);
       }
+      m.ground.lmDue(f.first, f.second, m.dataRing, [&m](int x, int z) { return m.avail.count({x, z}) > 0; });
       lj = m.ground.lmNext(f.first, f.second);
       if (lj >= 0 && m.lmTurn) { m.lmTurn = false; runLmJob(m, lj); m.publish(); continue; }  // (between the tile builds, nearest first)
       m.lmTurn = true;
