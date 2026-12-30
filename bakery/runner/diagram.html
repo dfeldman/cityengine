@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bake of [[MAP]]</title>
+<style>
+:root { color-scheme: light dark; --ground: #eef1f4; --sheet: #fff; --ink: #18222c; --soft: #566472; --line: #a9b4bf; --game: #d5ebf7; --edge: #1d6f9c; --pick: #c2410c; }
+@media (prefers-color-scheme: dark) { :root { --ground: #12181e; --sheet: #1c252e; --ink: #e6ecf1; --soft: #9dabb8; --line: #4c5a67; --game: #14384c; --edge: #58b0df; --pick: #fb923c; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+header { padding: 14px 20px 12px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 28px; align-items: baseline; }
+h1 { font-size: 20px; margin: 0; }
+header p { margin: 0; color: var(--soft); }
+.key { display: inline-block; width: 22px; height: 13px; border: 1px solid var(--line); border-radius: 3px; background: var(--sheet); vertical-align: -1px; margin-right: 5px; }
+.key.game { background: var(--game); border-color: var(--edge); }
+main { overflow-x: auto; padding: 8px; }
+svg { display: block; margin: 0 auto; max-width: 100%; min-width: 1200px; height: auto; }
+text { font-size: 11.5px; fill: var(--soft); }
+.name { font-size: 14px; font-weight: 600; fill: var(--ink); }
+rect { fill: var(--sheet); stroke: var(--line); }
+.game rect { fill: var(--game); stroke: var(--edge); }
+.box { cursor: pointer; outline: none; }
+.box:hover rect, .box:focus-visible rect { stroke: var(--pick); stroke-width: 2; }
+.way { fill: none; stroke: var(--line); stroke-width: 1.5; }
+marker path { fill: context-stroke; }
+.picked .box:not(.on), .picked .way:not(.on) { opacity: .2; }
+.way.on { stroke: var(--pick); }
+.box.this rect { stroke: var(--pick); stroke-width: 2.5; }
+aside { background: var(--sheet); border-top: 1px solid var(--line); padding: 16px 20px 32px; columns: 320px; column-gap: 40px; overflow-wrap: anywhere; }
+h2 { font-size: 18px; margin: 0 0 2px; }
+h3 { font-size: 13px; margin: 0 0 4px; }
+section { margin: 0 0 16px; }
+section.whole, li { break-inside: avoid; }
+aside p { margin: 0 0 8px; }
+aside ul, aside ol { margin: 0; padding-left: 20px; }
+.soft { color: var(--soft); font-size: 13px; }
+aside button { font: inherit; color: var(--edge); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+code { font: 12.5px ui-monospace, monospace; }
+</style>
+<header>
+  <h1>Bake of [[MAP]]</h1>
+  <p>[[STEPS]] steps, [[TESTS]] tests, [[SOURCES]] outside sources</p>
+  <p><span class="key game"></span>goes into the game ([[GAME]])</p>
+  <p><span class="key"></span>only read by other steps ([[BETWEEN]])</p>
+</header>
+<main>[[SVG]]</main>
+<aside aria-live="polite"></aside>
+<script type="application/json" id="data">[[DATA]]</script>
+<script>
+const all = JSON.parse(document.getElementById('data').textContent), svg = document.querySelector('svg'), side = document.querySelector('aside')
+const KINDS = { source: 'Downloaded sources', data: 'Data written by hand', asset: 'Assets', index: 'Asset lists', map: 'About the map', declared: 'Declared by the game', baked: 'Files already in use' }
+const readers = Object.fromEntries(Object.keys(all).map((n) => [n, Object.keys(all).filter((m) => all[m].takes[n])]))
+const add = (to, tag, text, cls) => { const e = to.appendChild(document.createElement(tag)); if (text != null) e.textContent = text; if (cls) e.className = cls; return e }
+const called = (n) => { const s = all[n].steps.map((x) => x.name).join(', '); return s === n ? n : `${s} (${n})` }
+const link = (to, n) => { const b = add(to, 'button', called(n)); b.type = 'button'; b.onclick = () => pick(n) }
+const far = (n, next, seen = new Set()) => { for (const m of next(n)) if (!seen.has(m)) { seen.add(m); far(m, next, seen) } return seen }
+
+function list(title, rows, tag = 'ul') {
+  if (!rows.length) return
+  const part = add(side, 'section', null, rows.length < 12 ? 'whole' : ''); add(part, 'h3', title); const ul = add(part, tag)
+  for (const r of rows) { const li = add(ul, 'li'); typeof r === 'function' ? r(li) : add(li, 'code', r) }
+}
+
+function pick(n) {
+  const b = all[n]; side.replaceChildren()
+  svg.classList.toggle('picked', !!b)
+  const up = b ? far(n, (m) => Object.keys(all[m].takes)) : new Set(), down = b ? far(n, (m) => readers[m]) : new Set()
+  for (const g of svg.querySelectorAll('.box')) { const m = g.dataset.n; g.classList.toggle('on', m === n || up.has(m) || down.has(m)); g.classList.toggle('this', m === n) }
+  for (const w of svg.querySelectorAll('.way')) { const { a, b: to } = w.dataset; w.classList.toggle('on', !!b && ((up.has(a) && (up.has(to) || to === n)) || ((down.has(a) || a === n) && down.has(to)))) }
+  if (!b) {
+    add(side, 'h2', 'How to read it')
+    add(side, 'p', 'Each box is a step. It runs after everything to its left that leads into it, and again only when something it reads has changed.')
+    add(side, 'p', 'Pick a box to see what it does, everything it needs, and everything that depends on it.')
+    add(side, 'p', 'An arrow is left out where a longer route already shows the dependency. The list for each box is complete.', 'soft')
+    return
+  }
+  for (const s of b.steps) { add(side, 'h2', s.name); add(side, 'p', s.does); add(side, 'p', s.language, 'soft') }
+  list('Takes from other steps', Object.entries(b.takes).map(([p, files]) => (li) => { link(li, p); add(li, 'div', [...new Set(files)].join(', '), 'soft') }))
+  for (const [k, files] of Object.entries(b.outside)) list(KINDS[k] ?? k, files)
+  list('Read by', readers[n].map((m) => (li) => link(li, m)))
+  list('Makes', b.steps.flatMap((s) => s.makes))
+  add(side, 'p', b.game ? 'In the game: ' + b.game : 'Not a game file; it can be deleted and is made again when needed.', 'soft').style.marginBottom = '16px'
+  list('Tested by', b.tests.map((t) => (li) => { add(li, 'strong', t.name); add(li, 'div', t.does, 'soft') }))
+  for (const s of b.steps) {
+    list('Set by the recipe', Object.entries(s.params).map(([k, v]) => k + ': ' + (typeof v === 'string' ? v : JSON.stringify(v))))
+    list(s.passes.length + ' passes, in this order', s.passes, 'ol')
+  }
+  const back = add(side, 'p'); back.style.marginTop = '20px'; const x = add(back, 'button', 'Show the whole diagram again'); x.type = 'button'; x.onclick = () => pick()
+}
+svg.addEventListener('click', (e) => pick(e.target.closest('.box')?.dataset.n))
+svg.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e.target.closest('.box')?.dataset.n) } })
+addEventListener('keydown', (e) => { if (e.key === 'Escape') pick() })
+pick()
+</script>
+</html>

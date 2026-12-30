@@ -15,6 +15,8 @@
 
   bake publish BAKE --to FOLDER       lays packs and web files out, named by content, the lists of names last; FOLDER.tsv says how to send each
 
+  bake diagram MAP [--to FILE]        the steps and what each takes from which, as a page to look at
+
   bake python               lays out the Python packages of bakery/python.txt for the steps that use them
 
   bake source               the sources, and which snapshot is in use
@@ -27,7 +29,7 @@ MAP is a recipe or `all`. BAKE is an ID, or a map for its current bake. Only `us
 """
 import json, os, sys, time
 
-import bakes, credits, engine as engines, fetch, publish, recipes as recipe_files, sources, store as stores, use, wheels
+import bakes, credits, diagram, engine as engines, fetch, publish, recipes as recipe_files, sources, store as stores, use, wheels
 
 
 FEW = 12   # files of a list that `trace` prints
@@ -146,6 +148,14 @@ def main(args):
             print(f"{'deleted' if do else 'would delete (--yes does it)'}: {n} files, {size / 1e6:.1f} MB")
             for p in strange:
                 print(f"  left alone, not ours: {p}")
+            return 0
+        if word == "diagram":
+            to = take(rest, "--to", True)
+            for m in maps(recipes, *rest):
+                path = to or f"bake-{m}.html"
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(diagram.page(engines.Engine(recipes, store, m, dry=True)))
+                print(os.path.abspath(path))
             return 0
         with store.lock():
             if word == "maps":
