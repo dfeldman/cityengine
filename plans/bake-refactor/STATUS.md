@@ -9,7 +9,8 @@ Kept up to date after every commit of weight. The plan: PLAN.md. How the old bak
 | Originals pinned, in assetmgr | done: 4,863 files uploaded and checked from outside; map downloads (`cityengine-src-data`) after San Francisco is pinned |
 | The bake cut into steps, recipes switched | done, 35085a2f: 85 passes, none asks which city it is in; small maps equal byte for byte |
 | Places as data, Montréal test area | done, fc610dc1; NEW-MAP.md is the way for a new city |
-| paris-centre and san-francisco against the old bake | under way: Paris reference bake runs, then the new bake, then the comparison; San Francisco after it |
+| paris-centre against the old bake | done, 29 December 2026 (code 2d20d2ec): of 12,783 files only tile 5_-26 differs (building b550934869, whose height was not a number in the old bake), with its size in index.json and farmass.bin; river.json is new. Bake it again from the data of the day before it goes into use |
+| san-francisco against the old bake | under way |
 | Packs and web files by content | done in bakery/; the game's side is with the runtime session |
 | Planners in C++, shops, lists | in the recipes |
 | Pictures, letters, sounds, statues, browser sheets | steps in `shared`; what differs from today is not in use. MADE-ASSETS.md: what is no step |
