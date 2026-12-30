@@ -57,12 +57,12 @@ No code compares the region's name; `profile.id` is only for finding files. A te
 ## Driving side
 `traffic.side` ("right", "left") -> `geo/traffic/side.hpp`. In the simulation a lane, a slot or a swerve is a KERB coordinate (+ towards the kerb one keeps to); `RideGraph::side` (+1, -1), set once from the profile, turns it into metres to the right. City building reads `profile->traffic.side`. Try it: `TUNE_side_DRIVE_SIDE=-1` before any program.
 Follows the side: cars, buses, two-wheelers, cyclists, the rider's own place, turns and who gives way, parked cars' heading, one-way parking side, lane and stop lines, STOP words, painted bus and cycle lanes, road sign posts, Paris signal posts, which way a street track runs.
-Still assumes the right:
-- One-way streets and roundabouts keep the direction of the map (a left-driving city's map is already right; Paris and San Francisco mirrored for a test go round the wrong way). A one-way carriageway with oncoming traffic at its kerb (Market Street) has its cars at the far edge: `side::oncomingAtKerb`.
-- San Francisco's mast-arm signals (the model has no mirror) and the plain signals of other styles (city_furniture.hpp, below the fine ones).
-- The delivery van's sliding door (work_vans.hpp). Not looked at: doors of buses and trams, the driver's seat (carkit), where a bus halts beside its mapped stop.
-- Two-track tram and cable lines whose direction the map gives; bridge_cars.hpp (six lanes of the Golden Gate); lane arrows (a search of city_roads.hpp found none).
-- The faces of the signs themselves (a keep-right arrow, a roundabout's arrows): they come with the sign catalogue.
+Also: signals of every style with their arm, side head and walkers' head (mirrored models, `signalFor(..., side)`), a delivery van's sliding door, the Golden Gate's cars.
+Nothing turns a direction that comes from the map: one-way streets, roundabouts and mapped tracks of a left-driving city are right as they are. For a map drawn for the right, tests add `TUNE_turned_map_ON=1` (every one-way street the other way, in the tiles and the ride graph; roundabouts then run clockwise). Without it such a ride means little.
+The driver's seat is `traffic.driver` ("left", "right"), of its own: it says which cars are sold there, not where they drive. Japan: right.
+Tests: `left_side_test CITY` (rings, tiles against ride graph, lamps, van, seat), `traffic_flow_test sides=1` (contacts right against left, wrong half of the street). San Francisco, 60 pairs of 10 minutes: 195 contacts an hour right, 220 left (+13 %, standard error 6 %); Paris, 16 pairs: 71 and 56.
+Not there on either side: nobody turns on red, buses do not halt at stops, walkers do not look before they cross. A bus stop stands where the map has it.
+Still assumes the right: the doors of the city bus (a model with its doors on the right), the faces of signs (keep-right arrow, roundabout arrows: the sign catalogue's).
 
 ## Surfaces to come (design now, so that the refactor leaves room)
 The ground is a height field; plazas, holes, decks and tunnels are not. Each becomes a post-bake list of polygons or ribbons with heights, and one runtime question "what can be stood on at x, z, near height y" answers for rider, people, cars and props alike. Groundwork, map of today and plan: SURFACES.md.

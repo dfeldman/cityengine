@@ -124,8 +124,8 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - [?] Linux: trees and leaves white where the card has no ASTC | S | P
 
 ## 6. City and language leftovers (7)
-- Left driving: one-way streets, roundabouts, mast-arm signals, van door, Golden Gate cars still keep right (CITY-MODULES.md, Driving side) | L | CM
-- Left driving: Market Street's side carriageways too near the main line (contacts 67 against 39) | M | T
+- Left driving: doors of the city bus model, arrows on sign faces; cars' right-hand seat and mirrored signals not yet looked at in a picture, shader variants of cars and vans to collect (CITY-MODULES.md, Driving side) | S | CM
+- Left driving: San Francisco turned round has 13 % (+- 6) more contacts than on the right, cause not found; without turned_map Market Street stays bad, as it must | S | T
 - App menus English only; one magazine page for each kind of kiosk, whatever the language; `ja` and `zh` have no words for taxis, bins, vans [?] | S | CM
 - [?] No field yet: pots, house bins, covers, path lamps, kiosk slide, metro panel | S | CM
 - [?] geo/far_clusters.hpp holds five towns; the gate misses bare positions in metres; locals called `paris` that hold a trait | S | CM
