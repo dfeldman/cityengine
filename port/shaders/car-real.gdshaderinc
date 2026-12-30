@@ -29,7 +29,7 @@ void vertex() {
     if (UV2.y > 0.0) { c = cos(st); s = sin(st); d = vec3(d.x * c + d.z * s, d.y, d.z * c - d.x * s); n = vec3(n.x * c + n.z * s, n.y, n.z * c - n.x * s); }
     p = d + vec3(hub, UV2.x, UV2.y);
   }
-  vA = vec4(p, COLOR.r * 255.0); vB = vec4(unpack(INSTANCE_CUSTOM.x), COLOR.g * 255.0); float zb = floor(INSTANCE_CUSTOM.z + 0.5); vD = vec3(mod(floor(zb / 128.0), 8.0), mod(floor(zb / 1024.0), 128.0) * 0.05 - 1.0, floor(zb / 131072.0) * 0.05 + 0.9); vC = vec4(mod(zb, 128.0), mod(floor(INSTANCE_CUSTOM.w), 4.0), fract(INSTANCE_CUSTOM.w), COLOR.b); vL = n;
+  vA = vec4(p, COLOR.r * 255.0); vB = vec4(unpack(INSTANCE_CUSTOM.x), COLOR.g * 255.0); float zb = floor(INSTANCE_CUSTOM.z + 0.5); vD = vec3(mod(floor(zb / 128.0), 8.0), mod(floor(zb / 1024.0), 128.0) * 0.05 - 1.0, (zb < 8388608.0 ? 1.0 : -1.0) * (mod(floor(zb / 131072.0), 64.0) * 0.05 + 0.9)); vC = vec4(mod(zb, 128.0), mod(floor(INSTANCE_CUSTOM.w), 4.0), fract(INSTANCE_CUSTOM.w), COLOR.b); vL = n;
   { float w4 = floor(INSTANCE_CUSTOM.w), a = floor(UV2.x), b = floor(-UV2.y); vE = vec4(fract(UV2.x) * 10.0, -fract(-UV2.y) * 10.0, a / 100.0, -b / 100.0); if (COLOR.b > 0.5) vE = vec4(UV2.y); vec3 q = floor(vB.rgb * 255.0 + 0.5);
     vW = vec4(COLOR.b > 0.5 ? 0.0 : COLOR.a, floor(fract(INSTANCE_CUSTOM.w) * 100.0 + 0.5) + mod(q.x + q.y * 3.0 + q.z * 7.0, 911.0), mod(floor(w4 / 8.0), 64.0) / 63.0, mod(floor(w4 / 4.0), 2.0) + 2.0 * floor(w4 / 512.0)); }
   mat4 w = bjs_F * MODEL_MATRIX; vec4 q = w * vec4(p, 1.0); vP = q.xyz; vN = mat3(w) * n; vX = w[0].xyz; vY = w[1].xyz; vZ = w[2].xyz;
@@ -40,7 +40,7 @@ void fragment() {
   vec3 ng = normalize(vN), v = normalize(tr_eye - vP), col; if (!FRONT_FACING) ng = -ng; float t = TIME + vC.z;
   CwCar cw = CwCar(vE, vW.x, vD.y + 1.22, vD.z + 0.17, floor(vW.y + 0.5), vW.z, mod(floor(vW.w + 0.5), 2.0), vD.x < 0.5 ? 1.0 : 0.0, step(1.5, vW.w)); float far = length(tr_eye - vP);
   if (kind < 20.0) {   // a pane: the street in it, and the cabin behind it (seats, a dash, the light of the far windows)
-    vec3 e = tr_eye - vP, d = -normalize(vec3(dot(vX, e), dot(vY, e), dot(vZ, e))), o = vA.xyz, amb = tr_ambient(vP, ng), inside = vec3(0.012) * amb; vec3 head = vec3(-CP_SEAT_X, vD.z, vD.y); float sill = head.y > 1.45 ? head.y - 0.42 : 0.93, floorY = sill - 0.15;
+    vec3 e = tr_eye - vP, d = -normalize(vec3(dot(vX, e), dot(vY, e), dot(vZ, e))), o = vA.xyz, amb = tr_ambient(vP, ng), inside = vec3(0.012) * amb; vec3 head = vec3(vD.z > 0.0 ? -CP_SEAT_X : CP_SEAT_X, abs(vD.z), vD.y); float sill = head.y > 1.45 ? head.y - 0.42 : 0.93, floorY = sill - 0.15;
     float tx = d.x > 0.0 ? (0.8 - o.x) / max(d.x, 1e-3) : (-0.8 - o.x) / min(d.x, -1e-3); vec3 q = o + d * tx;
     if (tx > 0.25 && q.y > sill) inside = tr_ambient(vP, normalize(-v + vec3(0.0, 0.25, 0.0))) * 0.4 * smoothstep(sill, sill + 0.06, q.y);
     if (d.y < -0.02) { float k = (floorY - o.y) / d.y; vec3 s = o + d * k; if (k > 0.0 && k < tx) inside = vec3(0.035) * amb * (0.6 + 0.4 * tr_noise(s.xz * 9.0)); }

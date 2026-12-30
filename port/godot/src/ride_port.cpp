@@ -665,7 +665,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
     putInstance(machineFleet(m, q.kind, q.look, d < PARKED_TWO_NEAR), q.x, y, q.z, q.yaw, std::atan2(yf - yb, 1.3), 1, 1, 1, (float)q.paint[0], (float)q.paint[1], (float)q.paint[2], -1, q.roll); if (m.blobs.on() && nearCam(q.x, q.z)) m.blobs.push(q.x, q.z, q.yaw, 1.8, .6, 1.1, blobGround);
   }
   DSM("cars.draw");
-  if (m.cars && m.buildCity.profile->surface.longDecks) m.bridgeCars.each(dtDraw, m.camX, m.camZ, [&](Vehicle& v) { m.cars->draw(v, [&v](double, double) { return *v.y; }); });   // the Golden Gate's lanes
+  if (m.cars && m.buildCity.profile->surface.longDecks) m.bridgeCars.keep = m.buildCity.profile->traffic.side, m.bridgeCars.each(dtDraw, m.camX, m.camZ, [&](Vehicle& v) { m.cars->draw(v, [&v](double, double) { return *v.y; }); });   // the Golden Gate's lanes
   feet = NAN; if (m.cars) { m.cars->drawParked(stand, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ); m.cars->end(); }
   DSM("parked.draw");
   if (m.crowdF) m.crowdF->begin(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ);

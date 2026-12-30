@@ -28,6 +28,7 @@
   },
   "traffic": {
     "side": "left",
+    "driver": "right",
     "density": 1,
     "parked": 0,
     "_mix": "smart, hatchback, van and minivan stand in for kei cars",

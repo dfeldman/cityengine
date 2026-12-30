@@ -18,6 +18,7 @@ struct Taxi {
 
 struct Traffic {
   double side = 1;                         // "right" 1, "left" -1 (traffic/side.hpp)
+  bool driverRight = false;                // "driver": the wheel is on the right ("left": false); of the cars sold there, whatever the side of the road
   double density = 1, parked = 1;          // times the usual number of cars that drive, of cars at the kerb and in car parks
   std::vector<CarKind> mix = {{"sedan", 22}, {"hatchback", 18}, {"suv", 12}, {"van", 7}, {"minivan", 7}, {"sedan", 6, "taxi"}};
   int wagons = 2;                          // of twelve saloons, how many are estates
@@ -35,6 +36,7 @@ struct Traffic {
 inline void parse(Traffic& t, const Json& j) {
   const Json& o = j["traffic"];
   std::string word = t.side < 0 ? "left" : "right"; take(o, "side", word); t.side = side::sideSign(word);
+  word = t.driverRight ? "right" : "left"; take(o, "driver", word); t.driverRight = word == "right";
   take(o, "density", t.density); take(o, "parked", t.parked);
   if (const Json& m = o["mix"]; m.type == Json::Arr) {
     t.mix.clear();

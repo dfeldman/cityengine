@@ -76,6 +76,7 @@
   "bike": {"frame": "#b8452c", "guard": "#2f3338", "letters": "#f3eee2", "basket": "#55585b", "name": "", "number": ""},
   "traffic": {
     "side": "right",
+    "driver": "left",
     "density": 1,
     "parked": 1,
     "mix": [["sedan", 22], ["hatchback", 18], ["suv", 12], ["van", 7], ["minivan", 7], ["sedan", 6, "taxi"]],

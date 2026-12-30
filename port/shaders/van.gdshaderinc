@@ -30,7 +30,7 @@ void vertex() {
     p = d + vec3(hub, UV);
   }
   float k = floor(COLOR.r * 255.0 + 0.5), zb = floor(INSTANCE_CUSTOM.z + 0.5), w4 = floor(INSTANCE_CUSTOM.w), two = w4 - 1.0; vec3 paint = unpack(INSTANCE_CUSTOM.x), second = w4 < 0.5 ? paint : vec3(floor(two / 4096.0), mod(floor(two / 64.0), 64.0), mod(two, 64.0)) / 63.0;
-  vA = vec4(p, k); vB = vec4(k < 1.5 || k > 15.5 ? paint : k < 2.5 ? second : COLOR.gba, fract(INSTANCE_CUSTOM.w)); vC = second; vD = vec4(mod(floor(zb / 128.0), 8.0), mod(floor(zb / 1024.0), 128.0) * 0.05 - 1.0, floor(zb / 131072.0) * 0.05 + 0.9, mod(zb, 128.0));
+  vA = vec4(p, k); vB = vec4(k < 1.5 || k > 15.5 ? paint : k < 2.5 ? second : COLOR.gba, fract(INSTANCE_CUSTOM.w)); vC = second; vD = vec4(mod(floor(zb / 128.0), 8.0), mod(floor(zb / 1024.0), 128.0) * 0.05 - 1.0, (zb < 8388608.0 ? 1.0 : -1.0) * (mod(floor(zb / 131072.0), 64.0) * 0.05 + 0.9), mod(zb, 128.0));
   mat4 w = bjs_F * MODEL_MATRIX; vec4 q = w * vec4(p, 1.0); vP = q.xyz; vN = mat3(w) * n; vL = n; vX = w[0].xyz; vY = w[1].xyz; vZ = w[2].xyz; vE = (CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz) * mat3(MODEL_MATRIX);
   POSITION = PROJECTION_MATRIX * VIEW_MATRIX * bjs_F * q;
   float pic = step(9.5, UV2.y), des = mod(trade + 8.0 * floor(fract(INSTANCE_CUSTOM.w) * 6.05), 32.0);   /* which of the 32 it carries: the same one all its life */ vS = (vec2(mod(des, 4.0), floor(des / 4.0)) + clamp(vec2(UV2.x, UV2.y - 10.0), 0.004, 0.996)) / vec2(4.0, 8.0);
@@ -41,7 +41,7 @@ void fragment() {
   vec3 ng = normalize(vN), v = normalize(tr_eye - vP), col; if (dot(ng, v) < 0.0) ng = -ng;
   float seed = floor(vB.w * 64.0 + 0.5), far = length(tr_eye - vP); CwCar cw = CwCar(vec4(0.0), 0.0, vD.y + 0.85, vD.z + 0.17, seed, mix(VAN_WEAR, VAN_WEAR2, tr_hash(vec2(seed * 1.7, 3.0))), grey_dust, vD.x < 0.5 ? 1.0 : 0.0, 1.0);
   if (k > 4.5 && k < 5.5) {   // a pane: the street in it, the cab behind it
-    vec3 o = vA.xyz, d = normalize(o - vE), amb = tr_ambient(vP, ng), inside = vec3(0.012) * amb, hd = vec3(-CP_SEAT_X, vD.z, vD.y); float sill = hd.y - 0.42, floorY = sill - 0.5;
+    vec3 o = vA.xyz, d = normalize(o - vE), amb = tr_ambient(vP, ng), inside = vec3(0.012) * amb, hd = vec3(vD.z > 0.0 ? -CP_SEAT_X : CP_SEAT_X, abs(vD.z), vD.y); float sill = hd.y - 0.42, floorY = sill - 0.5;
     float tx = d.x > 0.0 ? (0.92 - o.x) / max(d.x, 1e-3) : (-0.92 - o.x) / min(d.x, -1e-3), wall = hd.z - 0.42; vec3 q = o + d * tx;
     if (tx > 0.25 && q.y > sill) inside = tr_ambient(vP, normalize(-v + vec3(0.0, 0.25, 0.0))) * 0.4 * smoothstep(sill, sill + 0.06, q.y);
     if (d.y < -0.02) { float g = (floorY - o.y) / d.y; vec3 s = o + d * g; if (g > 0.0 && g < tx) inside = vec3(0.03) * amb * (0.6 + 0.4 * tr_noise(s.xz * 9.0)); }

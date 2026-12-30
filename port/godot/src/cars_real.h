@@ -45,7 +45,7 @@ struct RealFleet {
     tc::writeCache(key, im); return im;
   }
   void work(int c) {   // one of the port's own, three levels (its corners: van.gdshaderinc)
-    for (int l = 0; l < LODS; l++) { const geo::vans::Van q = geo::vans::build(c - NREAL, LODS - 1 - l, trades.empty() ? nullptr : trades.data()); if (!l) { Body& B = body[c]; B.L = q.L; B.length = q.length; B.width = q.width; B.height = q.height; B.headY = q.headY; B.headZ = q.headZ; }
+    for (int l = 0; l < LODS; l++) { const geo::vans::Van q = geo::vans::build(c - NREAL, LODS - 1 - l, trades.empty() ? nullptr : trades.data(), kerb); if (!l) { Body& B = body[c]; B.L = q.L; B.length = q.length; B.width = q.width; B.height = q.height; B.headY = q.headY; B.headZ = q.headZ; }
       const int64_t n = (int64_t)q.v.size(); PackedVector3Array P, N; PackedColorArray C; PackedVector2Array U, U2; PackedInt32Array I; P.resize(n); N.resize(n); C.resize(n); U.resize(n); U2.resize(n); I.resize((int64_t)q.i.size());
       for (int64_t i = 0; i < n; i++) { const auto& a = q.v[(size_t)i]; const auto k = geo::vans::look(a.mat); P.set(i, Vector3(a.p[0], a.p[1], a.p[2])); N.set(i, Vector3(a.n[0], a.n[1], a.n[2])); C.set(i, Color((float)k.mat / 255.f, (float)k.c[0], (float)k.c[1], (float)k.c[2])); U.set(i, Vector2(a.axle[0], a.axle[1])); U2.set(i, Vector2((float)q.hub, 0)); }
       for (const auto& r : q.runs) for (uint32_t i = r.from; i < r.to; i++) { if (r.trade == geo::vans::SIDE_RUN) { const auto& p = q.v[i].p; const double u = std::clamp((p[2] - r.z0) / (r.z1 - r.z0), 0.0, 1.0), h = std::clamp((r.y1 - p[1]) / (r.y1 - r.y0), 0.0, 1.0); U2.set(i, Vector2((float)(r.s > 0 ? u : 1 - u), (float)(10 + h))); } else U2.set(i, Vector2((float)q.hub, (float)(1 + r.trade))); }   /* (a painted side: its picture's u, and 10 + v from the top) */ for (size_t i = 0; i < q.i.size(); i++) I.set((int64_t)i, (int32_t)q.i[i]);
@@ -58,6 +58,7 @@ struct RealFleet {
     Ref<Image> im = gp::dfImage(f); if (im.is_null()) return im; im->convert(Image::FORMAT_RGBA8); if (gq::cfg().mobile) im->resize(im->get_width() / 2, im->get_height() / 2); im->generate_mipmaps();
     if (fmt == tc::ETC2) im->compress(Image::COMPRESS_ETC2, Image::COMPRESS_SOURCE_GENERIC); else if (fmt != tc::RAW) im->compress(Image::COMPRESS_ASTC, Image::COMPRESS_SOURCE_GENERIC, Image::ASTC_FORMAT_4x4); tc::writeCache(key, im); return im;
   }
+  double kerb = 1; bool driverRight = false;   // the profile's traffic: a van's sliding door, the wheel
   void load(const std::string& root) {
     sidesIm = sides(sidesFile.empty() ? "" : root + "/port/assets/cars/" + sidesFile);
     const std::string dir = root + "/port/assets/cars/"; std::string z; uint32_t raw = 0; if (!geo::datafs::read(dir + "cars.bin", z) || z.size() < 8) { stage = -1; return; }
@@ -106,7 +107,7 @@ struct RealFleet {
   void put(int c, double dist, const Transform3D& x, float paint, double steer, double spin, int bits, int tint, double phase, int trade = -1, int wear = 0) {   // bits: + 128, 256, 512 who is in it; trade: the name on a working vehicle's side; wear: 1 Paris + 2 x wear (0 to 63) + 128 looked after (car-wear.gdshaderinc)
     const auto& q = gq::cfg(); if (q.carThin > 0 && view.behind(x.origin.x, x.origin.z)) return;
     if (c >= NREAL) bits = (bits & ~64) + (trade >= 0 ? 64 : 0);
-    bits += 1024 * std::clamp((int)std::lround((body[c].headZ + 1) / 0.05), 0, 127) + 131072 * std::clamp((int)std::lround((body[c].headY - 0.9) / 0.05), 0, 63);
+    bits += 1024 * std::clamp((int)std::lround((body[c].headZ + 1) / 0.05), 0, 127) + 131072 * std::clamp((int)std::lround((body[c].headY - 0.9) / 0.05), 0, 63) + (driverRight ? 8388608 : 0);
     Lod& d = body[c].lod[q.carThin > 0 && dist >= q.carThin ? 3 : dist < REAL_LOD0 * q.carNear ? 0 : dist < REAL_LOD1 * q.carNear ? 1 : 2]; if (d.n >= d.cap) room(d, d.cap * 2);
     double s = std::fmod(spin / (2 * PI), 1.0); if (s < 0) s += 1; const float turn = (float)(std::floor((std::clamp(steer, -0.9, 0.9) + 1) * 1000) * 1024 + std::min(1023.0, std::floor(s * 1024)) + (c >= NREAL && trade > 0 ? 2097152 * (trade & 7) : 0));
     float* o = d.buf.ptrw() + (int64_t)d.n * 16; for (int r = 0; r < 3; r++) { for (int k = 0; k < 3; k++) o[r * 4 + k] = (float)x.basis.rows[r][k]; o[r * 4 + 3] = (float)x.origin[r]; } o[12] = paint; o[13] = turn; o[14] = (float)bits; o[15] = (float)(tint + (c < NREAL ? 4 * wear : 0) + std::clamp(phase, 0.0, 0.99)); d.n++;

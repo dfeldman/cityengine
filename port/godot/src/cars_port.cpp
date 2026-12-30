@@ -192,7 +192,7 @@ void fragment() {
       float t = ((i == 0 ? SEAT_FRONT : SEAT_BACK) - o.z) / (abs(d.z) < 1e-3 ? 1e-3 : d.z); vec3 s = o + d * t; float x = abs(s.x) - 0.37;
       if (t > 0.02 && t < tx + 0.1 && ((abs(x) < 0.23 && s.y < 1.02) || (abs(x) < 0.12 && s.y < 1.22))) inside = vec3(0.045, 0.043, 0.042) * amb * (0.55 + 0.5 * smoothstep(0.7, 1.2, s.y));
     }
-    if (vPeople > 0.5) { float hh = floor(vHead + 0.5); cp_people(o, d, vec3(-CP_SEAT_X, floor(hh / 128.0) * 0.05 + 0.9, mod(hh, 128.0) * 0.05 - 1.0), floor(vPeople + 0.5), fract(0.5 + dot(vPaint2, vec3(3.1, 7.7, 5.3))), amb, tx + 0.1, inside); }
+    if (vPeople > 0.5) { float hh = floor(vHead + 0.5); cp_people(o, d, vec3(hh < 8192.0 ? -CP_SEAT_X : CP_SEAT_X, mod(floor(hh / 128.0), 64.0) * 0.05 + 0.9, mod(hh, 128.0) * 0.05 - 1.0), floor(vPeople + 0.5), fract(0.5 + dot(vPaint2, vec3(3.1, 7.7, 5.3))), amb, tx + 0.1, inside); }
     col = tr_pane(p, ng, n, v, inside * GLASS_TINT + vEmit * tr_unexpose, vec3(1.0), GLASS_F0);
   } else {
     TrMat m = tr_mat(tr_lin(base), 0.45); m.ao = vAO; float hi = max(base.r, max(base.g, base.b)), lo = min(base.r, min(base.g, base.b));
@@ -543,7 +543,7 @@ CarFleet::CarFleet(Node3D* parent, geo::ProfilePtr place) : I(new Impl) {
   I->wheelMesh = I->toMesh(ck::buildWheel().build());
   I->makeNode("car_wheels", I->wheelMesh, CAP_WHEELS, I->wheelMM, I->wheelNode);
   I->wheelBuf.resize((int64_t)CAP_WHEELS * 16);
-  I->startWorker(); if (gq::cfg().carModels) I->real.sidesFile = std::getenv("GP_NOSIDES") || I->place->words->pictures.vans.empty() ? "" : "sides-" + I->place->words->pictures.vans + ".webp", I->real.start(geo::datafs::root(), I->said().trades); else I->real.stage = -1;
+  I->startWorker(); if (gq::cfg().carModels) I->real.kerb = I->place->traffic.side, I->real.driverRight = I->place->traffic.driverRight, I->real.sidesFile = std::getenv("GP_NOSIDES") || I->place->words->pictures.vans.empty() ? "" : "sides-" + I->place->words->pictures.vans + ".webp", I->real.start(geo::datafs::root(), I->said().trades); else I->real.stage = -1;
 }
 CarFleet::~CarFleet() { I->stopWorker(); }
 
@@ -667,7 +667,7 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
   // who is in it: a driver always, now and then somebody beside or behind (the car's own number says)
   { const double a = (hashId((int)v.id + 7001) % 1000) / 1000.0; bits += 128 + (a < BESIDE ? 256 : 0) + (a > 1 - BEHIND ? 512 : 0); }
   if (t.real >= 0) m.real.put(t.real, dc, body, packRgb(t.paint), t.steer, t.spin, bits, t.real >= NREAL ? packTwo(t.real == NREAL + geo::vans::STEPVAN ? t.paint : t.paint2) : t.real == CITYBUS ? m.place->traffic.busSkin : t.kit == NREAL + geo::vans::KIT_POLICE ? 3 : 0, t.phase, t.trade, wearOf(t.phase, packRgb(t.paint), t.real, t.kit >= 0 || t.real >= AMBULANCE, m.place->traffic.greyDust));
-  if (t.real < 0 && t.shape) { const double H = L.max[1]; const bool cab = H > 1.75; bits += 1024 * std::clamp((int)std::lround((L.frontAxleZ - (cab ? 0.35 : 1.05) + 1) / 0.05), 0, 127) + 131072 * std::clamp((int)std::lround((std::min(H - 0.25, cab ? 1.55 : 1.18) - 0.9) / 0.05), 0, 63);   // (where the driver's head is)
+  if (t.real < 0 && t.shape) { const double H = L.max[1]; const bool cab = H > 1.75; bits += 1024 * std::clamp((int)std::lround((L.frontAxleZ - (cab ? 0.35 : 1.05) + 1) / 0.05), 0, 127) + 131072 * std::clamp((int)std::lround((std::min(H - 0.25, cab ? 1.55 : 1.18) - 0.9) / 0.05), 0, 63) + (m.real.driverRight ? 8388608 : 0);   // (where the driver's head is)
     Impl::Shape& sh = *t.shape; putXf(sh.buf.ptrw() + (int64_t)sh.n * 16, body, packRgb(t.paint), packRgb(t.paint2), (float)bits, w); sh.n++; }
   if (t.kit >= 0) m.real.put(t.kit, dc, m.real.onRoof(t.real, body), packRgb(signOf(m.place->traffic.taxi, t.sign)), 0, 0, bits, 0, t.phase);   // (free or taken, by its sign)
   double steerL, steerR; ackermann(L, t.steer, steerL, steerR);
