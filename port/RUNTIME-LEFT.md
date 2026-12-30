@@ -17,11 +17,10 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 9. Frame time again on a quiet Mac, full quality, both cities: one ride gave p95 40 -> 53 ms and nobody has settled it.
 10. A phone build of today's tree on the owner's iPhone: city modules and precompiled shaders were never on a phone, and Paris died of memory there.
 
-## 1. Faults the rider sees (36)
+## 1. Faults the rider sees (35)
 - Hands-off soak: passed on 29 December (above); `--ride-smoke` rides to destinations, the free rider with a random hand on the bars rode 4 hours (`person`, seeds 3 and 11, both cities): no wall entered, still at most 11 s, 7 falls (cause not looked at). tools/soak.sh still starts Godot: make it run the engine | S | T
 - Walls: `free_rider_test walls CITY 100 1`: still climbed from below or crossed in 7 of 336 rides (SF) and 10 of 364 (Paris; some of these only ride round by the street, which the test counts too); the ground answers with a second surface up to .6 m above again and again (seen at Noe Street -1811,-3925: 1.1 m up over flat terrain; which surface: not found). Held within 1 m over 2 s: 23 and 29 cases, longest 4.7 s. `rails paris-centre 300 1`: through 5 of 300, held 5, longest 3.0 s. TRACE=x,z prints a spot. Not seen in the game | S | 29 Dec
 - [~] Rider off the ground or camera under it, downhill (tests/steep_ride.cpp, 715 steep streets): wheels over 5 cm under ground that hides them 31.5 -> 2.0 % of samples, over 15 cm 1.26 -> .36 %, camera under it 198 -> 39 of 3.5 M looks. Left: baked steps of 2-4 m at Donahue, Minnesota, and Napa -6931,7428, Hillcrest 4241,1745, Yerba Buena 3879,2022, 21st -2489,-4181, Eagle -2814,-3852 not looked into; rider 3 m over the ground at Raccoon -3058,-3975 and Beale -5893,-30; other cyclists, walkers and cars still stand 11 cm in the flat carriageways (use CityFreeWorld::drawnOver or flatways::on where they are drawn) | M | T
-- Streets with a step (a piece over 40 %: 144 in San Francisco, 149 in Paris, about two in three of them gentle from end to end; the pit at 37.87508,-122.53379): cured by geo/road_steps.hpp, but OFF until the ride graph gets the same: `roadsteps::levelRide(g);` after `footlow::lower` in geo/ride/ridebin.hpp (include "../road_steps.hpp"), then ON = true | S | T
 - Raised roads: wedges where two ways meet (Paris 304, SF 69; part cured 28 Dec, not counted again), road drawn over 3 cm above ride height at about 7 % of samples | M | T, notes/bridges
 - Paris: steep bare ground painted as stone with torn top, 111 places; Tuileries x -657,z 362; 48.86375,2.29467 (geo/city_roads.hpp CLIFF_GRADE_*; tests/wall_check.cpp) | L | T
 - [?] Camera in walls: Geary underpass 37.78501,-122.43147; Palace of Fine Arts 37.80201,-122.44816 (the camera's rule was made new on 24 Dec) | S | D, OL F5
@@ -143,7 +142,7 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - [?] fpv_test measures the old scanned arms: rewrite or drop | S | T
 - [O] ml1 /scratch full: move old goldens to the builder | S | T
 
-## 8. Only a new bake heals (6): wait
+## 8. Only a new bake heals (7): wait
 - bake: roads without a `bore` flag lie open (Presidio Parkway, La Defense, Etoile, Normandie); three forked Peripherique bores near x 4296, z -3708 | L | T
 - bake: Presidio 37.80357,-122.47080, grass and rock across the roadway: Presidio Parkway (ways 79050, 79051) is filed as a street on the ground at -34.5 m, and the ramp under it (79321, 79322, cut) passes at -43.8 to -44.8; they share a corner though they are 9 m apart, the ramp 79319 climbs 5.1 m within 5.4 m and 79069 falls 2.5 m within 2 m. The Parkway needs its bridge there. Joints of streets more than .6 m apart in height: 43 in San Francisco, 301 in Paris (mostly at tunnel and bridge ends) | M | T
 - bake: widths of service drives: 5 m by default, though two lie 4 m apart (37.80207,-122.41899) | S | D
@@ -152,3 +151,4 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - bake: Cour du Midi (4170,-3222) ground above the ride graph; Locust and South street heights if they prove to be the bake's | M | T
 - bake: 12 % of Paris metres ridden against one-way: contraflow lanes not in the data? [?] | M | T
 - bake: the city checks in tools/bake.ts, BAKE-CHOICES.md | L | CM
+- bake: steps in baked street heights (rise 0.6 m and over at more than 40 %: 140 pieces in San Francisco, 177 in Paris; worst SF 37.85134,-122.49009 (4.7 m), 37.78436,-122.43281, 37.85719,-122.48909, 37.75466,-122.39869, 37.79860,-122.40559; Paris 48.88734,2.25331 (8.5 m), 48.84099,2.39362, 48.87991,2.28125, 48.81193,2.38547, 48.81336,2.24898); relaying them at run time was measured and dropped (leaning streets +6, no gain for the bike) | M | T
