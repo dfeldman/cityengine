@@ -55,6 +55,7 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - [?] Clothes: elbows of the first-person sleeve swollen, runners' arms splayed; only 4 outfits for the player | S | OL F10, CK, T
 - [?] San Francisco kiosks: green nearly black by day, NEWS hard to read; four Paris kiosks against shelters | S | T, D
 - [?] Alley near 37.7896,-122.4079 almost black at noon | S | OL F10
+- Black jagged teeth under a deck, Paris x -4757 z -2864: spot_view finds decks:-24,-15 in front and lidroad:asphalt:-24,-15 (painted carriage, drawn nearer) 1 m above; likely showing through (not seen on a game picture) | S | 30 Dec
 
 ## 2. Missing against the TypeScript game, or asked for (25)
 - DONE: the bike console follows "Speed units" (options::units, RidePort::set_units, CrowdFleet::units), at once, also during a ride | S | D
