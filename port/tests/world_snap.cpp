@@ -1,6 +1,7 @@
 // world_snap — both cities as text, to prove that a refactor changed nothing (port/tools/world-snap.sh saves and compares).
 //   world_snap tiles CITY LIST [--quick]   the city's own tables, then every tile of LIST as the game's worker builds it
 //   world_snap holes CITY                  what lies in the holes of the ground (tests/snap/hole_lines.hpp)
+//   world_snap places | built CITY         where the landmarks stand, and what each builds (tests/snap/place_lines.hpp)
 //   world_snap ride CITY [SECONDS]         the start of a hands-off ride, step by step: the simulations and the whole scene
 // One line a thing: "place name count hash". It is the game itself (all its objects but main.cpp), with ride_port.cpp compiled in here
 // to reach its worker: the driver below only says which tile is wanted and waits. No GPU, no window, a fixed date.
@@ -13,6 +14,7 @@
 #include "snap/hole_lines.hpp"
 #include "snap/room_lines.hpp"
 #include "snap/landmark_lines.hpp"
+#include "snap/place_lines.hpp"
 #include "snap/scene_lines.hpp"
 #include "snap/tile_lines.hpp"
 
@@ -291,6 +293,18 @@ void stepLines(RidePort* r, int step) {
   rideLines(r, name);
 }
 
+int places(const std::string& city, bool build, const char* buildings) {
+  RidePort* r = startGame(city, false);
+  Impl& m = *r->I;
+  waitFor("the city", [&] { return r->loaded.load(); });
+  if (!m.error.empty()) fail(m.error);
+  waitWorker(m, "the start");
+  { std::lock_guard<std::mutex> lk(m.mu); m.wanted.clear(); m.dataWanted.clear(); m.pending.clear(); }
+  const std::vector<std::pair<int, int>> tiles(m.avail.begin(), m.avail.end());
+  snap::places(m, tiles, [&](const std::pair<int, int>& k, const auto& use) { for (auto& lt : m.buildCity.readSome({k})) if (lt.present) use(lt); }, build, buildings);
+  return 0;
+}
+
 int ride(const std::string& city, int seconds) {
   RidePort* r = startGame(city, true);
   eng::clockHold();
@@ -325,6 +339,11 @@ int main(int argc, char** argv) {
   if (a.size() == 2 && a[0] == "builders") return snap::builders(a[1].c_str());
   if (a.size() == 2 && a[0] == "holes") {
     const int rc = holes(a[1]);
+    std::fflush(stdout);
+    std::_Exit(rc);
+  }
+  if (a.size() >= 2 && (a[0] == "places" || a[0] == "built")) {
+    const int rc = places(a[1], a[0] == "built", a.size() > 2 ? a[2].c_str() : nullptr);
     std::fflush(stdout);
     std::_Exit(rc);
   }

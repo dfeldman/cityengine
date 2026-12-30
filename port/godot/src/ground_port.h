@@ -513,7 +513,22 @@ struct GroundBuilder {
   std::unordered_set<double> wantedIds;
   std::unordered_map<double, std::vector<geo::PackedBuilding>> byIdIndex;  // copies: a tile's data may be forgotten before its landmark builds
   std::unordered_map<double, std::map<double, geo::PackedBuilding>> partsOf;  // landmarks.ts:1343 the parts of a wanted outline the bake dropped (they ARE the building, BUGS.md #100), by outline id then part id
+  /** landmarks.ts:1322 readyIds: the buildings an entry waits for, its own or the one it stands `on` (which stays) */
+  static std::vector<double> standIds(const geo::Json& e) {
+    if (!e.has("on")) return geo::lm::packedIds(e);
+    geo::Json host; host.type = geo::Json::Obj; host.o.push_back({"osm", e["on"]});
+    return geo::lm::packedIds(host);
+  }
+  /** landmarks.ts:1583 the largest courtyard of a building, turned back to anticlockwise like an outline; empty: it has none */
+  static std::vector<double> courtOf(const geo::PackedBuilding& b) {
+    const geo::Flat* big = nullptr;
+    for (const geo::Flat& h : b.holes) if (!big || ringArea(xzOf(h)) > ringArea(xzOf(*big))) big = &h;
+    std::vector<double> r;
+    if (big) for (size_t i = big->size() / 2; i-- > 0;) r.push_back((*big)[i * 2]), r.push_back((*big)[i * 2 + 1]);
+    return r;
+  }
   std::unordered_map<double, int> ownedBy;  // landmarks.ts:1224 the first manifest entry (file order, ported or not) naming each id: a part another entry names is that entry's
+  std::unordered_map<double, double> streetSide;  // the bearing (degrees) a building's front faces, for the entries that say `front: "street"` (index.json's 256 named buildings)
   std::set<std::pair<int, int>> seenTiles;
   long lmResolved = 0, lmCivic = 0;
   int midRing = 0;  // quality.h midRing (tier.ts mid + 1): point entries place and draw out to this many tiles (0: the port's old way, with their tile)
@@ -536,9 +551,10 @@ struct GroundBuilder {
     };
     rd(cd.profile->id + ".json", 0);
     if (cd.proj) proj = *cd.proj;
+    streetSide.clear();
+    for (const geo::Json& l : cd.index["legacy"]["landmarks"].a) if (l.has("frontage")) streetSide.emplace(l["id"].n, std::atan2(l["frontage"]["nx"].n, l["frontage"]["nz"].n) * 180 / M_PI);
     for (auto& [e, o] : wantedEntries) {
-      Pending q; q.ord = o; q.ids = geo::lm::packedIds(e);
-      if (!e.has("osm")) q.ids.clear();
+      Pending q; q.ord = o; q.ids = standIds(e);
       for (double v : q.ids) wantedIds.insert(v);
       if (e.has("lat") && e.has("lon") && proj) {
         const geo::Point p = proj->toLocal({e["lat"].n, e["lon"].n});
@@ -657,7 +673,7 @@ struct GroundBuilder {
   void resolve(const geo::Json& j, int ord = 0) {
     LM m; m.name = j["name"].s; lmk::Input& I = m.in; I.proc = j["procedural"].s; I.haussmann = haussmann;
     if (j.has("stone") && j["stone"].type == geo::Json::Bool) m.stone = j["stone"].b;
-    if (j.has("front") && j["front"].type == geo::Json::Num) { I.hasFront = true; I.front = j["front"].n; }  // 'street' (the frontage lookup) is not ported: fitted to the footprint instead
+    if (j.has("front") && j["front"].type == geo::Json::Num) { I.hasFront = true; I.front = j["front"].n; }  // ("street": below, once its building is known)
     if (j.has("exactFront") && j["exactFront"].b) I.exactFront = true;
     if (j.has("rotateDeg")) { I.hasRotate = true; I.rotateDeg = j["rotateDeg"].n; }
     if (j.has("size")) { I.hasSize = true; I.sx = j["size"][0].n; I.sz = j["size"][1].n; }
@@ -680,11 +696,11 @@ struct GroundBuilder {
     const bool atPoint = j.has("lat") && j.has("lon") && j.has("size");
     // a building of the entry's ways: the biggest footprint that arrived (landmarks.ts:1541 packedIds / byId)
     const geo::PackedBuilding* best = nullptr; double bestA = -1;
-    if (j.has("osm")) {
+    if (j.has("osm") || j.has("on")) {
       // landmarks.ts:501 packedIds (relation/N -> N*2+1). The TS fits to the RAW tile (game.ts:1234 landmarks.addTile(raw)); here
       // the tiles are prepared, which moves the landmarks' own buildings to claimedBuildings (prepare.ts:219), so search both
       std::set<double> ids;
-      for (double v : geo::lm::packedIds(j)) ids.insert(v);
+      for (double v : standIds(j)) ids.insert(v);
       for (double id : ids) {
         const auto it = byIdIndex.find(id);
         if (it == byIdIndex.end()) continue;
@@ -694,7 +710,7 @@ struct GroundBuilder {
     // landmarks.ts:1561 unless one of its ids is an outline the bake replaced with its own building:parts: fitted to the convex hull of them and of any
     // building it names outright (landmarks.ts:1404 claims; a part another entry names for itself is that entry's). Not for an entry at its own point.
     std::vector<double> hull; double hullH = 0; bool uni = false;
-    if (j.has("osm") && !(j.has("lat") && j.has("lon"))) {
+    if (j.has("osm") && !j.has("on") && !(j.has("lat") && j.has("lon"))) {
       const std::vector<double> ids = geo::lm::packedIds(j);
       bool any = false; for (double id : ids) any = any || partsOf.count(id);
       if (any) {
@@ -710,6 +726,7 @@ struct GroundBuilder {
         std::vector<lmk::Part> parts;
         for (const auto& [pid, b] : got) parts.push_back({b->ring, b->height ? *b->height : NAN, b->minHeight ? *b->minHeight : NAN});
         uni = lmk::partsUnion(parts, hull, hullH);
+        if (uni && j.has("plan") && j["plan"].s == "union") lmk::partsOutline(parts, hull);  // landmarks.ts:1581 their true outline, not the hull (kept when there is none)
       }
     }
     if (uni && !atPoint) {
@@ -720,12 +737,21 @@ struct GroundBuilder {
         geo::Ring r; for (size_t i = 0; i + 1 < I.ring.size(); i += 2) r.push_back({I.ring[i], I.ring[i + 1]});
         if (const auto c = geo::walks::cutOf(r, 0, [this](double x, double z) { return city->terrain->heightAt(x, z); })) { I.ring.clear(); for (const auto& p : c->inner) { I.ring.push_back(p.x); I.ring.push_back(p.z); } }
       }
-      for (const geo::Flat& h : best->holes) I.holes.push_back(h);
+      if (j.has("court") && j["court"].b) {
+        I.ring = courtOf(*best);
+        if (I.ring.empty()) { std::fprintf(stderr, "[landmarks] %s: no courtyard\n", m.name.c_str()); return; }
+      } else for (const geo::Flat& h : best->holes) I.holes.push_back(h);
     } else if (j.has("lat") && j.has("lon") && proj) {
       const geo::Point p = proj->toLocal({j["lat"].n, j["lon"].n});
       I.pointX = p.x; I.pointZ = p.z; I.atPoint = atPoint;
       m.ring = midRing > 0 && !std::getenv("GP_NOLMRING");  // drawn by its own job out to the mid ring (LM::ring)
     } else return;  // nothing to stand on
+    // landmarks.ts:1596 "street": the side the map gives that building's front, by the outline's id where only its parts were kept; none given: fitted to the footprint
+    if (I.hasRing && j.has("front") && j["front"].type == geo::Json::Str && j["front"].s == "street") {
+      double id = best ? best->id : 0;
+      if (I.isUnion) for (double v : geo::lm::packedIds(j)) if (partsOf.count(v)) { id = v; break; }
+      if (const auto it = streetSide.find(id); it != streetSide.end()) { I.hasFront = true; I.front = it->second; }
+    }
     m.resolved = true;
     // landmarks.ts:1666 publishCover: an entry that draws its own raised structure claims the ways / outlines / building:part stacks under it BEFORE any tile is handed over
     if (j.has("coversRaised") && j["coversRaised"].b && covers) {

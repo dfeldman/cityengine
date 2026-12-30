@@ -11,13 +11,14 @@ namespace sf_hospitals_rows_ts {
 inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {
   if (key == "daviesWard")
   {
-    Fit f = fit; f.height = 14;
+    const double H = fit.height > 8 && fit.height < 24 ? fit.height : 14;   // hospitals.ts:169
+    Fit f = fit; f.height = H;
     TowerFace bf; bf.kind = FaceKind::blank; bf.wall = Rgb{0.55, 0.55, 0.52}; bf.material = "concrete";
     BaseSpec base; base.height = 3.5; base.face = bf;
     TowerFace tf0; tf0.kind = FaceKind::fins; tf0.wall = Rgb{0.62, 0.62, 0.59}; tf0.glass = Rgb{0.2, 0.22, 0.24}; tf0.floor = 3.8; tf0.pitch = 1.8; tf0.solid = 0.55; tf0.depth = 0.7; tf0.material = "concrete";
-    Tier t0; t0.to = 14; t0.face = tf0;
+    Tier t0; t0.to = H; t0.face = tf0;
     Crown cr; cr.kind = "parapet"; cr.height = 1; cr.colour = Rgb{0.62, 0.62, 0.59}; cr.material = "concrete";
-    TowerSpec spec; spec.height = 14; spec.base = base; spec.tiers = {t0}; spec.roof = Rgb{0.5, 0.5, 0.48}; spec.crown = cr;
+    TowerSpec spec; spec.height = H; spec.base = base; spec.tiers = {t0}; spec.roof = Rgb{0.5, 0.5, 0.48}; spec.crown = cr;
     tower(out, f, spec);
     return true;
   }

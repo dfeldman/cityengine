@@ -4,8 +4,8 @@
 // and the body of placeSteps that turns an entry + footprint into {cx, cz, rotation, y, Fit} (:1572-1672) with the `shrink`
 // (:1717) and `inward` (:1686) rings, plus worldPosition (the mesh transform :1795-1802).
 // deckAbove/seaLevel (:1636) arrive as baseY = sea + deckAbove, folded in by the caller (godot/src/ground_port.h resolve).
-// NOT ported (TODO): partsOutline (raster trace), the `front: 'street'` lookup, court rings, drape/subdivideLong,
-// waterOnly, passages/cutDeckWays, dropCoincidentFaces, shadows, decks/plants/grounds bookkeeping, all Babylon meshes/materials.
+// partsOutline :839. The `front: 'street'` lookup, `on` and court rings: ground_port.h resolve. Drape: landmarks_port.cpp.
+// NOT ported (TODO): waterOnly, passages/cutDeckWays, dropCoincidentFaces, shadows, decks/plants/grounds bookkeeping, all Babylon meshes/materials.
 #pragma once
 #include <algorithm>
 #include <limits>
@@ -168,6 +168,68 @@ inline std::optional<PartsUnion> partsUnion(const std::vector<PartLike>& parts) 
   double h = -INFINITY;
   for (const PartLike& p : parts) h = std::max(h, p.height ? *p.height : 0.0);
   return PartsUnion{hull, h};
+}
+
+// landmarks.ts:839 — the outline of the grounded parts together, traced on a grid of 0.5 m and brought back to corners; nullopt where the TS returns null
+inline std::optional<Ring> partsOutline(const std::vector<PartLike>& parts) {
+  std::vector<Ring> rings;
+  for (const PartLike& p : groundedParts(parts)) rings.push_back(unpackPointsRing(p.ring));
+  if (rings.empty()) return std::nullopt;
+  const double C = 0.5;   // m: the grid
+  double x0 = INFINITY, x1 = -INFINITY, z0 = INFINITY, z1 = -INFINITY;
+  for (const Ring& r : rings) for (const P2& q : r) { x0 = std::min(x0, q.x); x1 = std::max(x1, q.x); z0 = std::min(z0, q.z); z1 = std::max(z1, q.z); }
+  const double wide = std::ceil((x1 - x0) / C) + 2, deep = std::ceil((z1 - z0) / C) + 2;
+  if (!(wide * deep <= 4e6)) return std::nullopt;
+  const int nx = (int)wide, nz = (int)deep;
+  const double ox = x0 - C, oz = z0 - C;
+  std::vector<uint8_t> fill((size_t)nx * nz);
+  for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) for (const Ring& r : rings) if (pointInRing(ox + (i + 0.5) * C, oz + (j + 0.5) * C, r)) { fill[(size_t)j * nx + i] = 1; break; }
+  const auto at = [&](int i, int j) { return i >= 0 && j >= 0 && i < nx && j < nz && fill[(size_t)j * nx + i]; };
+  // every boundary edge, directed with the filled cell on its left; the starts are kept in the order they came, as a JS Map keeps them
+  std::map<int, std::vector<int>> next;
+  std::vector<int> order;
+  const auto key = [&](int i, int j) { return j * (nx + 1) + i; };
+  const auto add = [&](int a, int b) { auto& l = next[a]; if (l.empty()) order.push_back(a); l.push_back(b); };
+  for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) {
+    if (!at(i, j)) continue;
+    if (!at(i, j - 1)) add(key(i, j), key(i + 1, j));
+    if (!at(i + 1, j)) add(key(i + 1, j), key(i + 1, j + 1));
+    if (!at(i, j + 1)) add(key(i + 1, j + 1), key(i, j + 1));
+    if (!at(i - 1, j)) add(key(i, j + 1), key(i, j));
+  }
+  // linked into loops: the longest is the outer boundary of the largest piece
+  std::vector<int> best;
+  for (const int start : order) while (next.count(start)) {
+    std::vector<int> loop;
+    int k = start;
+    for (auto it = next.find(k); it != next.end(); it = next.find(k)) {
+      const int n = it->second.back(); it->second.pop_back();
+      if (it->second.empty()) next.erase(it);
+      loop.push_back(k);
+      k = n;
+      if (k == start) break;
+    }
+    if (loop.size() > best.size()) best = loop;
+  }
+  if (best.size() < 4) return std::nullopt;
+  std::vector<P2> pts;
+  for (const int v : best) pts.push_back({ox + (v % (nx + 1)) * C, oz + (v / (nx + 1)) * C});
+  // back to corners: Douglas-Peucker on the closed loop, split at its two farthest-apart points
+  const double TOL = C * 1.2;
+  const std::function<void(const std::vector<P2>&, size_t, size_t, Ring&)> corners = [&](const std::vector<P2>& p, size_t from, size_t to, Ring& out) {   // (all but the last)
+    const P2 a = p[from], b = p[to];
+    double L = jsHypot({b.x - a.x, b.z - a.z}); if (L == 0) L = 1e-9;
+    double far = 0; size_t mid = from;
+    for (size_t i = from + 1; i < to; i++) { const double d = std::fabs((b.x - a.x) * (a.z - p[i].z) - (a.x - p[i].x) * (b.z - a.z)) / L; if (d > far) { far = d; mid = i; } }
+    if (far <= TOL) { out.push_back(a); return; }
+    corners(p, from, mid, out); corners(p, mid, to, out);
+  };
+  size_t half = 0; double most = -1;
+  for (size_t i = 1; i < pts.size(); i++) { const double d = jsHypot({pts[i].x - pts[0].x, pts[i].z - pts[0].z}); if (d > most) { most = d; half = i; } }
+  pts.push_back(pts[0]);
+  Ring out;
+  corners(pts, 0, half, out); corners(pts, half, pts.size() - 1, out);
+  return out.size() >= 3 ? std::optional<Ring>(out) : std::nullopt;
 }
 
 // landmarks.ts:1011 — A rectangle footprint for a standalone model, rotated like the model.

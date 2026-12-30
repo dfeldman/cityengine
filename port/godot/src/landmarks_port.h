@@ -82,4 +82,6 @@ bool isPorted(const std::string& name);
  *  false where the TS returns null. A part: its packed ring, height and minHeight (NaN = none). For Input::ring with Input::isUnion. */
 struct Part { std::vector<double> ring; double height = NAN, minHeight = NAN; };
 bool partsUnion(const std::vector<Part>& parts, std::vector<double>& hull, double& height);
+/** landmarks.ts:839 partsOutline: the outline (x,z pairs) of the grounded parts together, not their hull; false: `ring` is left as it was */
+bool partsOutline(const std::vector<Part>& parts, std::vector<double>& ring);
 }  // namespace lmk

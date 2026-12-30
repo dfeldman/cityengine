@@ -41,10 +41,7 @@ add_custom_command(OUTPUT ${FONTS} COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/t
 
 file(GLOB GLUE ${PORT}/godot/src/*.cpp)
 list(FILTER GLUE EXCLUDE REGEX register_types)
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  set(LM_SPLIT_DEFAULT ON)
-endif()
-option(LM_SPLIT "landmarks_port.cpp in pieces (tools/split_landmarks.py): more work in all, but an edit costs a minute, not five" ${LM_SPLIT_DEFAULT})
+option(LM_SPLIT "landmarks_port.cpp in pieces (tools/split_landmarks.py): more work in all, but an edit costs a minute, not five" ON)
 if(LM_SPLIT)
   set(LM_SRC ${PORT}/godot/src/landmarks_port.cpp)
   set(LM_CMD python3 ${PORT}/tools/split_landmarks.py ${LM_SRC} ${PORT}/geo ${CMAKE_BINARY_DIR}/lm)

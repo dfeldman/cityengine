@@ -1063,10 +1063,19 @@ static const std::unordered_map<std::string, BuildFn>& table() {
   };
   return T;
 }
-bool partsUnion(const std::vector<Part>& parts, std::vector<double>& hull, double& height) {  // landmarks.ts:826 (placement.hpp partsUnion)
+static std::vector<geo::PartLike> partLikes(const std::vector<Part>& parts) {
   std::vector<geo::PartLike> ps;
   for (const Part& q : parts) { geo::PartLike l; l.ring = q.ring; if (!std::isnan(q.height)) l.height = q.height; if (!std::isnan(q.minHeight)) l.minHeight = q.minHeight; ps.push_back(std::move(l)); }
-  const auto u = geo::partsUnion(ps);
+  return ps;
+}
+bool partsOutline(const std::vector<Part>& parts, std::vector<double>& ring) {
+  const auto r = geo::partsOutline(partLikes(parts));
+  if (!r) return false;
+  ring.clear(); for (const geo::P2& q : *r) { ring.push_back(q.x); ring.push_back(q.z); }
+  return true;
+}
+bool partsUnion(const std::vector<Part>& parts, std::vector<double>& hull, double& height) {  // landmarks.ts:826 (placement.hpp partsUnion)
+  const auto u = geo::partsUnion(partLikes(parts));
   if (!u) return false;
   hull.clear(); for (const geo::P2& q : u->hull) { hull.push_back(q.x); hull.push_back(q.z); }
   height = u->height;
