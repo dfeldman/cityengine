@@ -52,6 +52,15 @@ struct Surface {
     return in ? 0 : std::sqrt(d2);
   }
 
+  /** past a ribbon's end its round cap goes on at its grade, but only downwards: held level it stood over the ground beyond like a ramp, and
+   *  going on uphill it stood over the level street it runs into. t: the place along the last piece, in its lengths (below 0 or over 1: past it) */
+  static double pastEnd(double t, double len, double rise) {
+    if (len < 0.5) return 0;
+    return std::min(0., (t < 0 ? t : t > 1 ? t - 1 : 0) * len * std::clamp(rise / len, -0.5, 0.5));
+  }
+  /** a lift's line: no wheel or foot rests on it */
+  static bool isShaft(double rise, double len) { return std::fabs(rise) > 4 && std::fabs(rise) > 2 * len; }
+
   /** is a place on it, and how high does it lie there */
   bool covers(double px, double pz, double& y) const {
     if (!near(px, pz, 0)) return false;
@@ -59,7 +68,12 @@ struct Surface {
     const auto& r = rings[0]; double best = half * half; bool got = false;
     for (size_t i = 0; i + 3 < r.size(); i += 2) {
       const auto [d2, t] = toLine(px - x, pz - z, r[i], r[i + 1], r[i + 2], r[i + 3]);
-      if (d2 <= best) { best = d2; got = true; y = heights[i / 2] + (heights[i / 2 + 1] - heights[i / 2]) * t; }
+      if (d2 > best) continue;
+      const double dx = r[i + 2] - r[i], dz = r[i + 3] - r[i + 1], len = std::hypot(dx, dz), rise = heights[i / 2 + 1] - heights[i / 2];
+      if (isShaft(rise, len)) continue;
+      best = d2; got = true; y = heights[i / 2] + rise * t;
+      const bool first = i == 0 && t <= 0, last = i + 5 >= r.size() && t >= 1;
+      if ((first || last) && len > 0) y += pastEnd(((px - x - r[i]) * dx + (pz - z - r[i + 1]) * dz) / (len * len), len, rise);
     }
     return got;
   }

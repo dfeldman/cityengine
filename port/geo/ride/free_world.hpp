@@ -61,6 +61,7 @@ TUNE(double, BURIED, 0.5);   // the ground this much over a wheel buries it: no 
 TUNE(double, TUBE_REACH, 2.2);   // a wheel this near a tunnel tube's floor is in the tube
 TUNE(double, DECK_GAP, 1.5);   // a street this far off the terrain is a deck or a tunnel floor (as frame.hpp's own rule)
 constexpr double SLAB_HOUSE = 5.2;   // m a house on a roof park is high
+TUNE(double, DECK_SAME, 0.3);   // a way this near a deck's height lies on it
 TUNE(double, DECK_THICK, 0.5);   // metres of structure under a deck's top, for the camera
 TUNE(bool, LOW_WALLS, true); TUNE(double, LOW_HALF, 0.14);   // the low walls along drops stop the bike sideways; half their thickness
 TUNE(double, WALL_FROM, 0.4); TUNE(double, WALL_TO, 1.7);   // the heights over the ground that a bike and its rider fill
@@ -195,18 +196,21 @@ class CityFreeWorld : public FreeWorld {
   bool buried(double x, double z, double y) override { return field(x, z, y) > y + BURIED && !(covered && covered(x, z, y)); }
   FreeGround ground(double x, double z, double nearY) override {
     const double T = field(x, z, nearY); FreeGround g; bool have = false; double low = 1e9; const FreeTile::Edge* under = nullptr;
-    if (const Cell* c = at(x, z)) for (auto& q : c->edges) if (const FreeTile::Edge& e = *q.second; e.tube && e.heights) {   // in a tube its floor, whatever the hill's surface or a street beside the mouth does there: the drawn ground is open too (bore_cut.hpp)
+    const surfaces::Stand on = floors.at(x, z, nearY, NAN, STEP_STREET);   // the deck underfoot, of whatever kind
+    const Cell* const c = at(x, z);
+    if (c) for (auto& q : c->edges) if (const FreeTile::Edge& e = *q.second; e.tube && e.heights) {   // in a tube its floor, whatever the hill's surface or a street beside the mouth does there: the drawn ground is open too (bore_cut.hpp)
       double u, lat; along(e, x, z, u, lat); const double y = e.ya + (e.yb - e.ya) * u; if (lat > e.half + std::min(1.8f, e.walk) || (u <= 0 || u >= 1) && lat > 0.6 || std::fabs(y - nearY) > TUBE_REACH) continue;
       if (!g.ok || std::fabs(y - nearY) < std::fabs(g.y - nearY)) { g.y = y; g.ok = g.street = g.deck = true; g.footing = e.foot; } }
     if (g.ok) return g;
-    if (const Cell* c = at(x, z)) for (auto& q : c->edges) {
+    if (c) for (auto& q : c->edges) {
       const FreeTile::Edge& e = *q.second; double u, lat; along(e, x, z, u, lat); if (lat > e.half + e.walk) continue;
       const double off = lat - e.half; if (off < low) { low = off; under = &e; }
       if (e.heights && (u <= 0 || u >= 1)) {   // (port) past its end, where the way's next piece holds the place: that one speaks (else a slope or a crest rode up to .15 m over the deck)
         const auto& all = q.first->edges; const FreeTile::Edge* o = u >= 1 ? &e + 1 : &e - 1; if (!all.empty() && o >= all.data() && o < all.data() + all.size() && o->heights && (u >= 1 ? o->ax == e.bx && o->az == e.bz : o->bx == e.ax && o->bz == e.az)) { double v, l2; along(*o, x, z, v, l2); if (u >= 1 ? v > 0 : v < 1) continue; } }
       if (!e.heights || isShaft(e.ya, e.yb, std::hypot(e.bx - e.ax, e.bz - e.az))) continue; double y = e.ya + (e.yb - e.ya) * u + pastEnd(e.ax, e.az, e.bx, e.bz, e.ya, e.yb, x, z); if (y > nearY + GROUND_STEP + DECK_GAP) continue;
       bool deck = false;
-      if (e.deck || std::fabs(y - T) > DECK_GAP) { const double Tc = height(e.ax + (e.bx - e.ax) * u, e.az + (e.bz - e.az) * u); deck = std::fabs(y - Tc) > DECK_GAP || (e.deck && std::fabs(y - Tc) > 0.3); if (!deck && std::fabs(T - Tc) < 0.5) y += T - Tc; else if (!deck && T < y && lat > e.half) y = T; }   // a street on the ground follows it across its width (frame.hpp groundY)
+      const bool flagged = e.deck || (on.ok && on.what->ribbon && std::fabs(on.y - y) < DECK_SAME);   // the way lies on a deck of the list: its own height is the truth there
+      if (flagged || std::fabs(y - T) > DECK_GAP) { const double Tc = height(e.ax + (e.bx - e.ax) * u, e.az + (e.bz - e.az) * u); deck = std::fabs(y - Tc) > DECK_GAP || (flagged && std::fabs(y - Tc) > 0.3); if (!deck && std::fabs(T - Tc) < 0.5) y += T - Tc; else if (!deck && T < y && lat > e.half) y = T; }   // a street on the ground follows it across its width (frame.hpp groundY)
       else y = T;
       if (!deck && T > y && T - y < DECK_GAP) y = T;
       if (y > nearY + STEP_STREET) continue;
@@ -214,16 +218,22 @@ class CityFreeWorld : public FreeWorld {
     }
     if (T <= nearY + (under && low <= 0 ? STEP_STREET : GROUND_STEP) && (!have || (T > g.y && !(g.deck && g.y > nearY - GROUND_STEP && T - g.y < DECK_GAP)))) { g.y = T; g.ok = true; g.deck = false; g.street = under && low <= 0; g.footing = under ? under->foot : Footing::Grass; if (under && low > 0) g.footing = Footing::Asphalt; }
     if (!g.ok && T <= nearY + STEP_RAISED && street(x, z, nearY)) { g.y = T; g.ok = g.street = true; g.footing = Footing::Asphalt; }
-    if (!g.street || !g.deck) { double ys; Footing f; const int s = slabAt(x, z, nearY, ys, f); if (s < 0) { g.ok = false; return g; } if (s > 0 && (!g.ok || ys > g.y - 0.3)) { g.y = ys; g.ok = g.deck = true; g.street = false; g.footing = f; } }
+    if (!g.street || !g.deck) {
+      if (on.wall) { g.ok = false; return g; }
+      const bool ribbon = on.ok && on.what->ribbon;   // a ribbon is a street's: at its ends it lies on the ground, and there the ground speaks
+      if (on.ok && (!g.ok || on.y > g.y + (ribbon ? 0.3 : -0.3))) { g.y = on.y; g.ok = g.deck = true; g.street = ribbon; g.footing = (Footing)on.tag; }
+    }
     { double yb; if (level && level(x, z, nearY + STEP_STREET, yb) && (!g.ok || yb > g.y + (g.deck && !g.street ? -1.0 : +LEVEL_OVER))) { g.y = yb; g.ok = g.street = g.deck = true; g.footing = Footing::Asphalt; } }
-    if (g.ok && !g.deck && !g.street && g.footing == Footing::Grass) if (const Cell* c = at(x, z)) for (auto& q : c->soils) {
+    if (g.ok && !g.deck && !g.street && g.footing == Footing::Grass) if (c) for (auto& q : c->soils) {
       const FreeTile::Ring& r = *q.second; if (x < r.x0 || x > r.x1 || z < r.z0 || z > r.z1 || !inside(r.pts, x, z)) continue;
       bool hole = false; for (auto& h : r.holes) hole = hole || inside(h, x, z); if (!hole) { g.footing = r.foot; if (r.foot == Footing::Sand) break; } }
-    if (g.ok && !g.deck && g.footing != Footing::Cobbles && g.footing != Footing::Gravel) if (const Cell* c = at(x, z)) for (auto& q : c->laid) {   // a square of setts shakes the bike as a cobbled street does; a tarred street through it does not
+    if (g.ok && !g.deck && g.footing != Footing::Cobbles && g.footing != Footing::Gravel) if (c) for (auto& q : c->laid) {   // a square of setts shakes the bike as a cobbled street does; a tarred street through it does not
       const FreeTile::Ring& r = *q.second; if (g.street && under && low <= 0) break; if (x < r.x0 || x > r.x1 || z < r.z0 || z > r.z1 || !inside(r.pts, x, z)) continue;
       bool hole = false; for (auto& h : r.holes) hole = hole || inside(h, x, z); if (!hole) { g.footing = Footing::Cobbles; break; } }
     return g;
   }
+  /** the decks of post/surfaces.bin */
+  void decks(std::shared_ptr<const surfaces::File> f) { floors.read(surfaces::Surfaces(std::move(f), surfaces::Kind::Deck)); }
   /** floors of landmarks, and the levels a model draws over sunk terrain (roof_slabs.hpp), once at the start */
   void slabs(std::vector<surfaces::Surface> v) { for (auto& s : v) floors.add(std::move(s)); }
   /** the highest floor a wheel at nearY meets here: 1 and its height, 0 none, -1 inside a house that stands on one */
@@ -231,6 +241,12 @@ class CityFreeWorld : public FreeWorld {
     const surfaces::Stand s = floors.at(x, z, nearY, NAN, STEP_STREET); if (s.wall) return -1;
     int got = 0; if (s.ok) { y = s.y; f = (Footing)s.tag; got = 1; }
     return got;
+  }
+  /** where feet, wheels that are parked, or a shadow at nearY stand: the ground or the deck there, whichever is the highest within a step.
+   *  The heights of streets are not asked: whoever goes along one has its height already */
+  double standAt(double x, double z, double nearY) const {
+    const double T = field(x, z, nearY); const surfaces::Stand s = floors.at(x, z, nearY, T);
+    return s.ok ? s.y : T;
   }
   /** a street's own width at this height: always open, whatever stands over it (0.4 to 0.7 % of the ride graph's metres run inside a building's ring) */
   bool street(double x, double z, double y, double shrink = 0, double widest = 1e9, double level = 2) {
@@ -297,7 +313,7 @@ class CityFreeWorld : public FreeWorld {
     return covered && covered(x, z, y) ? y - 1 : T;
   }
   bool hard(double x, double y, double z) override {
-    if (floors.solid(x, y, z)) return true;
+    if (floors.solid(x, y, z, 0.1, false)) return true;   // (bridges: below, with room for a rider's head)
     const double T = field(x, z, y); const Cell* c = at(x, z); bool shut = false, under = false;
     if (c) for (auto& q : c->edges) { const FreeTile::Edge& e = *q.second; if (!e.heights) continue; double u, lat; along(e, x, z, u, lat); if (lat > e.half + (e.deck ? e.walk : 0)) continue; const double Y = e.ya + (e.yb - e.ya) * u; if (Y - T >= DECK_GAP && y < Y + 0.1 && y > (Y - T < RAMP_LOW ? T : Y - DECK_THICK)) shut = true; if (Y < T - 0.2 && y > Y && y < Y + TUNNEL_HIGH) under = true; }   // (inside a tunnel the ground overhead is not in the way, its roof is)
     if (shut || (y < T + 0.1 && !under)) { const FreeGround g = ground(x, z, y - HEAD); if (!(g.ok && g.street && g.y < y - 0.3 && g.y > y - HEAD - 0.7)) return true; }   // (where a bike can stand its rider's head has room, whatever is drawn through it)
@@ -321,7 +337,7 @@ class CityFreeWorld : public FreeWorld {
   static constexpr double TUNNEL_HIGH = 4.2, RAMP_LOW = 2.4, HEAD = 1.5;
 
  private:
-  surfaces::Surfaces floors;   // what landmarks lay out over the ground
+  surfaces::Surfaces floors;   // every deck: the bake's bridges, those drawn by hand, what landmarks lay out over the ground
   struct Line { float ax, az, bx, bz, lo, hi; bool fixed; float rail = 0; };   // fixed: its heights are known; else they are the ground's on its two sides, hi its own height if it has one
   std::vector<Line> lines; std::unordered_map<int64_t, std::vector<uint32_t>> lineCells;
   /** every wall's line within R that stands at the height of a bike at y: fn(its two ends, its nearest point, how far that is) */

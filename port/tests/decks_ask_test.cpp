@@ -1,5 +1,7 @@
 // The one question about decks, asked in the whole city (ride/free_world.hpp ground, surfaces/surfaces.hpp at):
 //   decks_ask_test compare CITY    every bridge edge of the ride graph against the ribbons of post/surfaces.bin: where they part by over 5 cm
+//   decks_ask_test dump CITY       ground() round 60 bridges, at the deck's height, one step over it and under it: to compare two versions
+//   decks_ask_test at CITY X Z Y   ground() on 13 x 13 places 2 m apart round one, for a wheel at Y: height, D a deck, s a street, . nothing
 //   decks_ask_test cost CITY       nanoseconds of one ground(), round five places, three times
 //   decks_ask_test                 what must hold: the edge's own height wins, a deck is found from above and never from below it
 #include <chrono>
@@ -67,6 +69,22 @@ static int compare(const std::string& city) {
   return n == 0;
 }
 
+static int dump(const std::string& city) {
+  Place p(city); const ride::RideGraph g = ride::loadRide(std::string(ENGINE_REPO) + "/public/cities/" + city + "/v3");
+  std::vector<const ride::RideEdge*> es; for (auto& e : g.edgeList) if (e.bridge && e.hasHeights && !e.tunnel && e.length > 15) es.push_back(&e);
+  for (size_t k = 0; k < es.size(); k += std::max<size_t>(1, es.size() / 60)) {
+    const auto& e = *es[k];
+    for (int end = 0; end < 3; end++) {   // both ends, where deck and ground meet, and the middle
+      const size_t i = end == 0 ? 0 : end == 1 ? e.points.size() - 1 : e.points.size() / 2; const Point c = e.points[i]; const double y = e.heights[i]; p.load(c.x, c.z);
+      for (double a = -14; a <= 14; a += 1) for (double b = -14; b <= 14; b += 1) for (double up : {0.1, 1.5, -5.}) {
+        const auto r = p.world->ground(c.x + a, c.z + b, y + up);
+        std::printf("%.1f %.1f %.2f | %d %.2f %d %d\n", c.x + a, c.z + b, y + up, (int)r.ok, r.ok ? r.y : 0., (int)r.deck, (int)r.street);
+      }
+    }
+  }
+  return 0;
+}
+
 static int cost(const std::string& city) {
   Place p(city); const Point at[5] = {{0, 0}, {600, 300}, {-744, -2300}, {-900, 700}, {1500, -400}}; double sum = 0;
   for (auto& q : at) p.load(q.x, q.z);
@@ -81,6 +99,33 @@ static int cost(const std::string& city) {
 int main(int argc, char** argv) {
   const std::string what = argc > 1 ? argv[1] : "", city = argc > 2 ? argv[2] : "paris-centre";
   if (what == "compare") return compare(city);
+  if (what == "dump") return dump(city);
+  if (what == "at" && argc > 5) {
+    Place p(city); const double x = std::atof(argv[3]), z = std::atof(argv[4]), y = std::atof(argv[5]); p.load(x, z);
+    for (int j = 6; j >= -6; j--) { for (int i = -6; i <= 6; i++) { const auto g = p.world->ground(x + 2 * i, z + 2 * j, y); if (g.ok) std::printf(" %6.1f%c%c", g.y, g.deck ? 'D' : ' ', g.street ? 's' : ' '); else std::printf("    .    "); } std::printf("\n"); }
+    return 0;
+  }
   if (what == "cost") return cost(city);
+  {
+    ride::CityFreeWorld w([](double, double) { return 0.0; });
+    surfaces::Surface d; d.kind = surfaces::Kind::Deck; d.ribbon = true; d.half = 3; d.thick = 0.9; d.rings = {{-30, 0, 0, 0, 30, 0}}; d.heights = {0, 6, 0}; w.slabs({d});
+    expect(w.ground(0, 0, 6).y == 6 && w.ground(0, 0, 6).street, "a bridge carries at its top");
+    expect(w.ground(0, 0, 0).y == 0 && w.ground(0, 0, 0).ok, "under it the ground carries");
+    expect(std::fabs(w.ground(0, 2.9, 6.2).y - 6) < 1e-9 && w.ground(0, 3.1, 6.2).y == 0, "as wide as it is, and no wider");
+    expect(w.ground(-31, 0, 0).y == 0 && !w.ground(-31, 0, 0).deck, "past its end the ground");
+    for (double x = -34; x < 34; x += 0.1) { const double y = std::max(0., 6 - std::fabs(x) / 5); const auto g = w.ground(x, 0, y); expect(g.ok && std::fabs(g.y - y) < 0.35, "no step from end to end"); }
+  }
+  for (const char* id : {"san-francisco", "paris-centre"}) {
+    Place p(id); const ride::RideGraph g = ride::loadRide(std::string(ENGINE_REPO) + "/public/cities/" + id + "/v3"); long n = 0, off = 0, parted = 0; int k = 0;
+    for (auto& e : g.edgeList) {
+      if (!e.bridge || !e.hasHeights || e.tunnel || e.length < 40 || k++ % 12) continue;
+      const size_t i = e.points.size() / 2; p.load(e.points[i].x, e.points[i].z); const auto q = p.world->ground(e.points[i].x, e.points[i].z, e.heights[i]);
+      const auto s = p.world->floors.at(e.points[i].x, e.points[i].z, e.heights[i], NAN, 1);
+      if (!s.ok || std::fabs(s.y - e.heights[i]) > 0.3) { parted++; continue; }   // the bake's two heights part, or it has no ribbon (compare lists them)
+      const bool no = !q.ok || q.y < e.heights[i] - 0.35;
+      n++; off += no; if (no) std::printf("  %s %s at %.1f,%.1f: its height %.2f, carried %d at %.2f, terrain %.2f\n", e.name.c_str(), e.kind.c_str(), e.points[i].x, e.points[i].z, e.heights[i], (int)q.ok, q.y, p.cd.heightAt(e.points[i].x, e.points[i].z));
+    }
+    std::printf("%s: %ld bridges, not carried at their own height %ld; left out, edge and ribbon part: %ld\n", id, n, off, parted); expect(n > 5 && off == 0, "a wheel on a bridge stands on it");
+  }
   std::printf("decks_ask_test: %d wrong\n", bad); return bad != 0;
 }
