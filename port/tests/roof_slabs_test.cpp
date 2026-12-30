@@ -1,5 +1,6 @@
 // The floors that landmarks lay over the ground (ride/roof_slabs.hpp): San Francisco has Salesforce Park on the roof of the Transit
-// Center, some 20 m over the streets; Paris has no such floor.
+// Center, some 20 m over the streets; Paris has no such floor, but
+// the paved levels of its models, which must lie where the ways on them do (model_walks.hpp).
 #include <cstdio>
 #include "city_data.hpp"
 #include "ride/roof_slabs.hpp"
@@ -30,7 +31,15 @@ int main() {
   expect(low > 10 && high < 40, "the park is at roof height");
   paris.setup(".", "paris-centre");
   ride::roofSlabs(b, paris);
-  expect(b.floors.empty() && b.modelLevel, "Paris has no roof park, but the paved levels of its models");
+  const auto& walks = paris.profile->ground.modelWalks; const auto ways = ride::modelLevelAt(walks, *paris.proj);
+  long on = 0, off = 0, higher = 0; double most = 0;
+  for (auto& q : ride::modelWalkCircles(walks, *paris.proj)) for (double i = -q.r; i < q.r; i += 0.7) for (double j = -q.r; j < q.r; j += 0.7) {
+    const auto y = ways(q.x + i, q.z + j); double h = 0; ride::Footing f; const bool got = b.slabAt(q.x + i, q.z + j, 1000, h, f) > 0;
+    if (got != y.has_value()) { off++; continue; } if (!got) continue;
+    on++; if (h > *y + 0.001) higher++, most = std::max(most, h - *y); else if (h < *y - 0.001) off++;
+  }
+  std::printf("models' levels in Paris: %zu decks, %ld places on them, %ld not where the ways lie, %ld where a second level is higher (%.2f m at most)\n", b.floors.added().size(), on, off, higher, most);
+  expect(on > 100 && off <= on / 2000, "the levels of its models carry in Paris, at the height of the ways on them");
   std::printf("%s\n", bad ? "FAIL" : "ok");
   return bad ? 1 : 0;
 }

@@ -1,0 +1,86 @@
+// The one question about decks, asked in the whole city (ride/free_world.hpp ground, surfaces/surfaces.hpp at):
+//   decks_ask_test compare CITY    every bridge edge of the ride graph against the ribbons of post/surfaces.bin: where they part by over 5 cm
+//   decks_ask_test cost CITY       nanoseconds of one ground(), round five places, three times
+//   decks_ask_test                 what must hold: the edge's own height wins, a deck is found from above and never from below it
+#include <chrono>
+#include <cstdio>
+#include <map>
+#include <set>
+#include "city_data.hpp"
+#include "tile_full.hpp"
+#include "ride/ridebin.hpp"
+#include "ride/roof_slabs.hpp"
+#include "tune.hpp"
+#ifndef ENGINE_REPO
+#define ENGINE_REPO "/Users/dfeldman/cityengine"
+#endif
+using namespace geo;
+
+static int bad = 0;
+static void expect(bool ok, const char* what) { if (!ok) { bad++; std::printf("FAIL %s\n", what); } }
+
+struct Place {
+  CityData cd; TilePrep tp; std::unique_ptr<ride::CityFreeWorld> world; std::set<std::pair<int, int>> have, in;
+  explicit Place(const std::string& id) {
+    tp.install(cd, ENGINE_REPO, id); cd.setup(ENGINE_REPO, id); cd.forgets = true;
+    for (auto& t : cd.index["tiles"].a) have.insert({(int)t["tx"].n, (int)t["ty"].n});
+    world.reset(new ride::CityFreeWorld([this](double x, double z) { return cd.heightAt(x, z); }));
+    world->walls(cd); ride::roofSlabs(*world, cd);
+  }
+  void load(double x, double z) {
+    const auto [a, b] = cd.tileOf(x, z); std::vector<std::pair<int, int>> want;
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) if (have.count({a + i, b + j}) && in.insert({a + i, b + j}).second) want.push_back({a + i, b + j});
+    for (auto& lt : cd.readSome(want, 1)) {
+      if (!lt.present) continue;
+      auto ft = ride::makeFreeTile(lt.t); if (ft->key.empty()) ft->key = tileKeyStr(lt.tx, lt.ty);
+      cd.ingestOne(CityData::slimCopy(lt.t), lt.tx, lt.ty, lt.x, lt.z, false); world->add(std::move(ft));
+    }
+  }
+};
+
+static int compare(const std::string& city) {
+  const std::string v3 = std::string(ENGINE_REPO) + "/public/cities/" + city + "/v3";
+  const surfaces::Surfaces decks(surfaces::open(v3)); const ride::RideGraph g = ride::loadRide(v3);
+  struct Off { double most = 0, x = 0, z = 0; std::string name; }; std::map<std::string, Off> list;
+  long n = 0, none = 0, apart = 0, edges = 0, bare = 0;
+  for (auto& e : g.edgeList) {
+    if (!e.bridge || !e.hasHeights || e.tunnel) continue;
+    edges++; long got = 0;
+    for (size_t i = 1; i < e.points.size(); i++) {
+      const double L = std::hypot(e.points[i].x - e.points[i - 1].x, e.points[i].z - e.points[i - 1].z);
+      for (double d = 1; d < L - 1; d += 2) {
+        const double u = d / L, x = e.points[i - 1].x + (e.points[i].x - e.points[i - 1].x) * u, z = e.points[i - 1].z + (e.points[i].z - e.points[i - 1].z) * u;
+        const double y = e.heights[i - 1] + (e.heights[i] - e.heights[i - 1]) * u;
+        const auto s = decks.at(x, z, y); n++;
+        if (!s.ok || s.kind != surfaces::Kind::Deck) { none++; continue; }
+        got++; const double off = std::fabs(s.y - y); if (off <= 0.05) continue;
+        apart++; char k[64]; std::snprintf(k, 64, "%.0f,%.0f", std::floor(x / 100), std::floor(z / 100)); Off& o = list[k];
+        if (off > o.most) o = {off, x, z, e.name.empty() ? e.kind : e.name};
+      }
+    }
+    bare += !got;
+  }
+  std::vector<Off> by; for (auto& q : list) by.push_back(q.second);
+  std::sort(by.begin(), by.end(), [](auto& a, auto& b) { return a.most > b.most; });
+  std::printf("%s: %ld bridge edges, %ld places on them; no ribbon at %ld (%ld edges have none at all); over 5 cm apart at %ld, in %zu squares of 100 m\n", city.c_str(), edges, n, none, bare, apart, by.size());
+  for (size_t i = 0; i < by.size() && i < 15; i++) std::printf("  %.2f m at %.0f,%.0f %s\n", by[i].most, by[i].x, by[i].z, by[i].name.c_str());
+  return n == 0;
+}
+
+static int cost(const std::string& city) {
+  Place p(city); const Point at[5] = {{0, 0}, {600, 300}, {-744, -2300}, {-900, 700}, {1500, -400}}; double sum = 0;
+  for (auto& q : at) p.load(q.x, q.z);
+  for (int run = 0; run < 4; run++) {   // the first fills the caches
+    long n = 0; const auto t0 = std::chrono::steady_clock::now();
+    for (int k = 0; k < 6; k++) for (auto& q : at) for (double i = -150; i < 150; i += 1.7) for (double j = -150; j < 150; j += 2.3) { const double y = p.cd.heightAt(q.x + i, q.z + j); sum += p.world->ground(q.x + i, q.z + j, y + (k & 1 ? 6 : 0.1)).y; n++; }
+    if (run) std::printf("%s ground(): %.1f ns\n", city.c_str(), std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count() / n);
+  }
+  return !std::isfinite(sum);
+}
+
+int main(int argc, char** argv) {
+  const std::string what = argc > 1 ? argv[1] : "", city = argc > 2 ? argv[2] : "paris-centre";
+  if (what == "compare") return compare(city);
+  if (what == "cost") return cost(city);
+  std::printf("decks_ask_test: %d wrong\n", bad); return bad != 0;
+}

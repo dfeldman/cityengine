@@ -224,14 +224,12 @@ class CityFreeWorld : public FreeWorld {
       bool hole = false; for (auto& h : r.holes) hole = hole || inside(h, x, z); if (!hole) { g.footing = Footing::Cobbles; break; } }
     return g;
   }
-  /** floors of landmarks (roof_slabs.hpp), once at the start */
+  /** floors of landmarks, and the levels a model draws over sunk terrain (roof_slabs.hpp), once at the start */
   void slabs(std::vector<surfaces::Surface> v) { for (auto& s : v) floors.add(std::move(s)); }
-  std::function<std::optional<double>(double, double)> modelLevel;   // the paved levels a model draws over sunk terrain (model_walks.hpp)
   /** the highest floor a wheel at nearY meets here: 1 and its height, 0 none, -1 inside a house that stands on one */
   int slabAt(double x, double z, double nearY, double& y, Footing& f) const {
     const surfaces::Stand s = floors.at(x, z, nearY, NAN, STEP_STREET); if (s.wall) return -1;
     int got = 0; if (s.ok) { y = s.y; f = (Footing)s.tag; got = 1; }
-    if (!got && modelLevel) if (const auto q = modelLevel(x, z); q && *q <= nearY + STEP_STREET) { y = *q; f = Footing::Asphalt; got = 1; }
     return got;
   }
   /** a street's own width at this height: always open, whatever stands over it (0.4 to 0.7 % of the ride graph's metres run inside a building's ring) */
