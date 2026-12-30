@@ -152,3 +152,16 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - bake: 12 % of Paris metres ridden against one-way: contraflow lanes not in the data? [?] | M | T
 - bake: the city checks in tools/bake.ts, BAKE-CHOICES.md | L | CM
 - bake: steps in baked street heights (rise 0.6 m and over at more than 40 %: 140 pieces in San Francisco, 177 in Paris; worst SF 37.85134,-122.49009 (4.7 m), 37.78436,-122.43281, 37.85719,-122.48909, 37.75466,-122.39869, 37.79860,-122.40559; Paris 48.88734,2.25331 (8.5 m), 48.84099,2.39362, 48.87991,2.28125, 48.81193,2.38547, 48.81336,2.24898); relaying them at run time was measured and dropped (leaning streets +6, no gain for the bike) | M | T
+
+## 9. Ready for Tokyo (owner, 29 December: fix or record bugs that will hit Tokyo, add NO new features yet)
+Bugs and unproven things in what exists; first the ones that are likely to show in Tokyo:
+- Driving on the left: one-ways, roundabouts, mast-arm signals, van door (group 6); in a real left-driving city the map's directions are right already, nothing may flip them | L | CM
+- Street and deck disagree in height: 1,335 of 19,004 places in Paris, 136 of 8,235 in San Francisco, up to 6 m (`decks_ask_test compare CITY`); expressways over streets will have many. The heights are the bake's; the game follows the street | M | D
+- Three or more levels in one place: never tested. The list of decks is asked by height, so it should hold; AcidCity1's Tokyo corner has the test | S | T
+- Forked tubes and tunnels without a hill above them are not drawn (Peripherique, MacArthur, Geary) | M | D
+- Banks of rivers and canals painted as torn stone (group "Ten", 6); Tokyo's rivers run between concrete walls | M | T
+- Narrow alleys (under 4 m, no pavement): two-way traffic, parked cars and vans there never looked at; service ways are 5 m wide by default | M | T
+- Japanese: only made-up shop names tried; `ja` lacks words for taxis, bins, vans; menus English only (group 6). Streets without names: turn plate, HUD and addresses untested | M | CM
+- A much bigger map: memory of the ride graph and lists by region (group 4, "Paris memory for phones"); Paris already dies on a phone | L | T
+- Landmarks are built again for each tile that comes under them (Louvre twice and more): costs more in a city full of large buildings | S | T
+Features that are missing, NOT to be built now: shops above the ground floor, upright shop signs, covered shopping streets, plazas on several levels, open-air stations in a trench, a deep Forum des Halles (its well is only as deep as the baked ground).
