@@ -40,6 +40,29 @@ struct Place {
   }
 };
 
+// Nodes of the ride graph where the edges that meet do not agree on the height (the bake's: bridges.ts lifts ends and joining streets apart).
+// The counts may only fall: a new bake that heals some lowers the ceiling here.
+static const struct { const char* city; long most; } NODE_CEILING[] = {{"san-francisco", 183}, {"paris-centre", 1277}};
+static constexpr double NODE_APART = 0.05;
+static long nodeSteps(const std::string& city, const ride::RideGraph& g) {
+  struct At { double lo = 1e9, hi = -1e9, x = 0, z = 0; long long low = 0, high = 0; bool deck = false; };
+  std::unordered_map<long long, At> at;
+  for (auto& e : g.edgeList) {
+    if (!e.hasHeights || e.heights.empty()) continue;
+    for (bool end : {false, true}) {
+      At& a = at[(long long)(end ? e.b : e.a)]; const double y = end ? e.heights.back() : e.heights.front(); const auto& q = end ? e.points.back() : e.points.front();
+      if (y < a.lo) a.lo = y, a.low = (long long)e.id;
+      if (y > a.hi) a.hi = y, a.high = (long long)e.id;
+      a.x = q.x; a.z = q.z; a.deck = a.deck || e.bridge;
+    }
+  }
+  std::vector<At> by; long decks = 0; for (auto& q : at) if (q.second.hi - q.second.lo > NODE_APART) by.push_back(q.second), decks += q.second.deck;
+  std::sort(by.begin(), by.end(), [](auto& a, auto& b) { return a.hi - a.lo != b.hi - b.lo ? a.hi - a.lo > b.hi - b.lo : a.low < b.low; });
+  std::printf("%s: %zu nodes of %zu where edges meet over 5 cm apart, %ld of them on a bridge\n", city.c_str(), by.size(), at.size(), decks);
+  for (size_t i = 0; i < by.size() && i < 10; i++) std::printf("  %.2f m at %.0f,%.0f ways %lld and %lld\n", by[i].hi - by[i].lo, by[i].x, by[i].z, by[i].low, by[i].high);
+  return (long)by.size();
+}
+
 static int compare(const std::string& city) {
   const std::string v3 = std::string(ENGINE_REPO) + "/public/cities/" + city + "/v3";
   const surfaces::Surfaces decks(surfaces::open(v3)); const ride::RideGraph g = ride::loadRide(v3);
@@ -66,6 +89,7 @@ static int compare(const std::string& city) {
   std::sort(by.begin(), by.end(), [](auto& a, auto& b) { return a.most > b.most; });
   std::printf("%s: %ld bridge edges, %ld places on them; no ribbon at %ld (%ld edges have none at all); over 5 cm apart at %ld, in %zu squares of 100 m\n", city.c_str(), edges, n, none, bare, apart, by.size());
   for (size_t i = 0; i < by.size() && i < 15; i++) std::printf("  %.2f m at %.0f,%.0f %s\n", by[i].most, by[i].x, by[i].z, by[i].name.c_str());
+  nodeSteps(city, g);
   return n == 0;
 }
 
@@ -127,5 +151,6 @@ int main(int argc, char** argv) {
     }
     std::printf("%s: %ld bridges, not carried at their own height %ld; left out, edge and ribbon part: %ld\n", id, n, off, parted); expect(n > 5 && off == 0, "a wheel on a bridge stands on it");
   }
+  for (const auto& c : NODE_CEILING) expect(nodeSteps(c.city, ride::loadRide(std::string(ENGINE_REPO) + "/public/cities/" + c.city + "/v3")) <= c.most, "no more nodes apart than before");
   std::printf("decks_ask_test: %d wrong\n", bad); return bad != 0;
 }
