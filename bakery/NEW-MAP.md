@@ -25,11 +25,11 @@ Names of streets are parameters of `city`, empty by default: `quay-streets`, `lo
 
 ## Where two cities still show
 
-In modules of `src/` that the game shares, so not touched, or in rules on names; a new city gets the default:
+In modules copied from the browser game (`lib/city-model`), or in rules on names; a new city gets the default:
 
-- `src/city/building-types.ts:31`: rules that tell a house's style exist for two regions; others get the weights of the place file. Québec's duplexes are `brick`.
-- `src/city/plantings.ts:268`, `src/city/ridefile.ts:58`, `src/city/overrides.ts:33`: compare the region's name.
-- `src/city/ridegraph.ts:1653`, `lib/bake/foot-bridges.ts:71`, `lib/bake/river-bridges.ts:42`: names of bridges, `Pont|Passerelle|Viaduc`. `lib/bake/tunnel-mouths.ts:17`: names of quays.
+- `lib/city-model/buildings/building-types.ts:31`: rules that tell a house's style exist for two regions; others get the weights of the place file. Québec's duplexes are `brick`.
+- `lib/city-model/plants/plantings.ts:247`, `lib/city-model/streets/ridefile.ts:58`, `lib/city-model/streets/overrides.ts:33`: compare the region's name.
+- `lib/city-model/streets/ridegraph.ts:1650`, `lib/bake/foot-bridges.ts:71`, `lib/bake/river-bridges.ts:42`: names of bridges, `Pont|Passerelle|Viaduc`. `lib/bake/tunnel-mouths.ts:17`: names of quays.
 - `port/tools/poi-bake.py:97, 307`: a shop's trade is Paris's or San Francisco's; Montréal's restaurants are `diner`.
 - `steps/named-places/main.ts:10`: a quarter with a second language is a Chinese one.
 - `steps/landmark-places`: lists of landmarks go by region, not city.

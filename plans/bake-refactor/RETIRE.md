@@ -79,10 +79,23 @@ Each has a copy in `bakery/lib/bake`, so from now on a repair in one does not re
 
 ## When the browser game goes
 
-The owner, 30 December 2026: the browser game (TypeScript, `src/`) is retired soon. `src/` cannot simply be deleted then: the steps in TypeScript still import from it (counted that day: 69 files
-with what those import, 41 of them named by `bakery/` itself; most lie in `src/city`, 12 in `src/vendor/streets-gl`), and the steps that draw in a headless browser take their drawings from `src/render`
-(`flags.ts`, `metrosigns.ts`, `street-mosaics-designs.ts`, `litter-glsl.ts`, `leaf-map.ts`, `graffiti-tags.ts`, `landmarks/signage.ts`, Guimard's letters) and `src/game/stations.ts`.
+The owner, 30 December 2026: the browser game (TypeScript, `src/`) is retired soon. The bake no longer needs its code (30 December 2026): what the steps used is copied, and `bakery/tests/test_own_code.py` fails when anything in `bakery/` imports or names a file of `src/`, but for the tables below.
 
-1. Before it is deleted, move those files into `bakery/lib` (the tables, such as `regions.json` and `styles.json`, to `port/data`), and prove on the small maps that no file changes.
-2. The C++ game may read some of them too (`src/city/styles.json`, `park-roads.json`): `port/data/files` says which.
-3. After that nothing shares code with the steps in TypeScript, so a pass can be ported to C++ without keeping a second copy for the browser.
+- **Copied to `bakery/lib/city-model/`** (its README says what is where): 67 modules, 14,300 lines, of the 18,600 those files have in `src/`; only the declarations the bake reaches, word for word. From `src/render` the water mask and one function of `rail-overbridge.ts`; from `src/vendor/streets-gl` the 12 files that read OSM's tags, with its licence.
+- **Copied to the step that draws it**: `flags`, `metro-sign`, `litter`, `street-mosaics`, `landmark-letters`, `posters`, `sign-letters`. The scripts that draw (`port/tools/*-atlas.mjs`, `litter-bake.mjs`, `sign-glyphs*.mjs`, `tools/affiches/render.ts`) read them there. The last two steps are in no recipe, so they were not run after the change.
+- Until `src/` goes there are two copies. **A change to the bake belongs in `bakery/`**; the browser game does not get it. The tests in `tests/` still test `src/`: those of the rules that were copied should move with the copies before `src/` is deleted (`ridegraph`, `terrain`, `tiles`, `plantings`, `facade`, `bridge-decks` ...).
+
+Tables still in `src/`, because the C++ game or `port/tools` has them there; two copies would drift apart. Move each with its readers in one commit, and take its line off the list in `test_own_code.py`:
+
+| Table | Who has it beside the TypeScript steps | Home |
+|---|---|---|
+| `src/city/styles.json` | the game (`port/data/files/facades.json`, `tile_full.hpp`, `city_port.cpp`, `ride_port.cpp`, `studio_port.cpp`, some 25 tests); steps `ad-plan`, `foot-low`, `upper`, `facades` (`tools/facadegen`) | `port/data/buildings/styles.json` |
+| `src/city/park-roads.json` | the game (`port/data/files/roads.json`, `tile_full.hpp`, 4 tests); steps `ad-plan`, `foot-low`, `upper` | `port/data/roads/park-roads.json` |
+| `src/city/affiches/*.json` | the game (`port/data/files/roads.json`, `affiches_port.h`); steps `ad-plan`, `upper`, `posters` | `port/data/posters/` |
+| `src/city/sf/districts.json` | the game (`flora` in `port/data/regions/san-francisco.json`, `trees.hpp`) | `port/data/cities/san-francisco/districts.json` |
+| `src/city/regions.json` | written by `port/tools/postbake/bake_regions.py` from `port/data`; only the steps read it | beside its reader, `bakery/lib/city-model/regions.json`, or nowhere: `region.ts` could read `port/data` itself |
+| `src/city/paris-looks.json` | `port/tools/building-labels.py`, `tools/paris-looks.py`; the source `building-looks` is made from it | the source alone; `far-city` would read the list of `building-labels` |
+
+The game itself reads two more tables there that the bake does not: `src/city/{paris,sf}/restaurants.json` (`delivery` in `port/data/regions`). The generators `port/tools/gen-*.ts` and `port/golden/*.ts` import from `src/` too; they are of the port, not of the bake.
+
+After that nothing shares code with the steps in TypeScript, so a pass can be ported to C++ without keeping a second copy for the browser.

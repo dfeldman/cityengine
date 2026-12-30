@@ -693,8 +693,12 @@ const n = import(s)
         self.assertEqual(packages.Packages(self.store, self.repo + "/tree").find(["top"]), {"top": "1.0.0"})
 
 
-# what still knows a city: the one file through which the
-# passes reach modules of tools/ and src/ that have a city in their names (plans/bake-refactor/SPLIT.md, cut F)
+# what still knows a city: the modules copied from the browser game when it was retired (rules on the houses of two cities, bridges, ways by
+# hand; most of the rest are comments), and drawings that are of one city. New code has no place here.
+KNOW_A_CITY = ("lib/city-model/", "steps/flags/flags.ts", "steps/litter/amounts.ts", "steps/litter/tags.ts", "steps/posters/layout.ts",
+               "steps/sign-letters/shopnames.ts", "steps/sign-letters/stations.ts", "steps/street-mosaics/designs.ts")
+
+
 class Rules(unittest.TestCase):
     def test_no_step_knows_a_city(self):
         """a city's name may stand in recipes and data, not in the runner, the library or a step"""
@@ -705,6 +709,8 @@ class Rules(unittest.TestCase):
         for part in ("runner", "lib", "steps"):
             for d, _, files in os.walk(os.path.join(BAKERY, part)):
                 for f in (f for f in files if not f.endswith(".pyc")):
+                    if os.path.relpath(os.path.join(d, f), BAKERY).startswith(KNOW_A_CITY):
+                        continue
                     with open(os.path.join(d, f), encoding="utf-8") as h:
                         hits += [f"{f}:{n}: {line.strip()[:80]}" for n, line in enumerate(h, 1) if names.search(line)]
         self.assertEqual(hits, [])

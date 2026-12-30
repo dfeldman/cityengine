@@ -26,6 +26,7 @@ It grows here, on the branch `port-traced`, beside the C++ game, and has replace
     python3 bakery/tests/test_places.py   where the maps lie (seconds)
     python3 bakery/tests/test_recipes.py  products taken away, names of maps, lists from two sides (seconds)
     python3 bakery/tests/test_split.py    the parts of a city survive writing and reading (seconds)
+    python3 bakery/tests/test_own_code.py nothing here imports or names src/, the browser game (seconds)
     python3 bakery/tests/test_landmarks.py what the tests of the landmarks find, and what they leave alone (seconds)
     python3 bakery/tools/package.py MAP OUT  the old bake's private files (package.json ...) from a bake, for the tools in tools/ (seconds)
 
@@ -38,6 +39,7 @@ Only `use` touches the game's folders. The first time, and whenever it finds fil
 - A download that is not there stops the step, with the file and the query, unless the recipe says the map has none: `"params": {"city": {"without": ["usgs-lidar"]}}`. No step asks the network: "A new map", below, gets and pins them.
 - What `landmark-places` makes is not put into the game yet: the file is one per region, and a test area would overwrite its city's.
 - The files equal those of `postbake.py`, byte for byte, but for these: `profile.json` no longer keeps keys of its former self that no source has; a test area gets its city's lists of holes, decks and tunnels; `courts`, `setts` and `zoo-herds` come from their steps; `foot-low` comes from its step but for a city whose recipe says `"take": "list"`.
+- Nothing here comes from `src/`, the browser game, but six tables that the C++ game or `port/tools` has there too (`tests/test_own_code.py` lists them; [RETIRE.md](../plans/bake-refactor/RETIRE.md)). What the steps know of a city (streets, houses, ground, tiles, the ride graph) is `lib/city-model/`, the drawings are beside the steps that draw them. The copies in `src/` are of the browser game: do not change the bake there.
 - Not yet: `bake fetch`, copies of the sources in R2, zones, work by square, uploading.
 
 ## A recipe: `recipes/<map>.json`
@@ -154,7 +156,7 @@ and then `bake source add city-trees 2026-12 FOLDER --accessed 2026-12-29`, whic
 - A new download is a new snapshot. It is used once `use` names it. `--more` adds files to a snapshot; it never changes one.
 - `bake source check` reads every byte again.
 - `bake source fetch NAME [SNAPSHOT]` brings what the store lacks from assetmgr's bucket and checks it. It goes by `sources/trees/` (each snapshot's list of files, in git, written by `add`) and the indexes. Sealed files need `ASSETMGR_SEAL_KEY`; without it they are named and the rest is fetched.
-- After a new source or snapshot: `python3 bakery/sources/deposit.py` writes the indexes `cityengine-src-*` again, with credits, the tag `not-in-game` and what is sealed, and lays the files out in `assets/` as clones. What `sources/sealed-in-bucket.txt` lists is sealed in the bucket by other indexes and stays so, under the same name. A new source needs a line there. Then `assetmgr upload`, from its `src/cli.ts`: the `dist/` of 19 October cannot seal.
+- After a new source or snapshot: `python3 bakery/sources/deposit.py` writes the indexes `cityengine-src-*` again, with credits, the tag `not-in-game` and what is sealed, and lays the files out in `assets/` as clones. What `sources/sealed-in-bucket.txt` lists is sealed in the bucket by other indexes and stays so, under the same name. A new source needs a line there. Then `assetmgr upload`, from its source (`cli.ts`): the `dist/` of 19 October cannot seal.
 
 ## A made asset
 
