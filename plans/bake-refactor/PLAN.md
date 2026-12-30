@@ -406,6 +406,9 @@ Wanted by the owner (29 December 2026), who leans towards making it **after** th
 - A list that the bake checks itself: every pass and every kind of object occurs at least once. A new feature without a place in the city fails the test.
 - The game's half: a fixed ride and fixed pictures.
 - It does not replace the real small maps: invented data is never as untidy as real data.
+- **Inputs**: height tiles; one OSM file; a list that puts a few real landmarks at invented places; one or two entries in each hand-written list of a city; a few lines of a shop register; a profile (language, traffic side, styles). All written by one short script from one description ("street from here to there, 12 m wide, under this one"), so that they agree, or disagree on purpose. An ordinary city to the bake, with sources of its own.
+- **No invented national survey.** BD TOPO exists for France only (owner), so its passes are tested on real small areas of Paris. The acid city has terrain and OSM alone, as most cities will, with the passes for bridges, lids, sunk mouths and stacked roads that can do without a survey switched on. The question it answers: are these good from OSM's `bridge`, `tunnel` and `layer` alone? Tokyo depends on that. Several of these passes are in the Paris recipe only today; which of them need the survey is to be sorted out first.
+- A better source somewhere (PLATEAU in Japan, lidar in Canada) gets its own pass and its own small real area.
 
 ### Later: tiles, bake and game redesigned together
 The owner wants this for a clearer split of concerns, but **only after both the bake and the game are modular**. Until then no format change, and placement rules stay where they are. Study: [LATER-TILES.md](LATER-TILES.md) (one "structure" object per bridge, deck or tunnel; places of kiosks, benches and the like baked as kind, x, z, yaw, seed; four tile fields that no C++ reads).
