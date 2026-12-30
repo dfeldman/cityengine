@@ -1,5 +1,5 @@
 // beach_life_test — the beach's poses and furniture (geo/beach_life.hpp) without the game: do hands and feet get where they belong, does anybody jump, and (with a file name) what does it look like.
-//   cd port && clang++ -std=c++17 -O2 -w -Ibase -Igeo -I<stb> tests/beach_life_test.cpp -lz -o build/beach_life_test && build/beach_life_test [out.jpg]      (PEOPLE=another folder of people)
+//   cd runtime && clang++ -std=c++17 -O2 -w -Ibase -Igeo -I<stb> tests/beach_life_test.cpp -lz -o build/beach_life_test && build/beach_life_test [out.jpg]      (PEOPLE=another folder of people)
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>

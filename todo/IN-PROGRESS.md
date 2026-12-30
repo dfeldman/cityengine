@@ -5,7 +5,9 @@ What is being worked on, and what is half done. One entry for each project. **Up
 
 ## New layout of the repository
 - **Updated**: 30 December 2026. **State**: port-traced is merged into master, everything moved to the main checkout, `port/` is `runtime/`.
-- **Half done**: the old worktrees under `.claude/worktrees` are still there; the folders on ml1 and builder still have the old names inside (new ones are made on first use).
+- **Checked**: Mac and iPhone builds, rides in both cities, acidcity1 baked anew (1370 of 1373 files as before, the other three differ in paths they name), C++ tests on builder: 213 of 221 pass.
+- **Half done**: eight C++ tests failed before the move too and still do: cloth, treekit detail, carkit, landmarks, and city_state, city_street, lampglow, signs on sf-mini. The web build was not tried. The old worktrees under
+  `.claude/worktrees` are still there (the older copy in `~/CityRide`, game-1230-1312, links into port-d); the folders on ml1 and builder still have the old names inside.
 - **Next**: `todo/REPOSITORY.md`.
 
 ## The new bake

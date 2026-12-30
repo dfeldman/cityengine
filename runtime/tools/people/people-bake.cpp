@@ -1,5 +1,5 @@
 // people-bake.cpp: the people of the new renderer -> runtime/assets/people/cast.bin (bodies in their clothes, joints, dyes, motion) and p<layer>_c.jpg / _a.jpg (copied).
-//   cd port && clang++ -std=c++20 -O2 -ffp-contract=off -Ibase -Igeo -Itools/people -Iengine/third_party/meshoptimizer/src tools/people/people-bake.cpp engine/third_party/meshoptimizer/src/*.cpp -lz -o build/people-bake && build/people-bake
+//   cd runtime && clang++ -std=c++20 -O2 -ffp-contract=off -Ibase -Igeo -Itools/people -Iengine/third_party/meshoptimizer/src tools/people/people-bake.cpp engine/third_party/meshoptimizer/src/*.cpp -lz -o build/people-bake && build/people-bake
 // Bodies: build/people-dress (dress-bake.cpp, run it first; it refuses anyone undressed; who is left out there never gets here). Motion: 100STYLE (CC BY 4.0) from local/research/teststreet/source/100style, and
 // the Universal Animation Library (CC0) in our avatar kit. Motion is stored once, on one reference skeleton; geo/cast.hpp puts it on everybody.
 #include "avatarkit/mhbody.hpp"

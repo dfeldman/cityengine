@@ -86,7 +86,7 @@ one() {  # one run: its verdict goes to $2
   [ "$pre" != "$t" ] && env=${pre% *}
   if [ ! -x "$B/$t" ]; then echo "FAIL  $t: did not compile ($(grep -m1 error $B/$t.err))"; return; fi
   log=$2.log  # watchdog: ${CHECK_MAX:-900}s per run, or 300s with no output
-  local d=. bin="$B/$t"; case $t in beach_life_test|cast_follow_test|cast_riding_test|fpv_test|hands_test) d=port; bin="${B#runtime/}/$t" ;; esac  # these read assets/ from runtime/
+  local d=. bin="$B/$t"; case $t in beach_life_test|cast_follow_test|cast_riding_test|fpv_test|hands_test) d=runtime; bin="${B#runtime/}/$t" ;; esac  # these read assets/ from runtime/
   ( cd $d && exec bash "$OLDPWD/runtime/tools/capped.sh" "${CHECK_MAX:-900}" "${CHECK_IDLE:-300}" "$OLDPWD/$log" env $env "$bin" $args ); rc=$?; out=$(cat "$log")
   bad=$(echo "$out" | grep -aE " 0/0 |[1-9][0-9]* (failed|failures|mismatch)|FAIL|ERROR: AddressSanitizer" | grep -avE " 0 (failed|failures|mismatch)" | head -${LINES_BAD:-3})
   if [ $rc -ne 0 ] || [ -n "$bad" ]; then echo "FAIL  $env $t $args (rc=$rc)"; echo "$bad" | sed 's/^/      /'
