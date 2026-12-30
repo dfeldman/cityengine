@@ -29,4 +29,5 @@ def features(box, filters, *export, name="osm"):
     run("export", at("some.osm.pbf"), "-f", "geojsonseq", "-x", "print_record_separator=false", *export, "-o", at("some.jsonl"))
     with open(at("some.jsonl"), encoding="utf-8") as f:
         for line in f:
-            yield json.loads(line)
+            if line.strip():   # (one empty line where nothing fits)
+                yield json.loads(line)

@@ -154,6 +154,7 @@ def main(args):
     caches = [os.path.realpath(c) if os.path.isdir(c) else sys.exit(f"{c} is no folder") for c in caches or [os.path.join(REPO, "tools", "cache")]]
     recipes, store = Recipes(), stores.Store()
     engine = Engine(recipes, store, map_name, dry=True)
+    engine.inputs.take = True   # (its steps do run here: a file the store has not seen yet is taken in, not only counted)
     table, sources = load(TABLE), Sources(store, REPO)
     for s in table:
         sources.read(s)   # (all are written down before anything runs)
