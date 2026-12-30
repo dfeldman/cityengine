@@ -245,8 +245,8 @@ def main():
             if k not in m and o in m: m[k] = m[o]
     keys = [x for k in keys for x in [k] + [t for t, o in tw.items() if o == k]]; print('twins of listed texts: %d' % len(tw))
     size = {k: len(s['fs']) for k, s in by.items()}; tall = {k: s['fs'] for k, s in by.items() if 'lmTower(' in s['fs']}; shadow = {k for k, s in by.items() if s['mode'].get('shadow')}
-    for k in set(keys) & set(by) - shadow:   # one measured in 1 ms had its machine code from a sister (the same text but for a line): whichever comes first pays
-        if size[k] >= LEAST: ms[k] = max([ms.get(k, size[k] // 250 if k not in ms else 0)] + [m for o, m in ms.items() if o in size and o not in shadow and abs(size[o] - size[k]) < 200])
+    for k in dict.fromkeys(keys):   # (in the order of first.txt: each figure counts for the next) one measured in 1 ms had its machine code from a sister (the same text but for a line): whichever comes first pays
+        if k in by and k not in shadow and size[k] >= LEAST: ms[k] = max([ms.get(k, size[k] // 250 if k not in ms else 0)] + [m for o, m in ms.items() if o in size and o not in shadow and abs(size[o] - size[k]) < 200])
     KEEP = KEEP | SHOP | LOOK; whole = (KEEP, MOST, ALWAYS)
     for k in by:
         if k in shadow:   # only its holes count: light for good
