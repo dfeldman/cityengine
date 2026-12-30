@@ -443,6 +443,7 @@ void LayerBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
     if (const geo::TileData* tdp = m.tileAt(key)) {
       const geo::TileData& td = *tdp;
       std::vector<uint8_t> cells = geo::grassmask::rasterTile(td.areas, &td.edges, rect, [&] { geo::grassmask::Options o; if (!m.city->dryZones.empty()) o.dry = [&m](double x, double z) { return geo::dryGroundAt(*m.city, x, z); }; return o; }(), td.courts);
+      if (!m.city->rules.holes.in(rect.x0, rect.z0, rect.x1, rect.z1).empty()) { const int n = (int)std::lround(m.TILE); for (size_t i = 0; i < cells.size(); i++) if (cells[i] && m.city->rules.holes.open(rect.x0 + (double)(i % n) + 0.5, rect.z0 + (double)(i / n) + 0.5)) cells[i] = 0; }   // no blades over a hole
       if (const char* f = std::getenv("GP_GRASSFORCE")) { const uint8_t t = (uint8_t)std::atoi(f); if (t >= 1 && t <= 4) for (uint8_t& c : cells) if (c) c = t; }  // debug: every lawn cell becomes this type (3 unkempt, 4 meadow: the cards)
       bool any = false; long nz = 0; double gx = 0, gz = 0; const int nn = (int)std::lround(m.TILE);
       for (size_t i = 0; i < cells.size(); i++) if (cells[i]) { any = true; nz++; gx += rect.x0 + (double)(i % nn) + 0.5; gz += rect.z0 + (double)(i / nn) + 0.5; }

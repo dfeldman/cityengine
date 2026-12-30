@@ -563,7 +563,7 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
   // ---- markets
   std::vector<std::array<double, 4>>& stallPeople = S.stallPeople;
   stallPeople.clear();
-  auto stallFree = [&](double x, double z) { return !pointKerb.inside(x, z, 0.4) && !inBlock0(x, z); };
+  auto stallFree = [&](double x, double z) { return !pointKerb.inside(x, z, 0.4) && !inBlock0(x, z) && !c.rules.holes.open(x, z); };   // (no stall, and so no seller, over a hole)
   auto layStalls = [&](double cx, double cz, double h, double n, ms::Style style, double seed) {
     const double ax = jsSin(h), az = jsCos(h);
     for (double i = 0; i < n; i++) for (double side : {0.0, 1.0}) {
@@ -577,6 +577,7 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
       const double fx = jsCos(sh), fz = -jsSin(sh), lx = jsSin(sh), lz = jsCos(sh);
       auto at = [&](double px0, double pz0, double yaw) {
         const double px = x + fx * px0 + lx * pz0, pz = z + fz * px0 + lz * pz0;
+        if (c.rules.holes.open(px, pz)) return;
         stallPeople.push_back({px, c.terrain->heightAt(px, pz) + 0.15, pz, yaw});
       };
       const double face = std::atan2(fx, fz);

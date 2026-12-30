@@ -241,7 +241,7 @@ void ExtrasBuilder::tile(const std::string& key, int tx, int tz, TileGround& out
     geo::MeshBuilder wb;
     if (td) for (const geo::PackedFurniture& f : td->furniture) {
       if (f.kind != "fountain" || !f.wallace) continue;  // (TS: f.kind !== 'fountain' || !f.wallace)
-      if (f.x < rect.x0 || f.x >= rect.x1 || f.z < rect.z0 || f.z >= rect.z1) continue;
+      if (f.x < rect.x0 || f.x >= rect.x1 || f.z < rect.z0 || f.z >= rect.z1 || m.city->rules.holes.open(f.x, f.z)) continue;
       const double g = (f.y ? *f.y : m.city->terrain->heightAt(f.x, f.z)) + 0.15;  // (TS: (f.y ?? terrain.heightAt(f.x, f.z)) + 0.15)
       geo::fountains::Piece arc; arc.kind = geo::fountains::Piece::Arc; arc.from = {0, 1.6, 0}; arc.to = {0.02, 0.35, 0}; arc.rise = 0; arc.r = 0.022;
       geo::fountains::buildPieces(wb, {arc}, [&](const geo::fountains::P3& p) -> geo::fountains::P3 { return {f.x + p[0], g + p[1], f.z + p[2]}; });

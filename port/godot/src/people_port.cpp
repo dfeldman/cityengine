@@ -63,6 +63,11 @@ void PeopleBuilder::tile(const std::string& key, int tx, int tz, TileGround& out
     }
   }
   if (gq::cfg().courtPlayers) { geo::TileData q; q.key = own->key; q.courts = own->courts; if (m.cd->proj) geo::extra_courts::add(q, T, m.cd->profile->places<geo::places::Courts>(), [&](double la, double lo) { return m.cd->proj->toLocal({la, lo}); }); t->courts = std::move(q.courts); }   // (the mapped tables, boules and skate courts: in the drawn tile already, not always in this one)
+  {   // nobody and nothing of theirs stands in the air over a hole
+    const auto& H = m.city->rules.holes; const auto drop = [&](auto& v) { v.erase(std::remove_if(v.begin(), v.end(), [&](const auto& a) { return H.open(a.x, a.z, a.y); }), v.end()); };
+    drop(t->life.people); drop(t->life.props); drop(t->beach.people); drop(t->beach.props); drop(t->busks);
+    t->courts.erase(std::remove_if(t->courts.begin(), t->courts.end(), [&](const auto& c) { return H.open(c.x, c.z); }), t->courts.end());
+  }
   if (m.debug) {
     if (!t->life.people.empty()) { int n[9] = {}; for (const auto& a : t->life.people) n[a.what]++; const auto& p = t->life.people[t->life.people.size() / 2]; std::fprintf(stderr, "BEACHLIFE %s people=%zu (back %d front %d sit %d knees %d chair %d lounger %d stand %d walk %d ball %d) props=%zu balls=%zu x=%.1f z=%.1f\n", key.c_str(), t->life.people.size(), n[0], n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8], t->life.props.size(), t->life.balls.size(), p.x, p.z); }
     for (const auto& b : t->busks) std::fprintf(stderr, "BUSK %d x=%.1f y=%.1f z=%.1f yaw=%.2f\n", b.what, b.x, b.y, b.z, b.yaw);

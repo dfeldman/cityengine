@@ -1194,6 +1194,7 @@ class Critters {
     const double inner = e.width / 2 + KERB, outer = e.width / 2 + e.walk - WALL;
     CritterWorld w;
     w.ground = [this, segs, inner, outer, hx, hz, range](double x, double z) -> std::optional<double> {
+      if (city_.open && city_.open(x, z)) return std::nullopt;
       if (jsHypot({x - hx, z - hz}) > range) return std::nullopt;
       const double d = nearest(*segs, x, z);
       return d >= inner && d <= outer ? std::optional<double>(city_.heightAt(x, z)) : std::nullopt;
@@ -1219,6 +1220,7 @@ class Critters {
     }
     CritterWorld w;
     w.ground = [this, roads, blds, hx, hz, range](double x, double z) -> std::optional<double> {
+      if (city_.open && city_.open(x, z)) return std::nullopt;
       if (jsHypot({x - hx, z - hz}) > range || !city_.dryAt(x, z)) return std::nullopt;
       for (const Road& rd : *roads) if (nearest(rd.segs, x, z) < rd.clear) return std::nullopt;
       for (const auto& ring : *blds) if (inRingXZ(ring, x, z)) return std::nullopt;

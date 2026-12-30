@@ -12,6 +12,7 @@ namespace geo {
 namespace surfaces {
 TUNE(bool, HOLES, true);
 TUNE(double, HOLE_RAIL, 1.0);       // m over the ground at the rim that a rider is held back
+TUNE(double, HOLE_ON_FLOOR, 1.0);   // m over a hole's floor that still counts as standing on it
 TUNE(double, HOLE_TILES, 2000);     // tiles whose lists are kept before it starts afresh
 
 class Holes {
@@ -52,22 +53,29 @@ class Holes {
     return nullptr;
   }
 
+  /** the one question of whatever is put or walks at the ground's height: is the ground open there, under something at y? (the floor and
+      what stands on it belong to the hole; y: left out for the ground's own height) */
+  bool open(double x, double z, double y = INFINITY) const { double floor; return at(x, z, floor) && y > floor + HOLE_ON_FLOOR; }
+
   /** the ground for someone at about y: the floor for whoever has come down to it, else what the height field says (nobody falls in) */
   double ground(double x, double z, double y, double field) const {
     double floor; return at(x, z, floor) && floor < field && y < (floor + field) / 2 ? floor : field;
   }
 
   /** this way (points with x and z, a height each) goes through the air of a hole; one that lies on the floor there is the way down */
-  template <class P, class H> bool bars(const P& points, const H& heights) const {
+  template <class P, class H> bool bars(const P& points, const H& heights, double side = 0) const {   // side: and the two lines this far beside it (the pavements)
     constexpr double STEP = 0.5, ON_FLOOR = 1;
     if (own.empty() && (!HOLES || !file || file->empty())) return false;
     for (size_t i = 0; i + 1 < points.size(); i++) {
       const double ax = points[i].x, az = points[i].z, dx = points[i + 1].x - ax, dz = points[i + 1].z - az;
-      if (in(std::min(ax, ax + dx), std::min(az, az + dz), std::max(ax, ax + dx), std::max(az, az + dz)).empty()) continue;
+      if (in(std::min(ax, ax + dx) - side, std::min(az, az + dz) - side, std::max(ax, ax + dx) + side, std::max(az, az + dz) + side).empty()) continue;
       for (double L = std::hypot(dx, dz), s = 0; s <= L; s += STEP) {
         const double u = L > 0 ? s / L : 0; double floor;
-        if (!at(ax + dx * u, az + dz * u, floor)) continue;
-        if (i + 1 >= heights.size() || std::fabs(heights[i] + (heights[i + 1] - heights[i]) * u - floor) > ON_FLOOR) return true;
+        for (int k = 0, n = side > 0 && L > 0 ? 3 : 1; k < n; k++) {
+          const double o = k == 0 ? 0 : k == 1 ? side / L : -side / L;
+          if (!at(ax + dx * u - dz * o, az + dz * u + dx * o, floor)) continue;
+          if (i + 1 >= heights.size() || std::fabs(heights[i] + (heights[i + 1] - heights[i]) * u - floor) > ON_FLOOR) return true;
+        }
       }
     }
     return false;

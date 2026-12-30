@@ -513,6 +513,7 @@ class VegShared {
   /** `decks`: the raised decks of the landmarks this tile owns (game.ts:4183: trees.addDeck, plants.addDeck), planted at their own height with the tile */
   std::vector<geo::PackedCourt> courts;         // PORT-ONLY: the sports courts in and round the tile being built: no bushes and flowers on them
   const gp::Litter* litter = nullptr;
+  std::function<bool(double, double, double)> open;   // surfaces::Holes::open: nothing grows or lies in the air over a hole
   const std::vector<gp::Part>* drawnParts = nullptr;   // the tile's ground and street as drawn, while its plants are laid (garden_kit.hpp)
   VegTile tile(const geo::TileData& td, int tx, int tz, double TILE, const std::function<double(double, double)>& h, const std::vector<lmk::Output::Deck>* decks = nullptr, const std::vector<lmk::Output::Plant>* lmPlants = nullptr,
                  const std::vector<double>* quayTrees = nullptr, const std::vector<std::pair<std::string, geo::boulders::Placed>>* boulders = nullptr) {
@@ -524,6 +525,7 @@ class VegShared {
     struct Acc { Group g; std::vector<float> m; };
     std::map<std::tuple<int, std::string, int, int>, Acc> acc;  // (tier 0-2 | 3 crown | 4 plant kept | 5 plant near | 6 core, part, cell x, cell z)
     auto put = [&](int tier, const std::string& part, double x, const float* m4, int kind, float rb, float re, double cellSize) {
+      if (open && open(m4[12], m4[14], m4[13])) return;
       const int cx = (int)std::floor(x / cellSize), cz = (int)std::floor(m4[14] / cellSize);
       auto key = std::make_tuple(tier, part, cx, cz);
       auto it = acc.find(key);
@@ -567,12 +569,13 @@ class VegShared {
         ps.insert(ps.end(), dp.begin(), dp.end());
         if (C.log) UtilityFunctions::print(String("VEG deck at ") + String::num(d.ring[0]) + "," + String::num(d.ring[1]) + " y " + String::num(d.y) + " trees=" + String::num_int64((int64_t)dp.size()));
       }
+      if (open) ps.erase(std::remove_if(ps.begin(), ps.end(), [&](const geo::veg::Planting& p) { return open(p.x, p.z, p.y ? *p.y : INFINITY); }), ps.end());
       if (litter) out.fall = litter->fall(ps);
       const geo::veg::Seated s = veg.seat(ps);
       if (!std::getenv("GP_NOLEAVES")) {
         std::vector<geo::leaffall::Tree> lt; lt.reserve(ps.size());
         for (size_t i = 0; i < ps.size(); i++) { const auto& p = ps[i]; if (p.y) continue; const double f = litter ? litter->fallOfForm(p.form) : 0.6; if (f <= 0) continue; const int q = i < s.model.size() ? s.model[i] : -1; const std::string n = q >= 0 && (size_t)q < veg.models.size() ? veg.models[(size_t)q].file : geo::veg::formOf(p.form); lt.push_back({(float)p.x, (float)p.z, (float)(geo::veg::crownRadius(p.form, p.height) * 1.35), (float)f, (uint8_t)geo::leaffall::kindOf(n)}); }
-        out.leaves = geo::leaffall::scatter(td, lt, tx * TILE, tz * TILE, TILE, std::min(1.0, (litter ? litter->leafSeason() : 0.4) * 1.6), h);
+        out.leaves = geo::leaffall::scatter(td, lt, tx * TILE, tz * TILE, TILE, std::min(1.0, (litter ? litter->leafSeason() : 0.4) * 1.6), h, [&](double x, double z) { return open && open(x, z, INFINITY); });
       }
       if (gq::cfg().leafShade && !std::getenv("GP_NOLEAFSHADE")) {
         // vegetation.ts:726 castShadows: the models average about twelve metres, and the crown is roughly a fifth of that across (shadows.ts:624 addLeafShade)

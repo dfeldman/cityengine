@@ -49,7 +49,7 @@ struct Index {   // things by cells of 16 m
 };
 inline double toSeg(double x, double z, double ax, double az, double bx, double bz, double& t) { const double dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz; t = L < 1e-9 ? 0 : std::clamp(((x - ax) * dx + (z - az) * dz) / L, 0.0, 1.0); return std::hypot(x - ax - dx * t, z - az - dz * t); }
 
-inline Tile scatter(const TileData& td, const std::vector<Tree>& trees, double x0, double z0, double T, double season, const std::function<double(double, double)>& h) {
+inline Tile scatter(const TileData& td, const std::vector<Tree>& trees, double x0, double z0, double T, double season, const std::function<double(double, double)>& h, const std::function<bool(double, double)>& no = {}) {   // no: nothing lies there
   Tile out; if (season <= 0.02) return out; std::vector<Seg> S; std::vector<Wall> W; Index si, wi, ti, ri; std::vector<std::pair<std::array<float, 4>, const Flat*>> rings;
   for (const PackedEdge& e : td.edges) {
     if (e.bridge || e.tunnel || e.bore || e.passage || e.ramp) continue; const double half = std::max(0.8, e.width / 2), walk = e.foot ? 0 : std::max(0.0, e.walk);
@@ -72,7 +72,7 @@ inline Tile scatter(const TileData& td, const std::vector<Tree>& trees, double x
   const auto where = [&](double x, double z) { Spot o; for (uint32_t i : si.of(x, z)) { const Seg& s = S[i]; double t; const double d = toSeg(x, z, s.ax, s.az, s.bx, s.bz, t); if (s.half - d > o.deep && !(s.foot && o.deep > 0)) { o.deep = s.half - d; o.s = &s; const double k = 1 / std::max(d, 1e-6); o.sx = (x - s.ax - (s.bx - s.ax) * t) * k; o.sz = (z - s.az - (s.bz - s.az) * t) * k; } o.walk = std::max(o.walk, s.half + s.walk - d); } return o; };
   std::vector<std::pair<int64_t, Leaf>> L; L.reserve(8000);
   const auto lay = [&](double x, double z, uint8_t kind, Rnd& r) {
-    if ((int)L.size() >= MOST || x < x0 || z < z0 || x >= x0 + T || z >= z0 + T || inside(x, z)) return;
+    if ((int)L.size() >= MOST || x < x0 || z < z0 || x >= x0 + T || z >= z0 + T || inside(x, z) || (no && no(x, z))) return;
     const Spot s = where(x, z); const double up = s.deep > 0 ? (s.s->foot ? GROUND_UP : ROAD_UP) : s.walk > 0 ? WALK_UP : GROUND_UP, y = h(x, z), gx = (h(x + 0.4, z) - y) / 0.4, gz = (h(x, z + 0.4) - y) / 0.4; if (std::fabs(gx) > 0.8 || std::fabs(gz) > 0.8) return;
     const auto b = [&] { return (uint8_t)(r() * 255.99); }; Leaf q{(float)x, (float)(y + up + 0.010 * r()), (float)z, (int8_t)(-gx * 100), (int8_t)(-gz * 100), kind, 0, 0, 0, 0, 0}; q.hue = b(); q.spin = b(); q.curl = b(); q.size = b(); L.push_back({cellKey(x, z), q});
   };
