@@ -1,0 +1,51 @@
+{
+ "_": "The models' letters are plain Latin capitals (geo/furniture_fine4.hpp strokes), so these are the Latin words a taxi or a van carries there; kana and characters are drawn on shop signs alone. Invented names. tests/words_test checks the letters",
+ "sign.hotel": "HOTEL",
+ "sign.tobacco": "TOBACCO",
+ "taxi.roof": "TAXI",
+ "van.police": "POLICE",
+ "van.ambulance": "AMBULANCE",
+ "van.rescue": "RESCUE",
+ "van.fire": "FIRE",
+ "van.mail": "POST",
+ "map.head": "MAP",
+ "bikes.head": "BIKES",
+ "bikes.rent": "RENT HERE",
+ "bikes.stand": "BIKES",
+ "bikes.standRent": "RENT HERE",
+ "toilet.free": "FREE",
+ "toilet.vacant": "VACANT",
+ "toilet.name": "TOILETS",
+ "bin.glass": "GLASS",
+ "bin.litter": "",
+ "bin.motto": "",
+ "bin.trash": "TRASH",
+ "bin.pull": "PULL",
+ "bin.city": "ECO",
+ "post.letters": "POST",
+ "post.times": "MON - SAT",
+ "post.box": "POST",
+ "post.elsewhere": "OTHER",
+ "boat.ferry": "FERRY",
+ "container.lines": [
+  "HOSHIMARU",
+  "AOSORA"
+ ],
+ "container.owner": "HSMU",
+ "boat.river": [
+  "SAKURA",
+  "HAYATE",
+  "ASAHI",
+  "TSUBAME",
+  "HOTARU",
+  "SUMIRE"
+ ],
+ "boat.bay": [
+  "KAMOME",
+  "HAYATE",
+  "ASAHI",
+  "SHIOSAI",
+  "HOTARU",
+  "SUMIRE"
+ ]
+}

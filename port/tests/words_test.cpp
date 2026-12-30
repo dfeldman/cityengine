@@ -4,6 +4,9 @@
 //   words_test        (from the repository root, after port/tools/postbake.py all language)
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
+#include <sstream>
+#include "furniture_fine.hpp"
 #include "shop_names.hpp"
 using namespace geo;
 
@@ -54,6 +57,16 @@ int main() {
   street(*paris, *sf, "Paris");
   street(*french, *sf, "San Francisco in French");
   street(*english, *paris, "Paris in English");
+  for (const char* lang : {"ja", "zh"}) {   // the words on models: there, and in letters the models can draw (furniture_fine4.hpp strokes)
+    expect(!std::system((make + "san-francisco " + lang + " " + trial + "-" + lang).c_str()), "the trial words are made");
+    const auto w = words::load(trial + "-" + lang, "san-francisco");
+    expect(w->things.of.count("taxi.roof") && w->things.of.count("van.mail") && w->vehicles.trades.size() == 8, std::string(lang) + ": words for taxis and vans");
+    for (const char* file : {"thing-words"}) {   // (the language's own, which the models write in strokes; a city's words on its own models are its own affair)
+      std::ifstream f(std::string("port/data/languages/") + lang + "/" + file + ".json"); std::stringstream text; text << f.rdbuf(); const Json j = Json::parse(text.str());
+      for (const auto& [key, v] : j.o) { if (key == "_") continue; for (const std::string& t : v.type == Json::Str ? std::vector<std::string>{v.s} : [&] { std::vector<std::string> l; for (const Json& q : v.a) l.push_back(q.s); return l; }())
+        for (const char c : t) expect(!std::isalnum((unsigned char)c) || *fine::strokes(c), std::string(lang) + ": no stroke for a letter of " + t); }
+    }
+  }
   std::printf("%s: %d checks, %d bad\n", bad ? "FAIL" : "ok", n, bad);
   return bad ? 1 : 0;
 }
