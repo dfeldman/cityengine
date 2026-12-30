@@ -11,6 +11,7 @@
 #include "../engine/src/render.hpp"
 #include "snap/city_lines.hpp"
 #include "snap/hole_lines.hpp"
+#include "snap/room_lines.hpp"
 #include "snap/landmark_lines.hpp"
 #include "snap/scene_lines.hpp"
 #include "snap/tile_lines.hpp"
@@ -160,6 +161,34 @@ int holes(const std::string& city) {
   return 0;
 }
 
+/** who draws in a box: x z dx dz len half y0 y1 */
+int room(const std::string& city, const std::vector<double>& b) {
+  RidePort* r = startGame(city, false);
+  Impl& m = *r->I;
+  std::mutex mu;
+  bool on = false;
+  snap::InRoom h{b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], {}};
+  m.onTile = [&](const TileOut& o) { std::lock_guard<std::mutex> lk(mu); if (on) h.tile(o); };
+  waitFor("the city", [&] { return r->loaded.load(); });
+  if (!m.error.empty()) fail(m.error);
+  const auto before = m.ground.beforeMesh;
+  waitWorker(m, "the start");
+  m.ground.beforeMesh = [&, before](int id, gp::TileGround& g) {
+    { std::lock_guard<std::mutex> lk(mu); if (on) for (const gp::Part& p : g.parts) h.part("landmark:" + m.ground.lms[(size_t)id].name + ":", p); }
+    if (before) before(id, g);
+  };
+  std::vector<TKey> tiles;
+  const int tx = (int)std::floor(b[0] / m.TILE), tz = (int)std::floor(b[1] / m.TILE);
+  for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (m.avail.count({tx + i, tz + j})) tiles.push_back({tx + i, tz + j});
+  for (int round = 0; round < 2; round++) {  // (the first only brings the neighbours' data)
+    { std::lock_guard<std::mutex> lk(mu); on = round == 1; }
+    for (const TKey& k : tiles) wantTile(m, k), waitWorker(m, "a tile of the box");
+  }
+  std::lock_guard<std::mutex> lk(mu);
+  h.print();
+  return 0;
+}
+
 int tiles(const std::string& city, const std::string& list, bool quick) {
   std::vector<Stop> stops = readStops(list);
   if (quick && stops.size() > QUICK) stops.resize(QUICK);
@@ -299,7 +328,13 @@ int main(int argc, char** argv) {
     std::fflush(stdout);
     std::_Exit(rc);
   }
-  if (a.size() < 2 || (a[0] == "tiles" && a.size() < 3)) fail("tiles CITY LIST [--quick] | ride CITY [SECONDS] | ported < NAMES | skyline < NAMES | builders NAMES");
+  if (a.size() == 10 && a[0] == "room") {
+    std::vector<double> b; for (size_t i = 2; i < a.size(); i++) b.push_back(std::atof(a[i].c_str()));
+    const int rc = room(a[1], b);
+    std::fflush(stdout);
+    std::_Exit(rc);
+  }
+  if (a.size() < 2 || (a[0] == "tiles" && a.size() < 3)) fail("tiles CITY LIST [--quick] | ride CITY [SECONDS] | ported < NAMES | skyline < NAMES | builders NAMES | room CITY X Z DX DZ LEN HALF Y0 Y1");
   const int rc = a[0] == "tiles" ? tiles(a[1], a[2], a.size() > 3 && a[3] == "--quick") : ride(a[1], a.size() > 2 ? std::atoi(a[2].c_str()) : 10);
   std::fflush(stdout);
   std::_Exit(rc);  // (the worker waits for the next tile: no tidy end)
