@@ -29,7 +29,7 @@ constexpr int COURT = 1000;        // wall i of court k is number COURT * (k + 1
 constexpr int ARC = 10;
 
 struct Way { std::vector<P2> p; double half = 0, top = 0; bool open0 = false, open1 = false; };   // open: another way goes on there
-struct Row { int wall = 0; size_t way = 0; double t0 = 0, t1 = 0; };
+struct Row { int wall = 0; size_t way = 0; double t0 = 0, t1 = 0; bool fronted = false; };   // fronted: its far side is a front of its own (walk_fronts.hpp)
 struct Plan { Ring ring; std::vector<Ring> courts; std::vector<Way> ways; std::map<int, std::vector<Arch>> holes; std::vector<Row> rows; };
 
 inline bool in(const Ring& r, double x, double z) { bool o = false; for (size_t i = 0, j = r.size() - 1; i < r.size(); j = i++) if ((r[i].z > z) != (r[j].z > z) && x < (r[j].x - r[i].x) * (z - r[i].z) / (r[j].z - r[i].z) + r[i].x) o = !o; return o; }
@@ -127,10 +127,10 @@ template <class H> inline void build(MeshBuilder& out, const Plan& P, double bas
   const Tool T{out, wall, trim, baseY}; const V3 inside = shadeRgb(wall, SHADE), ceil = shadeRgb(wall, 0.5 + SHADE / 2);
   for (const auto& kv : P.holes) { const Ring& r = kv.first >= COURT ? P.courts[(size_t)(kv.first / COURT - 1)] : P.ring; const size_t i = (size_t)(kv.first % COURT); for (const Arch& h : kv.second) mouth(T, r[i], r[(i + 1) % r.size()], h, !h.flat); }
   for (size_t wi = 0; wi < P.ways.size(); wi++) {
-    const Way& w = P.ways[wi]; struct S { P2 c, n; bool in; double lo, hi; bool row; bool by[2] = {false, false}; }; std::vector<S> s;
+    const Way& w = P.ways[wi]; struct S { P2 c, n; bool in; double lo, hi; bool row; bool by[2] = {false, false}; bool fronted = false; }; std::vector<S> s;
     const auto put = [&](const P2& c, const P2& n) { S q{c, n, within(P, c.x, c.z), w.half, w.half, false};
       for (const Row& r : P.rows) { if (r.way != wi) continue; const P2 &a = P.ring[(size_t)r.wall], &b = P.ring[((size_t)r.wall + 1) % P.ring.size()]; const double L = std::hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, t = (c.x - a.x) * ux + (c.z - a.z) * uz, d = -((c.x - a.x) * uz - (c.z - a.z) * ux); if (t < r.t0 - 0.3 || t > r.t1 + 0.3 || d < 0) continue;
-        q.row = true; (n.x * uz - n.z * ux > 0 ? q.hi : q.lo) = std::max(0.2, d - REVEAL); }
+        q.row = true; q.fronted = r.fronted && t > r.t0 - 0.01 && t < r.t1 + 0.01; (n.x * uz - n.z * ux > 0 ? q.hi : q.lo) = std::max(0.2, d - REVEAL); }
       // the house's own wall stands nearer than the way is wide: the inner face stays CORNER behind it (where the hole in the end wall ends too), else that wall would be a sheet
       if (!q.row && q.in) for (int sd : {-1, 1}) { const double l = std::hypot(n.x, n.z), o = wallBeside(P, c, {n.x / l * sd, n.z / l * sd}, w.half) / l; if (o < INFINITY) { (sd > 0 ? q.hi : q.lo) = std::min(w.half, std::max(0.1, o - CORNER)); q.by[sd > 0] = true; } }
       s.push_back(q); };
@@ -145,6 +145,7 @@ template <class H> inline void build(MeshBuilder& out, const Plan& P, double bas
       const S &p = s[k - 1], &q = s[k]; if (!p.in || !q.in) continue; const bool row = p.row && q.row; const double sp = baseY + (row ? w.top + 0.15 : w.top * 0.7), rise = row ? 0 : w.top * 0.3 + 0.02;
       const auto lies = [&](double op, double oq) { return within(P, (p.c.x + q.c.x + p.n.x * op + q.n.x * oq) / 2, (p.c.z + q.c.z + p.n.z * op + q.n.z * oq) / 2); };
       for (int sd : {-1, 1}) { const double op = sd * (sd > 0 ? p.hi : p.lo), oq = sd * (sd > 0 ? q.hi : q.lo); if (row && (sd > 0 ? p.hi != w.half : p.lo != w.half)) continue;   // (the piers' side)
+        if (p.fronted && q.fronted) continue;
         const V3 A = at(p, op, 0), B = at(q, oq, 0); if (!lies(op, oq) || (!(p.by[sd > 0] && q.by[sd > 0]) && other((A[0] + B[0]) / 2, (A[2] + B[2]) / 2))) continue;   // (a wall stays though a second way runs along it too)
         const double ya = std::min(heightAt(A[0], A[2]), baseY) - 0.3, yb = std::min(heightAt(B[0], B[2]), baseY) - 0.3;
         T.q({V3{A[0], ya, A[2]}, V3{B[0], yb, B[2]}, V3{B[0], sp, B[2]}, V3{A[0], sp, A[2]}}, {-sd * p.n.x, 0, -sd * p.n.z}, inside); }

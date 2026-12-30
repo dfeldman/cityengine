@@ -21,7 +21,7 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - Hands-off soak: passed on 29 December (above); `--ride-smoke` rides to destinations, the free rider with a random hand on the bars rode 4 hours (`person`, seeds 3 and 11, both cities): no wall entered, still at most 11 s, 7 falls (cause not looked at). tools/soak.sh still starts Godot: make it run the engine | S | T
 - Walls: `free_rider_test walls CITY 100 1`: still climbed from below or crossed in 7 of 336 rides (SF) and 10 of 364 (Paris; some of these only ride round by the street, which the test counts too); the ground answers with a second surface up to .6 m above again and again (seen at Noe Street -1811,-3925: 1.1 m up over flat terrain; which surface: not found). Held within 1 m over 2 s: 23 and 29 cases, longest 4.7 s. `rails paris-centre 300 1`: through 5 of 300, held 5, longest 3.0 s. TRACE=x,z prints a spot. Not seen in the game | S | 29 Dec
 - [~] Rider off the ground or camera under it, downhill (tests/steep_ride.cpp, 715 steep streets): wheels over 5 cm under ground that hides them 31.5 -> 2.0 % of samples, over 15 cm 1.26 -> .36 %, camera under it 198 -> 39 of 3.5 M looks. Left: baked steps of 2-4 m at Donahue, Minnesota, and Napa -6931,7428, Hillcrest 4241,1745, Yerba Buena 3879,2022, 21st -2489,-4181, Eagle -2814,-3852 not looked into; rider 3 m over the ground at Raccoon -3058,-3975 and Beale -5893,-30; other cyclists, walkers and cars still stand 11 cm in the flat carriageways (use CityFreeWorld::drawnOver or flatways::on where they are drawn) | M | T
-- Ground over the road: 37.80357,-122.47080 (grass and rock walls across the roadway); 37.87508,-122.53379 (slabs at different heights round a pit) | M | T
+- Streets with a step (a piece over 40 %: 144 in San Francisco, 149 in Paris, about two in three of them gentle from end to end; the pit at 37.87508,-122.53379): cured by geo/road_steps.hpp, but OFF until the ride graph gets the same: `roadsteps::levelRide(g);` after `footlow::lower` in geo/ride/ridebin.hpp (include "../road_steps.hpp"), then ON = true | S | T
 - Raised roads: wedges where two ways meet (Paris 304, SF 69; part cured 28 Dec, not counted again), road drawn over 3 cm above ride height at about 7 % of samples | M | T, notes/bridges
 - Paris: steep bare ground painted as stone with torn top, 111 places; Tuileries x -657,z 362; 48.86375,2.29467 (geo/city_roads.hpp CLIFF_GRADE_*; tests/wall_check.cpp) | L | T
 - [?] Camera in walls: Geary underpass 37.78501,-122.43147; Palace of Fine Arts 37.80201,-122.44816 (the camera's rule was made new on 24 Dec) | S | D, OL F5
@@ -33,19 +33,21 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - [?] Lombard: brick edge jagged at the junction; Powell St: skid marks and grates not readable | M | CK
 - [?] Ground: jagged squares and lawn edges; kerb or edging strip round lawns | M | T, notes/ragged
 - 37.8020,-122.4046: raw wall end (the wall stands at x 648, grass is still in front) | S | D, notes/steep-ground
-- Cliff House: green and brown torn patches (seen after the last cure; the bank needs finer triangles); door hangs over the ground, windows plain black slits [?] | M | D, notes/steep-ground
+- Cliff House: green, brown and yellow blotches with hard borders in the strip of grass beside the paving: seen close, the ground is whole there; probably the grass picture, whose dry and green patches change within 2 m (judged from one picture, not traced); door hangs over the ground, windows plain black slits [?] | M | D, notes/steep-ground
 - [?] Downtown glass: 37.790816,-122.404891 (facing 281); red box at 430 Bush; torn lobby glass at Les Miroirs | S | D, T
 - Night: Vendome dark; Union Square and Tertre ground very dim; park paths nearly black between lamps [?]; pale walls beside the bike too bright [?] | M | T, notes/lights, notes/night
 - [?] Dusk: red brick wall glows at 48.8530,2.3520; SF rain at night orange | S | T
-- Streets lean: service 37.80207,-122.41899 (2 m edge to edge) | S | D
+- Streets lean: service 37.80207,-122.41899 (1.2 m edge to edge measured): two drives 4 m apart and Lombard Street beside them, drawn 4 to 5 m wide, at levels .9 to 2.3 m apart. Tried: no blending between streets side by side (the fold becomes a kerb): not fewer such places in the count, taken out again. Wants the true widths (group 8) or a wall between | S | D
 - [?] Hills: Twin Peaks torn edges | M | D, T
 - [?] Signs: doubled at Fisherman's Wharf by model and sign code (not found in five views); street plate over a shop name, Galerie Nichido, rue du Faubourg Saint-Honore | S | CK
 - [?] Cone 48.881931,2.341205 and a bicycle near Mouffetard too near a lane (kerb_test still fails in Paris) | S | D
 - [O] Steel bollard 48.862568,2.310942 and 79 posts stand on the ridden line: remove or move | S | T
 - Marin: distant hills flat green; water boxes with few trees [?]; a floating bush [?] | M | T, notes/marin
 - [?] Footbridges: low ones never seen in the game; floating one near 37.770368,-122.470508 | S | T
+- [?] Bars and slabs in the air at 48.8385,2.3785: the camera most likely stood inside the Accor Arena (geo/landmarks/paris_lmf4_p.hpp) and saw its roof frame through walls hidden from within; from outside nothing floats in the one view taken | S | T
+- world-snap: `sims:river_traffic` of the San Francisco ride comes out in two ways with one and the same program (two runs side by side); not traced | S | T
 - [?] Roof of Bercy 2 not visible from outside | S | T, CK
-- Arcades: vault flap 48.872143,2.301235 (a thin beam frame hangs in the air); walk fronts 48.84053,2.31821 and 37.76895,-122.44960 | S | T
+- Arcades: thin beams in the air inside the passage at 48.872143,2.301235, seen again from the south-east: which layer draws them is not found (the blank walls behind covered walks are cured: geo/walk_fronts.hpp) | S | T
 - [?] Downtown houses after the sunk-window rule: Saks: blank ground floor? | S | T
 - [?] Home windows: nets grey by day, half-drawn drapes leave the pane dark, Sunset garage doors black with dots | S | T, notes/homes
 - [?] Water: Salesforce Park ponds from the deck; tea garden lawn triangle; torn sheets left of Strawberry Hill falls; Jardin des Plantes ground .3-.7 m over its pond | M | D
@@ -143,6 +145,8 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 
 ## 8. Only a new bake heals (6): wait
 - bake: roads without a `bore` flag lie open (Presidio Parkway, La Defense, Etoile, Normandie); three forked Peripherique bores near x 4296, z -3708 | L | T
+- bake: Presidio 37.80357,-122.47080, grass and rock across the roadway: Presidio Parkway (ways 79050, 79051) is filed as a street on the ground at -34.5 m, and the ramp under it (79321, 79322, cut) passes at -43.8 to -44.8; they share a corner though they are 9 m apart, the ramp 79319 climbs 5.1 m within 5.4 m and 79069 falls 2.5 m within 2 m. The Parkway needs its bridge there. Joints of streets more than .6 m apart in height: 43 in San Francisco, 301 in Paris (mostly at tunnel and bridge ends) | M | T
+- bake: widths of service drives: 5 m by default, though two lie 4 m apart (37.80207,-122.41899) | S | D
 - bake: sidewalks inside the carriageway, Mission Bay Blvd North 37.771304,-122.387314 | M | T
 - bake: stairs in the ride graph (geo/ride/stairs.hpp closes them at run time) | M | T
 - bake: Cour du Midi (4170,-3222) ground above the ride graph; Locust and South street heights if they prove to be the bake's | M | T

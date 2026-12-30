@@ -27,6 +27,7 @@
 #include "limestone_grade.hpp"
 #include "passages.hpp"
 #include "passage_solid.hpp"
+#include "walk_fronts.hpp"
 #include "marin_houses.hpp"
 #include "stilts.hpp"
 #include "apart.hpp"
@@ -450,6 +451,9 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
         if (env.galleries) { if (c->plan.dress && c->plan.dress->postwar) c->plan.dress->postwar->inset = false;
           if (!(c->special && c->special->part == "canopy")) if (const auto pe = passagesAt(env, b, c->ring); !pe.empty()) { const FacesStreetFn& so = c->streetOf; const std::string& st = c->plan.style; thru = through::plan(c->ring, c->holes, pe, c->plan.height, [&so](int i) { return so && so(i).has_value(); }, st == "bauhaus" || st == "skyscraper" || st == "postwar" || (c->plan.dress && c->plan.dress->postwar)); } }
         ROOF_SAID = c->marin.kind && c->marin.paint.roof != "#7a4a34" && c->marin.paint.roof != "#74462f" ? (int)ROOF_KIND_SLATE : 0;   // (grey and brown shingles, or clay tiles)
+        if (thru) for (const walk_fronts::Front& f : walk_fronts::frontsOf(*thru)) {   // (port) the shops behind a covered walk
+          buildBuilding(out, f.ring, walk_fronts::planOf(c->plan, *thru, f), city.atlas, b.id, c->baseY, std::nullopt, nullptr, walk_fronts::streetOf(c->streetOf, f), {}, archesFor(env, b, f.ring, f.raise));
+        }
         COURT_ARCHES = (bool)thru; const size_t v0 = out.vertexCount(); const size_t side0 = door_side::SIDE ? door_side::SIDE->marks.size() : 0;
         buildBuilding(out, c->ring, c->plan, city.atlas, b.id, c->baseY, c->roofSpec, &c->roofscape, env.galleries ? walks::behindStrip(c->streetOf, c->ring) : c->streetOf, c->holes, thru ? through::arches(thru) : c->arches);
         COURT_ARCHES = false; ROOF_SAID = 0;
