@@ -189,7 +189,9 @@ bool capture(const std::string& f) { if (headless) return false; const int w = o
 #endif
   return ok; }
 
-static void slog(const char* tag, uint32_t level, uint32_t item, const char* msg, uint32_t line, const char* file, void* ud) { if (level <= 2) { static int n = 0; stats.gpuErrors++; if (n++ > 40) return; } slog_func(tag, level, item, msg, line, file, ud); }
+static void slog(const char* tag, uint32_t level, uint32_t item, const char* msg, uint32_t line, const char* file, void* ud) {
+  if (item == SG_LOGITEM_GL_IMAGE_SAMPLER_NAME_NOT_FOUND_IN_SHADER) return;   // (GL: the driver took out a texture the program does not use; no fault)
+  if (level <= 2) { static int n = 0; stats.gpuErrors++; if (n++ > 40) return; } slog_func(tag, level, item, msg, line, file, ud); }
 bool renderInit(const std::string& b, bool hl) {
   headless = hl; if (hl) { gAstc = true; return true; }
   sg_desc d{}; d.environment = platformEnvironment(); d.logger.func = slog; d.buffer_pool_size = 1 << 15; d.image_pool_size = 1 << 13; d.view_pool_size = 1 << 14; d.shader_pool_size = 512; d.pipeline_pool_size = 2048; d.sampler_pool_size = 64; d.uniform_buffer_size = (int)UNIFORM_BYTES; sg_setup(&d); up = true;
