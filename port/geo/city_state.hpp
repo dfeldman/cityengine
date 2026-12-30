@@ -19,6 +19,7 @@
 #include "beach_surf.hpp"
 #include "city_data.hpp"
 #include "garden_tiles.hpp"
+#include "golf.hpp"
 #include "grade.hpp"
 #include "ground_rules.hpp"
 #include "jsnum.hpp"
@@ -206,6 +207,7 @@ class City {
   std::string repoRoot;
   Json index;
   ProfilePtr profile;                                 // the kind of place it is (profile/profile.hpp); never null
+  golf::Courses golfAt;                               // the golf courses (places/golf-courses.json): no fences on them
   std::optional<Projection> proj;                     // pkg.origin
   PackedTerrain pt;
   std::unique_ptr<Terrain> terrain;
@@ -287,6 +289,7 @@ class City {
     if (index["sea"].type != Json::Num && index["datumMsl"].type == Json::Num) { Json s; s.type = Json::Num; s.n = -index["datumMsl"].n; index.o.emplace_back("sea", std::move(s)); }
     if (index["origin"].type == Json::Obj) proj = Projection({index["origin"]["lat"].n, index["origin"]["lon"].n});
     water = waterBodies(index); quayWalls = quayWallsOf(index);
+    if (proj && profile->placeFiles->has("golf-courses")) golfAt = golf::coursesOf(profile->places<places::GolfCourses>(), *proj);
     bool hasT = false;
     if (index["terrain"].type == Json::Obj) {
       const Json& g = index["terrain"];

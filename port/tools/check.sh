@@ -35,7 +35,7 @@ RUNS=(
   "paris_houses_test|versailles-mini" "paris_houses_test|sevres-mini" "paris_houses_test|paris-centre" "cemeteries_test|montmartre-mini" "cemeteries_test|paris-centre" "cemeteries_test|san-francisco"
   "overhead_test|sf-mini" "overhead_test|porte-versailles-mini" "overhead_test|san-francisco" "overhead_test|paris-centre" "fringe_test|cite-mini" "fringe_test|paris-centre" "fringe_test|san-francisco"
   "shore_test|san-francisco" "shore_test|sf-mini" "beach_surf_test|san-francisco" "beach_surf_test|sf-mini"
-  "aircraft_test|" "birds_test|" "critters_test|" "dogs_test|" "dogkit_test|" "far_clusters_test|" "golf_test|" "balloons_test|"
+  "aircraft_test|" "birds_test|" "critters_test|" "dogs_test|" "dogkit_test|" "far_clusters_test|" "golf_test|" "golf_fence_test|" "balloons_test|"
   "street_entertainers_test|spots cite-mini" "street_entertainers_test|spots paris-centre" "street_entertainers_test|spots san-francisco" "street_entertainers_test|props" "street_entertainers_test|layout" "street_entertainers_test|clips"
   "hud_test|" "ferris_test|" "transit_test|" "tour_test|" "collide_test|" "trace_grid_test|paris-centre" "trace_grid_test|san-francisco" "free_rider_test|" "building_ivy_test|paris-centre" "building_ivy_test|sf-mini" "street_mosaics_test|paris-centre" "street_mosaics_test|cite-mini" "shop_interiors_test|cite-mini" "shop_interiors_test|paris-centre" "stairway_test|" "polygon_clipping_test|"
   # tests of 23/24 December (the ones with a city argument run where public/ and data/ are: ".")

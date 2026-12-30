@@ -38,6 +38,8 @@ struct Courses {
     for (const Course& c : all) if (c.contains(x, z)) return true;
     return false;
   }
+  /** on a course or within `m` metres of it (the lawns drawn along its outline follow it only roughly) */
+  bool near(double x, double z, double m) const { return !all.empty() && (contains(x, z) || contains(x - m, z) || contains(x + m, z) || contains(x, z - m) || contains(x, z + m)); }
 };
 inline Courses coursesOf(const places::GolfCourses& list, const Projection& proj) {
   Courses out;

@@ -1,4 +1,5 @@
 // fences.hpp — PORT-ONLY: where the fences of fence_parts.hpp stand, by rule: mapped railings first, then round greens, then round courts. No drawing here: panels and posts are handed to `put`.
+// Round golf greens, tees and fairways stands none (golf.hpp knows the courses; asked by city_clutter.hpp), only what is mapped.
 // A panel is left out wherever a way (road with its pavements, path, track across a square) or a house comes near: those are the gates. Raised, bridge and tunnel ways do not count.
 #pragma once
 #include <cmath>
@@ -8,7 +9,7 @@
 namespace geo {
 namespace fence {
 TUNE(double, FENCE_DENSITY, 0.7);     // share of the greens and courts that get one, 0 .. 1 (mapped railings always)
-TUNE(double, FENCE_WAY_CLEAR, 0.35); TUNE(double, FENCE_HOUSE_CLEAR, 0.5); TUNE(double, FENCE_INSET, 0.45); TUNE(double, FENCE_MIN_RUN, 3.5); TUNE(double, FENCE_GREEN_MIN, 60); TUNE(double, FENCE_GREEN_LOW, 500);   // m; m2: below LOW only hoops
+TUNE(double, FENCE_WAY_CLEAR, 0.35); TUNE(double, FENCE_HOUSE_CLEAR, 0.5); TUNE(double, FENCE_INSET, 0.45); TUNE(double, FENCE_GOLF_CLEAR, 2); TUNE(double, FENCE_MIN_RUN, 3.5); TUNE(double, FENCE_GREEN_MIN, 60); TUNE(double, FENCE_GREEN_LOW, 500);   // m; m2: below LOW only hoops
 struct Pt { double x, z; };
 struct Way { std::vector<Pt> p; double half, walk; };
 struct Line { std::vector<Pt> p; bool closed; int part, post; double seed; bool mapped; };
