@@ -1744,6 +1744,19 @@
   "note": "img2glb paris-007; facing towards the camera of its photo (50 m)"
  },
  {
+  "id": "fontaine-de-la-rue-de-l-ermitage",
+  "name": "Fontaine de la rue de l'Ermitage",
+  "asset": "fontaine-de-la-rue-de-l-ermitage",
+  "lat": 48.81632,
+  "lon": 2.12174,
+  "bearing": 326,
+  "lodRanges": [
+   32,
+   128
+  ],
+  "note": "img2glb paris-007; facing away from the wall 3.9 m behind"
+ },
+ {
   "id": "francis-garnier",
   "name": "Francis Garnier",
   "asset": "francis-garnier",

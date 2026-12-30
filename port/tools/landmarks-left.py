@@ -6,7 +6,7 @@
 Nothing is guessed from the sources: the TypeScript registry is loaded and asked for its names (tools/lm-status.ts, needs node_modules
 in the main checkout), the C++ game is asked which of them it builds (build/engine/world_snap ported | skyline).
 Looks at the main checkout's game too (TS_REPO=...): it is often ahead of this branch."""
-import collections, json, math, os, subprocess, sys, tempfile
+import collections, json, math, os, re, subprocess, sys, tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PORT = os.path.join(REPO, 'port')
@@ -80,17 +80,36 @@ def row(city, e, what, file, lines, places, stops):
     return (['high', 'middle', 'low'].index(prio), d), f"| {prio} | {e.get('name', '')} | `{what}` | {file} | {lines or ''} | {'%.5f, %.5f' % tuple(at) if at else '?'} | {', '.join(why)} |"
 
 
-def statues_left(name):
-    """statues of the main checkout with nothing at their place here"""
+def words(name):
+    return {w for w in re.findall(r'\w{4,}', name.lower())} - {'place', 'fontaine', 'monument', 'statue', 'bassin', 'square', 'jardin'}
+
+
+def left_out():
+    """ids of the statues left out on purpose: rows `statues/ID` with the state skip in landmarks-claims.tsv"""
+    rows = [l.rstrip('\n').split('\t') for l in open(os.path.join(PORT, 'landmarks-claims.tsv'))]
+    return {r[0][len('statues/'):] for r in rows if len(r) > 3 and r[0].startswith('statues/') and r[3] == 'skip'}
+
+
+def statues_left(name, hosts, places):
+    """statues of the main checkout with nothing at their place here, and how many more are left out on purpose.
+    A statue attached to a host has no place of its own: it stands for the same work when it lies as far from its host's middle
+    (the host's turn is not known here) and has the same model or shares a word of its name"""
     here = [e for f in ('statues', 'statues-img2glb', 'statues-generic') for e in load(REPO, f'{name}-{f}.json')]
     ids = {e.get('id') for e in here}
     spots = [(e['lat'], e['lon']) for e in here if 'lat' in e]
+    at = {h['name']: where(h, places) for h in hosts if 'name' in h}
+    hosted = [(at[e['attach']['to']], math.hypot(e['attach']['at'][0], e['attach']['at'][2]), e) for e in here if 'attach' in e and 'lat' not in e and at.get(e['attach']['to'])]
+
+    def on_host(e):
+        return any(abs(metres((e['lat'], e['lon']), p) - far) < SAME_STATUE and (h.get('asset') == e.get('asset') or words(h['name'].replace(h['attach']['to'], '')) & words(e['name']))
+                   for p, far, h in hosted)
     out = []
     for f in ('statues', 'statues-img2glb'):
         for e in load(TS, f'{name}-{f}.json'):
-            if e.get('id') not in ids and 'lat' in e and min((metres((e['lat'], e['lon']), s) for s in spots), default=1e9) > SAME_STATUE:
+            if e.get('id') not in ids and 'lat' in e and min((metres((e['lat'], e['lon']), s) for s in spots), default=1e9) > SAME_STATUE and not on_host(e):
                 out.append(e)
-    return out
+    meant = left_out()
+    return [e for e in out if e.get('id') not in meant], sum(e.get('id') in meant for e in out)
 
 
 def main():
@@ -125,9 +144,10 @@ def main():
         L += ['| priority | name | builder | file (src/render/landmarks) | lines | place | why |', '|---|---|---|---|---|---|---|'] + [r for _, r in sorted(rows)] if rows else ['None.']
         far = [s for s in skyline[city] if s['procedural'] in no_far]
         L += ['', 'Far stand-ins on the skyline that draw nothing: ' + (', '.join(f"{s['name']} (`{s['procedural']}`)" for s in far) or 'none') + '.']
-        st = statues_left(name)
+        st, meant = statues_left(name, entries[city], places)
         L += ['', f'Statues placed in the main checkout with nothing within {SAME_STATUE} m here (models, no code; a fountain among them may be drawn by its builder): ' +
-              ('; '.join(f"{e['name']} {e['lat']:.5f},{e['lon']:.5f}" for e in st) or 'none') + '.', '']
+              ('; '.join(f"{e['name']} {e['lat']:.5f},{e['lon']:.5f}" for e in st) or 'none') + '.' +
+              (f' Left out on purpose: {meant} more (landmarks-claims.tsv, `statues/...`).' if meant else ''), '']
     by = collections.defaultdict(list)
     for k in sorted(no - placed):
         by[keys[k][0]].append(k)

@@ -1145,3 +1145,19 @@ paris/museums/tribunal.ts	lmF12	2026-12-17	done	paris_lmf12_tribunal.hpp via par
 paris/industrial/porcelainerie-clignancourt.ts	agent-porcelaine	2026-12-30	done	paris_porcelainerie_clignancourt.hpp; ported; its site is relation/2856915 (header way/77770890 is 105-107 rue Marcadet); TS/C++ meshes within 2e-15 — NOT PLACED on purpose: the block is invented, only a corner turret survives at 103 rue Marcadet (relation/2856915); place it only as that turret
 models/signs/ripleys.glb	agent-ripleys	2026-12-30	done	nothing to port: sf_wharf_landside.hpp ripleys letters the name itself; prepare.hpp dropLooseSigns leaves the loose GLB out on purpose (acaf063b), it would double the lettering
 sf/batches/s1.ts	opus-helper	2026-12-30	skip	s1_pier_14_23605173 (never registered or placed): the city already draws Pier 14 (deck and footway over the bay, way/23605173 + 91911713), and the builder is wrong for this diagonal pier: its rails, lamps and piles are laid on the x/z axes (box() cannot turn), so they would run off the deck over the water, and the deck has no top. Better: railings, swivel stools and lamps placed along the OSM outline on the baked deck
+statues/fontaine-des-mers	opus-helper	2026-12-30	skip	already drawn: placeConcorde builds both fountains, seen in a picture; a second one would stand in it
+statues/fontaine-des-mers-488657-23211	opus-helper	2026-12-30	skip	already drawn: placeConcorde builds both fountains; this row was about 40 m off the real north one
+statues/le-festin-des-lions	opus-helper	2026-12-30	skip	already drawn: one of the two lions on Fontaine aux lions du Jardin des plantes (jdp-lions-west / -east; that row clears this very spot)
+statues/mercure-et-la-musique	opus-helper	2026-12-30	skip	already drawn: the two figures of the south basin (arts-metiers-mercure, still le Travail as his stand-in, and arts-metiers-euterpe)
+statues/fontaine-de-neptune	opus-helper	2026-12-30	skip	looks bad: folded wall slabs, no Neptune to be seen; nothing else is drawn there (picture of 30 December)
+statues/francois-coppee	opus-helper	2026-12-30	skip	looks bad: only the medallion, 2.2 m wide, on the ground with its back to the front; wanted: about 0.9 m, bearing about 182, on a stele
+statues/geoffroy-saint-hilaire	opus-helper	2026-12-30	skip	looks bad: a medallion from the front of the Grande Galerie lying on the ground as a lump; the two are different works (n1125739686, n1125739969), about 5 m apart in a row; wanted: on the wall, by the builder
+statues/georges-cuvier	opus-helper	2026-12-30	skip	looks bad: as geoffroy-saint-hilaire, the medallion beside it
+statues/jeanne-d-arc	opus-helper	2026-12-30	skip	looks bad: no head, no legs, on two poles; its old place is now inside the front of basiliqueSainteJeanneDArc; the real one stands right of the portal
+statues/l-enfance-de-bacchus-perraud	opus-helper	2026-12-30	skip	looks bad: the model is the whole terrace shrunk to 10 m, with a tiny figure, on the lawn
+statues/bassin-de-l-encelade	opus-helper	2026-12-30	skip	looks bad: a flat slab with the photograph on it under the jets (paris-fountains.json); the giant is still missing
+statues/andre-honnorat	opus-helper	2026-12-30	skip	looks bad: a blurred slab without the bust; the stand-in bust gen-n3122813121 stays
+statues/monument-aux-fusilles-de-la-cascade-du-bois-de-boulogne	opus-helper	2026-12-30	skip	already drawn: fusillesCascade, 30 m off at the memorial node of the map; this row had a rounded place
+statues/l-ombre-488640-23228	opus-helper	2026-12-30	skip	already drawn: la-grande-ombre-l-ombre stands at the very same point (one work twice)
+statues/aristide-briand	opus-helper	2026-12-30	skip	replaced by briand-mur and briand-panneau (this model was melted)
+paris louvrePalace: second name "PAVILLON SULLY", Cour Carree side	opus-helper	2026-12-30	skip	the owner decided on 30 December 2026 to leave it off
