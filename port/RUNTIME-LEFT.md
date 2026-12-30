@@ -134,6 +134,7 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - web-site/splash.js holds its city numbers by name | S | T
 
 ## 7. Tests and tools (9)
+- Tree outlines for the night lights (veg_port.h outlines(), night_lights_port.h `known`) are kept by the mesh's address: after a change of city a new mesh at an old address adds to the old outline. No crash, a slightly wrong shape; keep them with the mesh | S | T
 - Grid keys shift a negative number to the left ((int64_t)a << 32), undefined in C++17 though every compiler does what is meant: a dozen in port/geo (quay_fill, low_walls, upper_ground, holes, square_smooth, shore_land, paving, bank_mend, bank_edge); as step_walls.hpp does it, in one sweep when no branch is open | S | T
 - cloth_test: 221 of 258 poses over the limit (mean 19.4 cm2 for 6, worst 167.5 for 60), mostly inner layers | M | T
 - San Francisco foot bridges: 3 missing, 23 too steep, one end 1.5 m off | M | T

@@ -7,6 +7,7 @@
 #include "surfaces/plaza.hpp"
 #include "kiosk_spots.hpp"
 #include "tune.hpp"
+#include <mutex>
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -203,6 +204,13 @@ inline std::pair<double, double> keyTile(const std::string& k) { const auto s = 
 
 class City {
  public:
+  /** what a part of the code remembers of this city (T, made when first asked for). It goes when the city goes. Never a static map by the city's
+   *  address: the next city may stand at the same place, and got the last one's lamps, metro entrances and shore, or a pointer into its freed profile. */
+  template <class T> T& kept() {
+    static const char tag = 0; std::lock_guard<std::mutex> l(owned->mu); auto& p = owned->of[&tag]; if (!p) p = std::make_shared<T>(); return *static_cast<T*>(p.get());
+  }
+  struct Owned { std::mutex mu; std::map<const void*, std::shared_ptr<void>> of; };
+  std::shared_ptr<Owned> owned = std::make_shared<Owned>();
   static constexpr double TILE = CITY_TILE_M;
   std::string repoRoot;
   Json index;

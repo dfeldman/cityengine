@@ -88,8 +88,7 @@ inline const Model* lampNamed(const std::string& name) {
 inline const LampRule* lampRuleFor(City& c, const PackedEdge& e, const std::vector<XZ>& pts) {
   if (!e.name || !c.proj || pts.empty()) return nullptr;
   struct Loc { LampRule rule; const std::vector<std::string>* streets; double x0, z0, x1, z1; };
-  static std::map<const City*, std::vector<Loc>> cache;
-  auto& loc = cache[&c];
+  auto& loc = c.kept<std::vector<Loc>>();
   if (loc.empty()) {
     for (const auto& s : c.profile->template places<places::StreetLamps>().rules) {
       const Model* model = lampNamed(s.lamp); if (!model) continue;

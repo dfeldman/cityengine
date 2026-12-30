@@ -699,13 +699,12 @@ class GardenPlant {
 }  // namespace gd
 
 inline gd::GardenPlant* gardenPlantOf(City& c) {
-  static std::map<const City*, std::unique_ptr<gd::GardenPlant>> m;
-  auto it = m.find(&c);
-  if (it == m.end()) {
+  auto& own = c.kept<std::optional<std::unique_ptr<gd::GardenPlant>>>();
+  if (!own) {
     const Json& g = c.index["legacy"]["garden"];
-    it = m.emplace(&c, g.type == Json::Obj ? std::make_unique<gd::GardenPlant>(g, City::TILE, c.proj ? &*c.proj : nullptr, &c.profile->places<places::FlowerGardens>()) : nullptr).first;
+    own = g.type == Json::Obj ? std::make_unique<gd::GardenPlant>(g, City::TILE, c.proj ? &*c.proj : nullptr, &c.profile->places<places::FlowerGardens>()) : nullptr;
   }
-  return it->second.get();
+  return own->get();
 }
 
 /** city.ts:5667-5726: this.gardenTiles()?.plant(...), the squares' lawn edges and planting */

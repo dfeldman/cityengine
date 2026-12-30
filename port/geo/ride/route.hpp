@@ -44,10 +44,8 @@ using SkipFn = std::function<bool(const RideEdge&)>;
 // route.ts:68 nearestOnGraph (the RideColumns path; a graph with columns is what decodeRide returns)
 inline std::optional<OnGraph> nearestOnGraph(const RideGraph& g, Point p, const SkipFn& skip = nullptr) {
   const RideColumns& c = g.columns;
-  static std::map<const RideColumns*, RideGrid> gridCache;  // GRIDS WeakMap (route.ts → ridebin.ts rideGrid)
-  auto gi = gridCache.find(&c);
-  if (gi == gridCache.end()) gi = gridCache.emplace(&c, rideGrid(c)).first;
-  const RideGrid& G = gi->second;
+  if (!c.grid) c.grid = std::make_shared<RideGrid>(rideGrid(c));  // GRIDS WeakMap (route.ts → ridebin.ts rideGrid)
+  const RideGrid& G = *static_cast<const RideGrid*>(c.grid.get());
   const double C = RIDE_GRID;
   const long cx = (long)std::floor((p.x - G.x0) / C), cz = (long)std::floor((p.z - G.z0) / C);
   long bp = -1; double bd = INFINITY, bt = 0;

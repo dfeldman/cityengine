@@ -67,6 +67,7 @@ struct RideColumns {
   std::vector<float> px, pz;
   std::vector<uint32_t> pOff, oOff;
   std::vector<double> oId, ids;
+  mutable std::shared_ptr<void> grid;   // route.hpp nearestOnGraph: its search grid, gone with the columns (never a static map by their address)
 };
 
 // edgeList / nodeList are deques: the map graph GROWS as tiles stream in (game.ts:866 addEdges) and the sims hold edge pointers, which a deque's

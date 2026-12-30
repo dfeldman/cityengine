@@ -219,7 +219,7 @@ inline void buildBase(City& c, TileBuild& T) {
 
 // ---- city.ts:3316-3402 the coastline index and the revetments, made once per City (first asking) ----
 struct ShoreState { bool built = false; std::optional<shore::ShoreIndex> index; std::optional<shore::RevetmentMap> revetments; };
-inline ShoreState& shoreState(City& c) { static std::map<const City*, ShoreState> m; return m[&c]; }
+inline ShoreState& shoreState(City& c) { return c.kept<ShoreState>(); }
 inline const shore::ShoreIndex* shoreIndex(City& c) {  // city.ts:3392 (nullptr = this city has no sea)
   ShoreState& S = shoreState(c);
   if (!S.built) {

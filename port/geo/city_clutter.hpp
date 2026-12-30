@@ -35,7 +35,7 @@ struct J6State {
   std::optional<std::vector<std::array<double, 5>>> motoRows;                  // (port) set: rows of parked motorcycles are only listed, x, z, heading, count, seed; the caller draws them (scooters.hpp)
   std::vector<std::array<double, 4>> stallPeople;                              // marketPeople.setTile(k, ...): x, y, z, yaw
 };
-inline J6State& j6(City& c) { static std::map<const City*, J6State> m; return m[&c]; }
+inline J6State& j6(City& c) { return c.kept<J6State>(); }
 
 constexpr double FIGURE_PAD = 6, WALL_LAMP_Y = 5.0, WALL_LAMP_PITCH = 22, METRO_STAIR_SNAP = 6;  // city.ts:21 :588 :589 :605
 TUNE(double, RETAIN_PROBE, 2.2); TUNE(double, RETAIN_PARAPET, 0.9); TUNE(double, RETAIN_HALF, 0.3); TUNE(double, RETAIN_QUAY_SKIP, 3);
