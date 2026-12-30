@@ -22,7 +22,9 @@ REPO = os.path.dirname(BAKERY)
 RECIPE_KEYS = {"extends", "data", "place", "maps", "products", "tests", "params", "game"}
 STEP_KEYS = {"browser", "name", "does", "reads", "refines", "writes", "params", "run", "code", "path", "tests", "packages", "programs", "c++", "python", "reuses"}
 WHOLE = "bake"   # the name under `tests` for what looks at the whole bake
-KINDS = ("data", "map", "product", "source", "asset", "index", "declared", "baked")   # of what a step can read: inputs.py, and engine.py for products
+KINDS = ("data", "hand", "map", "product", "source", "asset", "index", "declared", "baked")   # of what a step can read: inputs.py, and engine.py for products
+HAND = ("data/islands", "data/trees", "data/water", "data/zones", "public/landmarks", "public/patches", "src/city/affiches", "src/city/regions.json")   # of `hand:`
+OF_A_PLACE = re.compile(r"\{(region|place|data|map|param:\w+)\}|#default$")
 PACKAGE = re.compile(r"(@[\w.-]+/)?[\w.-]+")
 PARAM = re.compile(r"\{param:(\w+)\}")   # in what a step reads: the value of a parameter of its own
 TYPES = {"number": (int, float), "string": str, "boolean": bool, "list": list, "object": dict}
@@ -133,6 +135,8 @@ class Recipes:
             kind, _, rest = p.partition(":") if isinstance(p, str) else ("", "", "")
             if kind not in KINDS or not rest:
                 raise SystemExit(f"{where}: do not know where {p} is ({', '.join(k + ':' for k in KINDS)})")
+            if kind == "hand" and not (re.match(rf"({'|'.join(map(re.escape, HAND))})[/#]", rest) and OF_A_PLACE.search(rest.rstrip("?"))):
+                raise SystemExit(f"{where}: {p} must lie in {', '.join(HAND)} and say of which place it is ({{region}}, {{place}}, {{data}}, {{param:NAME}}): no map may depend on the files of all")
             if kind in ("source", "asset") and not all(rest.partition("/")[::2]):
                 raise SystemExit(f"{where}: {p} must be {'source:NAME/PATTERN' if kind == 'source' else 'asset:INDEX/ID or asset:INDEX/*'}")
         if len({p.startswith("product:") for p in (given if isinstance(given, list) else [given])}) > 1:

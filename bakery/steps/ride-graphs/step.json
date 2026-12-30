@@ -3,7 +3,8 @@
   "does": "Which ways can be ridden or run, how they join, and the lines along them.",
   "reads": {
     "package": ["product:package/city.json", "product:package/edges.json", "product:package/buildings.json", "product:package/terrain.json", "product:package/coarse.bin"],
-    "fixes": "data:cities/{data}/fixes/gardens/*.json?"
+    "fixes": "data:cities/{data}/fixes/gardens/*.json?",
+    "hand": ["hand:src/city/regions.json#default", "hand:src/city/regions.json#{region}?"]
   },
   "writes": ["ride-bike.json", "ride-bike.bin", "ride-bike.side.json", "ride-run.json", "ride-run.bin", "ride-run.side.json"],
   "params": {

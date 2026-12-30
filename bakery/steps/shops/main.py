@@ -4,6 +4,7 @@ import job, shops
 
 build = shops.script("port/tools/poi/build.py")
 shops.prepare(build.pb)
+shops.link(os.path.join(job.folder("hand"), "public/landmarks"), os.path.join(shops.ROOT, "public/landmarks"))
 shops.link(os.path.join(job.folder("mapped"), "pois.bin"), os.path.join(shops.folder, "pois.bin"))
 build.RAW, build.OUT = job.folder("registers"), os.path.join(shops.HOME, "out")
 frame = build.pb.city_frame

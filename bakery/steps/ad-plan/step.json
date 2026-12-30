@@ -8,12 +8,13 @@
     "places": "product:places",
     "surfaces": "product:surfaces",
     "town-heat": "product:town-heat",
-    "foot-low": "product:foot-low"
+    "foot-low": "product:foot-low",
+    "hand": ["hand:public/landmarks/{region}.json?", "hand:public/landmarks/{region}/*.json?", "hand:public/landmarks/{place}.json?", "hand:src/city/affiches/{param:posters}.json"]
   },
   "writes": ["ad-plan-*.bin"],
+  "params": {"posters": {"type": "string", "default": "", "does": "the set of posters of the city's language (src/city/affiches), as `pictures.posters` in port/data/languages names it"}},
   "run": ["python3", "main.py"],
   "code": ["main.py", "lib:planner.py", "includes:ad_plan_city.cpp", "repo:port/tune/*.conf",
-           "repo:src/city/affiches/*.json", "repo:src/city/styles.json", "repo:src/city/park-roads.json", "repo:data/appearance/specials.json", "repo:public/facades/atlas.json",
-           "repo:public/landmarks/*.json", "repo:public/landmarks/*/*.json"],
+           "repo:src/city/styles.json", "repo:src/city/park-roads.json", "repo:data/appearance/specials.json", "repo:public/facades/atlas.json"],
   "c++": {"headers": ["repo:port/base", "repo:port/geo", "repo:port/geo/ride", "repo:port/geo/sim", "repo:port/engine/include"], "libraries": ["z"]}
 }

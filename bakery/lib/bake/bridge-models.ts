@@ -11,7 +11,7 @@ import { resolve } from 'node:path'
 import { BridgeDecks, type ConformReport, type DeckDecl, type GraphEdge, placement } from '../city-model/streets/bridge-decks.ts'
 import { Projection } from '../city-model/geo.ts'
 import { type PackedEdge, packPoints, unpackPoints } from '../city-model/package.ts'
-import { ROOT } from './root.ts'
+import { hand } from '../hand.ts'
 
 /** the decks that bridge models declare, by the entry's `procedural` */
 export type ModelDecks = Record<string, DeckDecl[]>
@@ -21,7 +21,7 @@ export interface Entry { name?: string; procedural?: string; lat?: number; lon?:
 /** The region's bridge decks, placed; empty where the region has none. */
 function decksOf(decls: ModelDecks | undefined, region: string, origin: { lat: number; lon: number }): BridgeDecks {
   const decks = new BridgeDecks()
-  const dir = resolve(ROOT, 'public', 'landmarks', region)
+  const dir = hand('public/landmarks', region)
   if (!decls || !existsSync(dir)) return decks
   const proj = new Projection(origin)
   for (const f of readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {

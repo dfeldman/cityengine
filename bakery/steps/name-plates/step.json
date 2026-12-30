@@ -2,7 +2,8 @@
   "name": "name-plates",
   "does": "The names on the buildings that matter most, on the wall to the street or on a post.",
   "reads": {
-    "package": ["product:package/place.json", "product:package/city.json", "product:package/laid-streets.json", "product:package/named-buildings.json"]
+    "package": ["product:package/place.json", "product:package/city.json", "product:package/laid-streets.json", "product:package/named-buildings.json"],
+    "hand": ["hand:src/city/regions.json#default", "hand:src/city/regions.json#{region}?"]
   },
   "writes": ["landmarks.json"],
   "params": {

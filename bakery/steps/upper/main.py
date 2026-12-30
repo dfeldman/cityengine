@@ -9,7 +9,7 @@ CELL = 0.5   # m; geo/upper_ground.hpp has the same
 
 index = job.read("map", "index.json")
 name, home = index["id"], f"public/cities/{index['id']}"
-planner.lay(map=home + "/v3", profile=home + "/post", words=home + "/post", surfaces=home + "/post", places=home + "/post/places",
+planner.lay(hand=".", map=home + "/v3", profile=home + "/post", words=home + "/post", surfaces=home + "/post", places=home + "/post/places",
             **{"town-heat": home + "/post", "foot-low": home + "/post/places"})
 lidar, out = level.Lidar(job.folder("lidar"), index["datumMsl"]), {}
 

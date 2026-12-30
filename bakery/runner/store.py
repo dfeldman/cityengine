@@ -190,9 +190,12 @@ class Store:
         return h
 
     def put_json(self, o, kept=False):
+        return self.put_bytes(plain(o), kept)
+
+    def put_bytes(self, b, kept=False):
         tmp = tempfile.mktemp(dir=self.path("tmp"))
         with open(tmp, "wb") as f:
-            f.write(plain(o))
+            f.write(b)
         try:
             return self.put(tmp, kept)
         finally:

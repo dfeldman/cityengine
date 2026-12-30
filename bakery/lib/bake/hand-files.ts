@@ -2,13 +2,13 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { type LocalZone, type ZoneFile, localZones } from '../city-model/zones.ts'
-import { ROOT } from './root.ts'
+import { hand } from '../hand.ts'
 import type { CitySpec } from './map-spec.ts'
 
 /** Where a region's landmark entries stand by point (lat, lon and a size): each one's centre and the half of its larger side. */
 export function landmarkSpots(region: string): { lat: number; lon: number; r: number; waterOnly?: { hx: number; hz: number; rot: number } }[] {
   const out: { lat: number; lon: number; r: number; waterOnly?: { hx: number; hz: number; rot: number } }[] = []
-  const dir = resolve(ROOT, 'public', 'landmarks')
+  const dir = hand('public/landmarks')
   const files = [resolve(dir, `${region}.json`)]
   const sub = resolve(dir, region)
   if (existsSync(sub)) for (const f of readdirSync(sub)) if (f.endsWith('.json')) files.push(resolve(sub, f))
@@ -30,7 +30,7 @@ export function landmarkSpots(region: string): { lat: number; lon: number; r: nu
 /** The OSM ways a region's landmark manifests claim (public/landmarks/<region>/*.json and <region>.json), packed ids. */
 export function landmarkClaims(region: string): Set<number> {
   const out = new Set<number>()
-  const dir = resolve(ROOT, 'public', 'landmarks')
+  const dir = hand('public/landmarks')
   const files = [resolve(dir, `${region}.json`)]
   const sub = resolve(dir, region)
   if (existsSync(sub)) for (const f of readdirSync(sub)) if (f.endsWith('.json')) files.push(resolve(sub, f))
@@ -55,7 +55,7 @@ export function loadZones(spec: CitySpec, toLocal: (lat: number, lon: number) =>
   const out: LocalZone[] = []
   const seen = new Set<string>()
   for (const name of [...(spec.region && spec.region !== spec.id ? [spec.region] : []), spec.id]) {
-    const f = resolve(ROOT, 'data', 'zones', `${name}.json`)
+    const f = hand('data/zones', `${name}.json`)
     if (!existsSync(f)) continue
     const file = JSON.parse(readFileSync(f, 'utf8')) as ZoneFile
     for (const zn of localZones(file.zones, toLocal)) {

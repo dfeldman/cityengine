@@ -3,7 +3,8 @@
   "does": "The courts and playgrounds that fit into the pitches of the map.",
   "reads": {
     "package": ["product:package/place.json", "product:package/city.json", "product:package/sports-ways.json"],
-    "fixes": "data:cities/{data}/fixes/*.json?"
+    "fixes": "data:cities/{data}/fixes/*.json?",
+    "hand": ["hand:src/city/regions.json#default", "hand:src/city/regions.json#{region}?"]
   },
   "writes": ["courts.json"],
   "params": {

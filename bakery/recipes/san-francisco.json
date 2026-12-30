@@ -11,6 +11,7 @@
       ]}
     },
     "plants": {"pass-changes": {"1-city": [{"after": "place", "add": ["street-trees-from-register"]}]}},
+    "foot-low": {"bridges": ["sf"]},
     "courts": {"box": [-122.54, 37.70, -122.35, 37.88]}
   }
 }

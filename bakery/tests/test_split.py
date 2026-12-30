@@ -1,7 +1,7 @@
 """Tests of the steps that make a city's tiles: the parts of a city survive writing and reading, and a small city gives the tiles it should.
 The checks are in split.ts, beside this file. Run: python3 bakery/tests/test_split.py
 """
-import json, os, shutil, subprocess, sys, unittest
+import json, os, shutil, subprocess, sys, tempfile, unittest
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -11,7 +11,14 @@ STEPS = os.path.join(os.path.dirname(HERE), "steps")
 class Split(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "no node")
     def test_checks(self):
-        r = subprocess.run(["node", "--experimental-strip-types", os.path.join(HERE, "split.ts")], capture_output=True, text=True)
+        top = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, top)
+        os.makedirs(top + "/hand/src/city/regions")   # what a map in a region that nobody wrote anything of gets
+        with open(os.path.join(HERE, "../../src/city/regions.json"), encoding="utf-8") as f, open(top + "/hand/src/city/regions/default.json", "w") as to:
+            json.dump(json.load(f)["default"], to)
+        with open(top + "/job.json", "w") as f:
+            json.dump({"in": {"hand": top + "/hand"}}, f)
+        r = subprocess.run(["node", "--experimental-strip-types", os.path.join(HERE, "split.ts")], capture_output=True, text=True, env={**os.environ, "JOB": top + "/job.json"})
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         lines = r.stdout.splitlines()
         self.assertGreater(sum(line.startswith("ok ") for line in lines), 10, r.stdout)

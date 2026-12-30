@@ -26,7 +26,7 @@ def here(line):
 
 
 home = f"public/cities/{map_name}"
-planner.lay(map=home + "/v3", profile=home + "/post", surfaces=home + "/post", places=home + "/post/places", **{"town-heat": home + "/post"})
+planner.lay(hand=".", map=home + "/v3", profile=home + "/post", surfaces=home + "/post", places=home + "/post/places", **{"town-heat": home + "/post"})
 hand, table = (os.path.join(os.environ["TMPDIR"], n) for n in ("by-hand.txt", "ways.tsv"))
 with open(hand, "w", encoding="utf-8") as out:
     for name in sorted(os.listdir(job.folder("by-hand"))):

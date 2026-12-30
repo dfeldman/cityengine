@@ -9,6 +9,7 @@
       "lambert": {"parallels": [49, 77], "lat": 49, "lon": -95}, "squares": {"metres": 500000, "west": -3000000, "south": -1500000}
     }},
     "shops-mapped": {"without": ["overture-places"]}, "shops": {"without": ["registers"]},
+    "ad-plan": {"posters": "paris"},
     "courts": {"box": [-73.60, 45.46, -73.55, 45.50]},
     "places": {"from-steps": ["courts"]}
   }

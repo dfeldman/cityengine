@@ -9,14 +9,15 @@
     "surfaces": "product:surfaces",
     "town-heat": "product:town-heat",
     "foot-low": "product:foot-low",
-    "lidar": "source:ign-lidar-fine/*.tif"
+    "lidar": "source:ign-lidar-fine/*.tif",
+    "hand": ["hand:public/landmarks/{region}.json?", "hand:public/landmarks/{region}/*.json?", "hand:public/landmarks/{place}.json?", "hand:src/city/affiches/{param:posters}.json"]
   },
   "writes": ["*.bin"],
-  "params": {"at": {"type": "list", "default": [], "does": "the places, chosen by eye: [latitude, longitude, metres round it]"}},
+  "params": {"posters": {"type": "string", "default": "", "does": "the set of posters of the city's language (src/city/affiches), as `pictures.posters` in port/data/languages names it"},
+             "at": {"type": "list", "default": [], "does": "the places, chosen by eye: [latitude, longitude, metres round it]"}},
   "run": ["python3", "main.py"],
   "code": ["main.py", "level.py", "lib:planner.py", "includes:ground.cpp", "repo:port/tune/*.conf",
-           "repo:src/city/affiches/*.json", "repo:src/city/styles.json", "repo:src/city/park-roads.json", "repo:data/appearance/specials.json", "repo:public/facades/atlas.json",
-           "repo:public/landmarks/*.json", "repo:public/landmarks/*/*.json"],
+           "repo:src/city/styles.json", "repo:src/city/park-roads.json", "repo:data/appearance/specials.json", "repo:public/facades/atlas.json"],
   "c++": {"headers": ["repo:port/base", "repo:port/geo", "repo:port/geo/ride", "repo:port/geo/sim", "repo:port/tests", "repo:port/engine/include"],
           "flags": ["-include", "port/geo/kiosk_racks.hpp", "-fno-access-control", "-DENGINE_REPO=\".\""], "libraries": ["z"]}
 }

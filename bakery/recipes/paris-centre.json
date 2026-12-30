@@ -48,7 +48,8 @@
       "_": "Today's list from port/data, not a new one: the generator drops a group of 11 ways at about 48.8699,2.3667, because it would rise 0.31 m against a limit of 0.30.",
       "take": "list"
     },
-    "upper": {"at": [[48.860621, 2.2912, 110]]},
+    "ad-plan": {"posters": "paris"},
+    "upper": {"posters": "paris", "at": [[48.860621, 2.2912, 110]]},
     "places": {"from-steps": ["courts", "zoo-herds", "setts", "building-labels"]},
     "courts": {"box": [2.215, 48.785, 2.445, 48.936]},
     "building-labels": {"old_town": "paris"},

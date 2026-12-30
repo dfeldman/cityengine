@@ -5,7 +5,8 @@
     "place": "data:cities/{data}/maps/{place}.json",
     "terrain-tiles": "source:terrain-tiles/{map}/**",
     "ign-lidar": "source:ign-lidar/{map}/**?",
-    "nrcan-lidar": "source:nrcan-lidar/{map}/**?"
+    "nrcan-lidar": "source:nrcan-lidar/{map}/**?",
+    "hand": ["hand:src/city/regions.json#default", "hand:src/city/regions.json#{region}?"]
   },
   "writes": ["ground.json", "coarse.bin", "fine.bin", "lidar-posts.bin"],
   "params": {

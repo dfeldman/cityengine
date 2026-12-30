@@ -55,6 +55,7 @@
   },
   "params": {
     "ground-measured": {"elevation-credit": "Elevation from the AWS Terrain Tiles open dataset (terrarium): SRTM and NASADEM (NASA/USGS, public domain), USGS 3DEP (public domain) in the United States, EU-DEM (European Union) in Europe."},
+    "ad-plan": {"posters": "sf"},
     "places": {"from-steps": ["courts", "zoo-herds"], "later": ["foot-low"]},
     "profile": {"later": ["foot-low"]},
     "test-profile": {"later": ["foot-low"]}

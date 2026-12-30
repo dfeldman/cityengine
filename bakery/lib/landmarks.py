@@ -4,8 +4,9 @@ An entry names a building of OpenStreetMap (`osm`), or stands at a point (`lat`,
 own (`procedural`), or dresses the building otherwise (`restyle`). The rules are those of render/landmarks.ts (entryKind, packedIds,
 claims), told again here: a test does not share the code it tests."""
 import json, math, os
+import job
 
-LISTS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "public/landmarks")
+LISTS = os.path.join(job.folder("hand"), "public/landmarks")
 
 
 def _load(path):

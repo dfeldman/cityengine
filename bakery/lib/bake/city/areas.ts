@@ -5,12 +5,11 @@
  * Leaves: areas, areaWays, areaRels, islands, buried.
  */
 import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { packPoints } from '../../city-model/package.ts'
 import { areaKind, isGarden, isRiver } from '../area-tags.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import { area, ccw } from '../rings.ts'
-import { ROOT } from '../root.ts'
+import { hand } from '../../hand.ts'
 import type { Given, State } from './state.ts'
 import type { OsmWay } from '../osm-answers.ts'
 import { islandsQuery, sandQuery, squaresQuery } from '../osm-queries.ts'
@@ -44,7 +43,7 @@ export async function pass(s: State, given: Given): Promise<void> {
     s.islands.push(pts.flatMap((p) => [Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10]))
   }
   // …and the ones OSM leaves out, traced by hand (data/islands/<region>.json, [lat, lon] rings): kept when wholly in the box
-  const handIslandsFile = params.islands && resolve(ROOT, params.islands)
+  const handIslandsFile = params.islands && hand(params.islands)
   let handIslands = 0
   if (handIslandsFile) {
     for (const { ring } of (JSON.parse(readFileSync(handIslandsFile, 'utf8')) as { islands: { ring: [number, number][] }[] }).islands) {
@@ -61,7 +60,7 @@ export async function pass(s: State, given: Given): Promise<void> {
   })
   // …and the water OSM does not map, drawn by hand (data/water/<city>.json: a tea garden's ponds, traced from
   // the garden's own map and checked against the lidar ground — owner, 2026-10-25)
-  const handWaterFile = params.ponds && resolve(ROOT, params.ponds)
+  const handWaterFile = params.ponds && hand(params.ponds)
   const handWater: OsmWay[] = !handWaterFile ? [] : (JSON.parse(readFileSync(handWaterFile, 'utf8')) as { ponds: { name: string; ring: [number, number][] }[] }).ponds
     .map((p, k) => ({ type: 'way' as const, id: -1 - k, nodes: [], tags: { natural: 'water', water: 'pond', name: p.name },
       geometry: [...p.ring, p.ring[0]].map(([lat, lon]) => ({ lat, lon })) }))

@@ -27,6 +27,7 @@ It grows here, on the branch `port-traced`, beside the C++ game, and has replace
     python3 bakery/tests/test_recipes.py  products taken away, names of maps, lists from two sides (seconds)
     python3 bakery/tests/test_split.py    the parts of a city survive writing and reading (seconds)
     python3 bakery/tests/test_own_code.py nothing here imports or names src/, the browser game (seconds)
+    python3 bakery/tests/test_own_data.py a new city's hand-written files make no step of another map run again (half a minute)
     python3 bakery/tests/test_landmarks.py what the tests of the landmarks find, and what they leave alone (seconds)
     python3 bakery/tools/package.py MAP OUT  the old bake's private files (package.json ...) from a bake, for the tools in tools/ (seconds)
 
@@ -107,7 +108,7 @@ A small map has all of its city's, so that they are tried there; the first bake 
 | Key | |
 |---|---|
 | `does` | one sentence |
-| `reads` | `{input: from}`. From is `declared:...` ("Packs and the web"), `data:...` (files of `port/data`, `{data}` is the city's folder), `map:...` (tiles of the old bake), `baked:PATH/{map}.bin` (this file of the game for each map in the recipe's `maps`: from the bake in use, or as it lies in the checkout), `source:NAME/PATTERN`, `asset:INDEX/ID`, `asset:INDEX/*` `product:<name>` or `product:<name>/PATTERN` (only these files of it, so that the step does not run again for others); a list of them, but products and files from outside in inputs of their own. `*` and `**` work in all, `{map}` and `{data}` in all but products. A `?` at the end, or `{"from": ..., "optional": true}` for a product: it may be absent. For assets `{"from": ..., "files": "prod"}`, or `"source"`: only these files of each |
+| `reads` | `{input: from}`. From is `declared:...` ("Packs and the web"), `data:...` (files of `port/data`, `{data}` is the city's folder), `hand:...` (hand-written data of a place outside `port/data`, "Data written by hand"), `map:...` (tiles of the old bake), `baked:PATH/{map}.bin` (this file of the game for each map in the recipe's `maps`: from the bake in use, or as it lies in the checkout), `source:NAME/PATTERN`, `asset:INDEX/ID`, `asset:INDEX/*` `product:<name>` or `product:<name>/PATTERN` (only these files of it, so that the step does not run again for others); a list of them, but products and files from outside in inputs of their own. `*` and `**` work in all, `{map}`, `{data}`, `{place}` and `{region}` (what `port/data/cities/<data>/maps/<place>.json` says) in all but products. A `?` at the end, or `{"from": ..., "optional": true}` for a product: it may be absent. For assets `{"from": ..., "files": "prod"}`, or `"source"`: only these files of each |
 | `writes` | the files it makes, all of them; anything else is an error |
 | `params` | `{name: {"type", "default", "does"}}`. `{param:NAME}` in `reads` is replaced by the value: so a recipe can name the source, and the step need not know a city. A list, or an object `{name: reason}`, stands for one place for each name |
 | `run`, `code` | the command; every file of its code: beside `step.json`, `repo:...` or `lib:...`. With `imports:` before it (`imports:main.ts`, `imports:repo:tools/x.ts`): that TypeScript or JavaScript file and all it imports by relative path. A file whose name is put together at run time must be named. With `includes:` before it: a C++ program and all the headers it includes, below |
@@ -124,6 +125,12 @@ A small map has all of its city's, so that they are tried there; the first bake 
 The program finds `$JOB`, a JSON file with the folders of its inputs, its parameters and the folder to write to. Any language will do; `lib/job.py` reads it for Python.
 
 It runs in a **clean room**: copies of its inputs and code, an empty environment, no network, no view of the checkout, the home folder or the fonts of macOS (they change with the system; those in use are the source `macos-fonts`). So an input that was not declared fails at once. Before the first step starts, the runner finds every file, source, asset and package that any of them will need. An error stops it; there is no "warn and go on".
+
+### Data written by hand
+
+What people wrote about one place is an input of the step, never its `code`, and names whose it is: `"hand": ["hand:data/zones/{region}.json?", "hand:src/city/regions.json#{region}?"]`. A new file of another city then makes nothing of this map run again. The folders are `HAND` in `runner/recipes.py`; a pattern there without `{region}`, `{place}`, `{data}`, `{map}` or a `{param:...}` is an error. The files keep their paths in the step's folder `in/hand`, and `lib/hand.ts` finds them there. `TABLE.json#ENTRY` is one entry of a table of all places, as the file `TABLE/ENTRY.json`: a new region in `regions.json` changes no other. Which posters hang in a city (`posters` of `ad-plan` and `upper`: a file of `src/city/affiches`) and which lists of bridges lie on it (`bridges` of `foot-low`) the recipe says.
+
+Shared by all maps, so a change makes the step run for each: `src/city/styles.json`, `park-roads.json`, `paris-looks.json`, `sf/districts.json`, `data/appearance/specials.json`, `public/facades/atlas.json`, and in `port/data` `regions/`, `languages/` and `landmarks/` (steps of a second, whose result seldom changes).
 
 ### What no map owns: `recipes/shared.json`
 
@@ -174,7 +181,7 @@ If one fails, nothing that needs the product is made, the bake gets no ID, and t
 
 ## Landmarks
 
-`test-landmark-lists` looks at the lists in `public/landmarks` by themselves: every model exists, no two entries want one building, every file is read. `test-landmarks` looks for the building of each entry, first in the parts of the city, then in the tiles. A landmark outside a small map is no fault; one whose place nobody knows (neither the entry nor `<region>.where.json`) is a note on a small map and a fault of the whole city.
+`test-landmark-lists` looks at the map's own lists in `public/landmarks` by themselves: every model exists, no two entries want one building, every file is read. `test-landmarks` looks for the building of each entry, first in the parts of the city, then in the tiles. A landmark outside a small map is no fault; one whose place nobody knows (neither the entry nor `<region>.where.json`) is a note on a small map and a fault of the whole city.
 
 A fault that stays for now stands in `port/data/cities/CITY/known/landmarks.json` with its reason; only others fail, and one that is mended is noted so that its line can go. The names of the models are the quoted words of the C++ source, so a misspelling that is itself another word there is not found.
 

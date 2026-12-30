@@ -4,7 +4,8 @@
   "reads": {
     "package": ["product:package/place.json", "product:package/city.json", "product:package/areas.json", "product:package/laid-streets.json", "product:package/landmark-ways.json", "product:package/water-rings.json"],
     "osm": "source:osm/{map}/**",
-    "fixes": "data:cities/{data}/fixes/*.json?"
+    "fixes": "data:cities/{data}/fixes/*.json?",
+    "hand": ["hand:src/city/regions.json#default", "hand:src/city/regions.json#{region}?", "hand:public/landmarks/{region}.json?", "hand:public/landmarks/{region}/*.json?"]
   },
   "writes": ["furniture.json"],
   "params": {
@@ -13,5 +14,5 @@
     "pass-changes": {"type": "object", "default": {}, "does": "what a recipe has otherwise: bakery/lib/bake/passes.ts"}
   },
   "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
-  "code": ["imports:main.ts", "repo:public/landmarks/*[!e].json", "repo:public/landmarks/*/*.json"]
+  "code": ["imports:main.ts"]
 }

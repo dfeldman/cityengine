@@ -8,10 +8,11 @@
     "places": "product:places",
     "surfaces": "product:surfaces",
     "town-heat": "product:town-heat",
-    "foot-low": "product:foot-low"
+    "foot-low": "product:foot-low",
+    "hand": ["hand:public/landmarks/{region}.json?", "hand:public/landmarks/{region}/*.json?", "hand:public/landmarks/{place}.json?"]
   },
   "writes": ["*.txt"],
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:planner.py", "includes:repo:port/tools/land/land-bake.cpp", "repo:public/facades/atlas.json", "repo:public/landmarks/*.json", "repo:public/landmarks/*/*.json"],
+  "code": ["main.py", "lib:planner.py", "includes:repo:port/tools/land/land-bake.cpp", "repo:public/facades/atlas.json"],
   "c++": {"headers": ["repo:port/base", "repo:port/geo", "repo:port/geo/ride", "repo:port/geo/sim", "repo:port/engine/include"], "libraries": ["z"]}
 }

@@ -50,6 +50,8 @@ def there(engine, kind, rest):
         shot = read(os.path.join(all, name + ".json"))["use"]
         fits = re.compile(glob.translate(rest.rstrip("?"), recursive=True, include_hidden=True, seps="/")).match
         return any(map(fits, read(os.path.join(all, "trees", f"{name}@{shot}.json"))))
+    if kind == "hand":
+        return bool(engine.inputs._hand(kind, rest.rstrip("?"), {})[1])
     if kind == "data":
         return bool(glob.glob(os.path.join(engine.repo, "port", "data", rest.rstrip("?")), recursive=True))
     return True
@@ -117,6 +119,7 @@ def boxes_of(engine):
                     for p in listed(spec["from"]):
                         kind, _, rest = p.replace("{map}", engine.map).replace("{data}", recipe.get("data", "")).partition(":")
                         rest = rest.replace("{place}", engine.recipe.get("place") or engine.map)
+                        rest = rest.replace("{region}", engine.inputs.region(name)) if "{region}" in rest else rest
                         if not rest.endswith("?") or there(engine, kind, rest):
                             box["outside"].setdefault(kind, []).append(rest.rstrip("?"))
         box["outside"] = {k: list(dict.fromkeys(v)) for k, v in box["outside"].items()}

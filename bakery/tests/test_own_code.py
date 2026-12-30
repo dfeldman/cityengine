@@ -9,7 +9,7 @@ import imports, recipes, store
 
 # Tables that stay in src/ for now: the C++ game or port/tools reads or writes them there too, and two copies would drift apart. Who does, and
 # where they go: plans/bake-refactor/RETIRE.md, "When the browser game goes". A line leaves this list when its table has moved.
-TABLES = ("src/city/styles.json", "src/city/park-roads.json", "src/city/affiches/", "src/city/regions.json", "src/city/sf/districts.json",
+TABLES = ("src/city/styles.json", "src/city/park-roads.json", "src/city/affiches", "src/city/regions", "src/city/sf/districts.json",
           "src/city/paris-looks.json")
 # src/... at the start of a path, also after ../ or in "/src/..."; the src of another folder (port/godot/src, a kit's) is not meant
 NAMED = re.compile(r"(?<![\w./-])(?:(?:\.\.?)?/)*(src/[\w*][\w./*-]*)")

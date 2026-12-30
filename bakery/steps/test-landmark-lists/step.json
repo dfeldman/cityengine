@@ -3,7 +3,10 @@
   "does": "The lists of landmarks by themselves, before any map: every model they name is one the game can make, no two entries want the same building, every file is read.",
   "tests": true,
   "_known": "`known`: faults that stay for now, each with its reason; only others fail (README, 'Landmarks').",
-  "reads": {"maps": "data:cities/{data}/maps/*.json", "known": "data:cities/{data}/known/landmarks.json?"},
+  "reads": {
+    "maps": "data:cities/{data}/maps/*.json", "known": "data:cities/{data}/known/landmarks.json?",
+    "hand": ["hand:public/landmarks/{region}.json?", "hand:public/landmarks/{region}/*.json?"]
+  },
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:landmarks.py", "repo:public/landmarks/*[!e].json", "repo:public/landmarks/*/*.json"]
+  "code": ["main.py", "lib:landmarks.py"]
 }

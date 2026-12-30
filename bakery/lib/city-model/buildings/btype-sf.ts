@@ -10,7 +10,8 @@
  */
 import type { StyleId } from './facade.ts'
 import DISTRICTS from '../../../../src/city/sf/districts.json' with { type: 'json' }
-import ZONES from '../../../../data/zones/san-francisco.json' with { type: 'json' }
+import { readFileSync } from 'node:fs'
+import { hand } from '../../hand.ts'
 
 export type Archetype =
   | 'rowhouse' | 'marinaHouse' | 'apartment' | 'chinatown' | 'loft' | 'prewarOffice' | 'tower' | 'modern'
@@ -271,9 +272,11 @@ export function archetypeOf(f: Features): { archetype: Archetype; district: Dist
 }
 
 /** the zones that say what is built in them (ZoneProps.buildings), in [lat, lon] */
-const BUILT = (ZONES as { zones: { props: { buildings?: string }; ring: number[][] }[] }).zones.filter((z) => z.props.buildings)
+let built: { props: { buildings?: string }; ring: number[][] }[] | undefined
+const builtZones = (): NonNullable<typeof built> => built ??=
+  (JSON.parse(readFileSync(hand('data/zones/san-francisco.json'), 'utf8')) as { zones: NonNullable<typeof built> }).zones.filter((z) => z.props.buildings)
 function inBuiltZone(kind: string, lat: number, lon: number): boolean {
-  for (const z of BUILT) {
+  for (const z of builtZones()) {
     if (z.props.buildings !== kind) continue
     let hit = false
     const r = z.ring

@@ -5,12 +5,13 @@
     "map": ["product:map/index.json", "product:map/*_*.json"],
     "mapped": "product:shops-mapped/pois.bin",
     "osm": "source:osm-area-{data}/*.osm.pbf",
-    "registers": ["source:bdcom-2023/*.json", "source:datasf-businesses/*.json", "source:insee-first-names/*.json"]
+    "registers": ["source:bdcom-2023/*.json", "source:datasf-businesses/*.json", "source:insee-first-names/*.json"],
+    "hand": ["hand:public/landmarks/{region}/*.json?"]
   },
   "params": {"without": {"type": "list", "default": [], "does": "\"registers\": this city has no register of shops; the names of owners in the others still tell which mapped name is a private person's"}},
   "writes": ["*.bin"],
   "run": ["python3", "main.py"],
   "code": ["main.py", "lib:shops.py", "lib:osm.py", "repo:port/tools/poi/build.py", "repo:port/tools/poi-bake.py", "repo:port/assets/signs/glyphs.json",
-           "repo:port/assets/signs/letters.json", "repo:public/landmarks/*/*.json", "repo:port/geo/landmarks/*venues*.hpp"],
+           "repo:port/assets/signs/letters.json", "repo:port/geo/landmarks/*venues*.hpp"],
   "programs": ["osmium"]
 }

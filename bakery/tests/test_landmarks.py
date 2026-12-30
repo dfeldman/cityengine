@@ -19,7 +19,7 @@ def ran(step, **inputs):
     out = os.path.join(top, "out")
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
-    put("job.json", {"in": {k.replace("_", "-"): os.path.join(top, v) for k, v in inputs.items()}, "out": out, "params": {"tall": 35}})
+    put("job.json", {"in": {k: os.path.join(top, v) for k, v in {"hand": "hand", **inputs}.items()}, "out": out, "params": {"tall": 35}})
     r = subprocess.run([sys.executable, os.path.join(top, "bakery/steps", step, "main.py")], capture_output=True, text=True,
                        env={**os.environ, "JOB": os.path.join(top, "job.json"), "PYTHONPATH": os.path.join(top, "bakery/lib")})
     if r.returncode:
@@ -46,16 +46,16 @@ try:
         (shutil.copytree if os.path.isdir(os.path.join(BAKERY, d)) else shutil.copy)(os.path.join(BAKERY, d), to)
     put("maps/cities/town/maps/town.json", {"id": "town", "region": "land", "skyline": [{"name": "Far Tower", "procedural": "farTower"}]})
     put("maps/cities/town/maps/small.json", {"id": "small", "region": "land"})
-    put("public/landmarks/land.json", [
+    put("hand/public/landmarks/land.json", [
         {"include": "land/more.json"},
         {"name": "Whole", "osm": "way/1", "procedural": "hall"}, {"name": "Parts", "osm": ["way/2"], "procedural": "hall"},
         {"name": "On parts", "on": "way/2", "procedural": "clock"}, {"name": "Point", "lat": 0, "lon": 0, "procedural": "hall"},
         {"name": "Gone", "osm": ["relation/5"], "procedural": "hall"}, {"name": "Far", "osm": ["way/12"], "procedural": "hall"},
         {"name": "Nobody knows", "osm": ["way/13"], "procedural": "hall"}, {"name": "Dressed", "osm": ["way/1", "way/14"], "restyle": "brick"},
         {"name": "Second", "osm": ["way/1"], "procedural": "hall"}, {"include": "land/lost.json"}])
-    put("public/landmarks/land/more.json", [{"name": "Misspelt", "lat": 0, "lon": 0, "procedural": "hal"}])
-    put("public/landmarks/land/alone.json", [])
-    put("public/landmarks/land.where.json", {"at": {"way/2": [0, 0], "relation/5": [0.001, 0.001], "way/12": [1, 1], "way/14": [0.001, 0]}})
+    put("hand/public/landmarks/land/more.json", [{"name": "Misspelt", "lat": 0, "lon": 0, "procedural": "hal"}])
+    put("hand/public/landmarks/land/alone.json", [])
+    put("hand/public/landmarks/land.where.json", {"at": {"way/2": [0, 0], "relation/5": [0.001, 0.001], "way/12": [1, 1], "way/14": [0.001, 0]}})
     head = {"region": "land", "origin": {"lat": 0, "lon": 0}, "box": {"x0": -500, "x1": 500, "z0": -500, "z1": 500}}
     here = [{"id": 1, "h": None, "parts": [{"h": None}]}, {"id": 21, "partOf": 2}]   # (a height can be null)
     for name in ("town", "small"):

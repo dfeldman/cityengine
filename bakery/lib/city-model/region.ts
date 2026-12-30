@@ -5,7 +5,9 @@
 import type { ModelWalkSpec } from './streets/model-walks.ts'
 import type { TerrainTweakSpec } from './ground/terrain-tweaks.ts'
 import type { DeckZoneSpec } from '../bake/deck-zones.ts'
-import regions from '../../../src/city/regions.json' with { type: 'json' }
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { hand } from '../hand.ts'
 import type { Palette, StyleId } from './buildings/facade.ts'
 
 /** the language of the names a city's shops are given */
@@ -275,10 +277,21 @@ export interface Region {
 
 type Raw = Omit<Partial<Region>, 'id' | 'levelInference'> & { note?: string; levelInference?: Partial<LevelInference> }
 
+const read = new Map<string, Raw | undefined>()
+/** a region's entry of src/city/regions.json: the step has the default and that of the map's own region as files. Any other is an error, not the default. */
+function entryOf(id: string): Raw | undefined {
+  if (!read.has(id)) {
+    const dir = hand('src/city/regions'), file = `${id}.json`, there = existsSync(resolve(dir, file))
+    const others = readdirSync(dir).filter((f) => f !== 'default.json')
+    if (!there && others.length) throw new Error(`the region ${id} is no input of this step, which has ${others.join(', ')}`)
+    read.set(id, there ? JSON.parse(readFileSync(resolve(dir, file), 'utf8')) as Raw : undefined)
+  }
+  return read.get(id)
+}
+
 export function region(id: string | undefined): Region {
-  const all = regions as unknown as Record<string, Raw>
-  const base = all.default as Raw & Omit<Region, 'id'>
-  const own = id ? all[id] : undefined
+  const base = entryOf('default') as Raw & Omit<Region, 'id'>
+  const own = id ? entryOf(id) : undefined
   return {
     id: own ? id! : 'default',
     palettes: { ...base.palettes, ...(own?.palettes ?? {}) },

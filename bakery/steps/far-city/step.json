@@ -1,7 +1,10 @@
 {
   "name": "far-city",
   "does": "The whole city as plain blocks and its water, for the views from high up (farmass.bin).",
-  "reads": {"map": ["product:map/index.json", "product:map/terrain.bin", "product:map/*_*.json"]},
+  "reads": {
+    "map": ["product:map/index.json", "product:map/terrain.bin", "product:map/*_*.json"],
+    "hand": ["hand:src/city/regions.json#default", "hand:src/city/regions.json#{region}?", "hand:public/patches/{region}.json?", "hand:public/patches/{place}.json?"]
+  },
   "writes": ["farmass.bin"],
   "params": {
     "cell": {"type": "number", "default": 20, "does": "m: the grid of the near level; the far one is twice as wide"},
@@ -11,6 +14,6 @@
     "foot": {"type": "number", "default": 8, "does": "m: feet of walls are snapped down to this"}
   },
   "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
-  "code": ["imports:main.ts", "repo:public/patches/*.json"],
+  "code": ["imports:main.ts"],
   "packages": ["earcut"]
 }

@@ -3,8 +3,11 @@
   "does": "Every landmark of the lists whose place is on this map finds its building there: among the buildings of the city, or in the tiles.",
   "tests": true,
   "_": "A landmark elsewhere is no fault of a small map. Where it stands say the entry itself or <region>.where.json, made from the last bake of the whole region; of one that neither knows, only the map of the whole city (it has the name of the city's folder) can say that it is missing.",
-  "reads": {"maps": "data:cities/{data}/maps/*.json", "known": "data:cities/{data}/known/landmarks.json?"},
+  "reads": {
+    "maps": "data:cities/{data}/maps/*.json", "known": "data:cities/{data}/known/landmarks.json?",
+    "hand": ["hand:public/landmarks/{region}.json?", "hand:public/landmarks/{region}/*.json?", "hand:public/landmarks/{region}.where.json?"]
+  },
   "params": {"tall": {"type": "number", "default": 35, "does": "m: buildings this high are counted, with and without a model of their own; that is a list of work, not a fault"}},
   "run": ["python3", "main.py"],
-  "code": ["main.py", "lib:landmarks.py", "repo:public/landmarks/*.json", "repo:public/landmarks/*/*.json"]
+  "code": ["main.py", "lib:landmarks.py"]
 }

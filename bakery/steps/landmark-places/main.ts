@@ -60,7 +60,7 @@ for (const f of readdirSync(dir).sort()) {
   }
 }
 
-const list = resolve(import.meta.dirname, '../../../public/landmarks', `${region}.json`)
+const list = resolve(job.in.hand, 'public/landmarks', `${region}.json`)
 if (!existsSync(list)) console.log(`nobody has listed landmarks of ${region} (public/landmarks/${region}.json): none`)
 const entries = existsSync(list) ? await readManifestFile<{ osm?: string | string[]; name?: string; lat?: number; lon?: number }>(list) : []
 const proj = new Projection(m.origin)

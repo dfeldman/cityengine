@@ -287,6 +287,27 @@ if new != job.params["new"]:
         with open(f"{self.repo}/bakery/sources/{name}.json") as f:
             return json.load(f)
 
+    def test_hand_written_data_of_the_place(self):
+        """only the files of its own region and place are in the room, and of a table only its own entry, in the order it has there"""
+        self.file("port/data/cities/x/maps/x.json", {"id": "x", "region": "land"})
+        for name in ("land", "land-more", "sea", "x"):
+            self.file(f"data/zones/{name}.json", {"zones": name})
+        self.file("src/city/regions.json", {"default": {"b": 1, "a": 2}, "sea": {}})
+        self.step("first", "import job, os\nat = job.folder('hand')\njob.write('n.json', [sorted(os.path.relpath(os.path.join(d, f), at) for d, _, fs in os.walk(at) for f in fs), list(job.read('hand', 'src/city/regions/default.json'))])\n",
+                  writes=["n.json"], reads={"hand": ["hand:data/zones/{region}.json?", "hand:data/zones/{place}.json?", "hand:data/water/{region}.json?", "hand:src/city/regions.json#default", "hand:src/city/regions.json#{region}?"]})
+        self.recipe = {"data": "x", "products": {"n": ["first"]}}
+        self.bake()
+        self.assertEqual(self.made("n", "n.json"), [["data/zones/land.json", "data/zones/x.json", "src/city/regions/default.json"], ["b", "a"]])
+        self.file("data/zones/sea.json", {"zones": "other"})
+        self.file("src/city/regions.json", {"default": {"b": 1, "a": 2}, "sea": {"new": 1}})
+        self.assertEqual(self.ran(), [])
+        self.file("src/city/regions.json", {"default": {"b": 1, "a": 2}, "land": {"new": 1}})
+        self.assertEqual(self.ran(), ["n/1-first"])
+        for wrong in ("hand:data/zones/*.json", "hand:data/zones/land.json", "hand:data/other/{region}.json", "hand:src/city/regions.json"):
+            self.step("first", "", writes=["n.json"], reads={"hand": wrong})
+            with self.assertRaisesRegex(SystemExit, "of which place it is"):
+                self.bake()
+
     def test_source_is_kept_and_read(self):
         s = self.with_source()
         o = self.written()

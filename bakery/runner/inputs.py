@@ -1,6 +1,8 @@
 """Finds the files a step reads from outside the bake, by what `reads` in its step.json says:
 
   data:PATTERN         hand-written data, port/data
+  hand:PATTERN         hand-written data of a place that lies elsewhere in the checkout: the folders HAND of recipes.py. The files keep
+                       their paths from its top. hand:TABLE.json#ENTRY: that entry of one table of all places, as the file TABLE/ENTRY.json
   map:PATTERN          the map as the old bake left it
   source:NAME/PATTERN  the snapshot in use of a source (sources.py)
   asset:INDEX/ID       a made asset, or many with * (assets.py)
@@ -8,7 +10,7 @@
   baked:PATH           {map} in it: this file of the game for each map in `maps`, from the bake in use or the checkout (declared.py)
   declared:...         what the declarations of the game's files ask for (declared.py)
 
-{data} and {map} are replaced (in a source {map} is the recipe's `place`, if it has one, and {place} is that everywhere); a ? at the end: may be absent. Every file is noted under the name it has in the record of the bake.
+{data}, {map} and {region} are replaced ({region} is what port/data/cities/<data>/maps/<place>.json says; in a source {map} is the recipe's `place`, if it has one, and {place} is that everywhere); a ? at the end: may be absent. Every file is noted under the name it has in the record of the bake.
 """
 import glob, json, os
 
@@ -31,6 +33,14 @@ class Inputs:
     def roots(self):
         return {"data": os.path.join(self.repo, "port/data"), "map": os.path.join(self.repo, "public/cities", self.map, "v3")}
 
+    def region(self, where):
+        """the region the map lies in, as its place says"""
+        path = os.path.join(self.roots()["data"], "cities", self.data, "maps", self.place + ".json")
+        if not os.path.isfile(path):
+            raise SystemExit(f"{where}: no file {os.path.relpath(path, self.repo)}, which says the {{region}}")
+        with open(path, encoding="utf-8") as f:
+            return json.load(f).get("region") or self.place
+
     def find(self, spec, where):
         """(tree, [what stands before a path of the tree in the record])"""
         known = json.dumps(spec, sort_keys=True)
@@ -40,6 +50,7 @@ class Inputs:
                 kind, _, rest = pattern.partition(":")
                 optional = rest.endswith("?")
                 rest = rest.rstrip("?").replace("{data}", self.data).replace("{place}", self.place).replace("{map}", self.place if kind == "source" else "{map}" if kind == "baked" else self.map)
+                rest = rest.replace("{region}", self.region(where)) if "{region}" in rest else rest
                 try:
                     prefix, found, lie = getattr(self, "_" + kind, self._place)(kind, rest, spec)
                 except SystemExit as e:
@@ -60,6 +71,19 @@ class Inputs:
         found = [p for p in sorted(glob.glob(os.path.join(root, rest), recursive=True)) if os.path.isfile(p)]
         hashes, name = self.store.hash_files(found), lambda p: os.path.relpath(p, root)
         return os.path.relpath(root, self.repo) + "/", {name(p): hashes[p] for p in found}, {name(p): p for p in found}
+
+    def _hand(self, kind, rest, spec):
+        path, _, entry = rest.partition("#")
+        found = [p for p in sorted(glob.glob(os.path.join(self.repo, path), recursive=True)) if os.path.isfile(p)]
+        if not entry:
+            return "", {os.path.relpath(p, self.repo): self.store.put(p) if self.take else self.store.hash_file(p) for p in found}, None
+        for p in found:
+            with open(p, encoding="utf-8") as f:
+                table = json.load(f)
+            if entry in table:
+                text = json.dumps(table[entry], ensure_ascii=False, separators=(",", ":")).encode()   # (in the order of the table: a palette is a list)
+                return "", {f"{path.removesuffix('.json')}/{entry}.json": self.store.put_bytes(text) if self.take else stores.digest(text)}, None
+        return "", {}, None
 
     def _source(self, kind, rest, spec):
         name, _, pattern = rest.partition("/")

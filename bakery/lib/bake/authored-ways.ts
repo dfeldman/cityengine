@@ -5,7 +5,7 @@ import { placement, toWorld } from '../city-model/streets/bridge-decks.ts'
 import { Projection } from '../city-model/geo.ts'
 import type { Entry } from './bridge-models.ts'
 import type { OsmWay } from './osm-answers.ts'
-import { ROOT } from './root.ts'
+import { hand } from '../hand.ts'
 
 /** Ways to draw (`fixes/authored-ways.json` of a city), by the model whose frame they are drawn in, and the motorway ramps the bike may use, by their end nodes. */
 export interface AuthoredWays { groups: { model: string | null; ways: AuthoredWay[] }[]; ridden: [number, number][] }
@@ -25,7 +25,7 @@ export interface AuthoredWay {
 type AuthoredEnd = { node: number } | { onto: { kind: string; layer: number } } | { free: true }
 
 function placementOf(region: string, procedural: string, origin: { lat: number; lon: number }): ReturnType<typeof placement> | null {
-  const dir = resolve(ROOT, 'public', 'landmarks', region)
+  const dir = hand('public/landmarks', region)
   if (!existsSync(dir)) return null
   for (const f of readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
     const list = JSON.parse(readFileSync(resolve(dir, f), 'utf8')) as Entry[] | { entries?: Entry[] }

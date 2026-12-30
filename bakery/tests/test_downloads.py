@@ -1,7 +1,7 @@
 """Tests of the downloads of a map: one that is not there stops the step, and every step that reads them is known to tools/downloads.py.
 Run: python3 bakery/tests/test_downloads.py
 """
-import glob, json, os, re, shutil, subprocess, sys, tempfile, unittest
+import json, os, re, shutil, subprocess, sys, tempfile, unittest
 
 sys.dont_write_bytecode = True
 BAKERY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -59,14 +59,6 @@ class Downloads(unittest.TestCase):
     def test_without_what_is_there_or_unknown(self):
         self.assertIn("there are files of it", self.ask("overpass-1.json", ["osm"])[2])
         self.assertIn("is none of", self.ask("overpass-1.json", ["osn"])[2])
-
-
-class HandData(unittest.TestCase):
-    def test_every_landmark_list_is_read(self):
-        """the steps read public/landmarks/*[!e].json, which must leave out only the results of landmark-places"""
-        names = lambda p: {os.path.basename(f) for f in glob.glob(f"{REPO}/public/landmarks/{p}")}
-        self.assertEqual({n for n in names("*.json") - names("*[!e].json") if not n.endswith(".where.json")}, set())
-
 
 
 class Asking(unittest.TestCase):

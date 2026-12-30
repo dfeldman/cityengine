@@ -4,9 +4,9 @@ As done for `montreal-mini` on 29 December 2026: 1 km² of Saint-Henri with the 
 
 | | What | Time |
 |---|---|---|
-| 1 | **Region** and **city**: `port/data/regions/<region>.json`, `port/data/cities/<city>/city.json` with `"map": false`, language ([port/NEW-CITY.md](../port/NEW-CITY.md), steps 1 to 3). For a new region then `python3 port/tools/postbake/bake_regions.py`: it rewrites `src/city/regions.json`, so every map's steps run again | was there |
+| 1 | **Region** and **city**: `port/data/regions/<region>.json`, `port/data/cities/<city>/city.json` with `"map": false`, language ([port/NEW-CITY.md](../port/NEW-CITY.md), steps 1 to 3). For a new region then `python3 port/tools/postbake/bake_regions.py`: it rewrites `src/city/regions.json`, of which each map reads its own region only | was there |
 | 2 | **Place**: `port/data/cities/<city>/maps/<map>.json`: `id` (the file's name), `name`, `note`, `region`, `centre`, `radius` in metres (or `box`), `ground`, `styles` with weights (names in `src/city/styles.json`). An unknown or missing key is an error. `lib/bake/place.ts` | 13 lines |
-| 3 | **Recipe**: `bakery/recipes/<map>.json`: `"extends": "standard"`, `"data": "<city>"`, the `box` of `courts`, what the city has not (`zoo-herds`, `overture-places`, `registers`) | 15 lines, 6 of them the lidar |
+| 3 | **Recipe**: `bakery/recipes/<map>.json`: `"extends": "standard"`, `"data": "<city>"`, the `box` of `courts`, what the city has not (`zoo-herds`, `overture-places`, `registers`), its posters if not the English ones (`ad-plan.posters`) | 15 lines, 6 of them the lidar |
 | 4 | `python3 bakery/tools/area.py MAP FOLDER`: OpenStreetMap round the map, one question to Overpass; pins `osm-area-<city>`. Needs `osmium`. For more than about 5 km across: an extract of Geofabrik, cut with osmium, `bake source add` | 8 s, 2 MB |
 | 5 | `python3 bakery/tools/downloads.py fetch MAP --cache FOLDER`: the ground, and all questions to OSM from the same file; pins them | 39 s |
 | 6 | `python3 bakery/bake MAP` | 35 s; the first on a machine compiles the C++ planners before, 12 minutes on a busy one |

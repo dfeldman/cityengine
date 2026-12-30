@@ -44,12 +44,12 @@ const PAR = 16
 
 /*
  * The game's own loader (`openV3`) fetches: it is answered from the input `map` (all of <server>cities/<any>/v3/), and the hand-made
- * patches of a city from public/patches, which are part of this step's code.
+ * patches of a city (public/patches) from the input `hand`.
  */
 const server = 'http://map/'
 globalThis.fetch = (async (input: RequestInfo | URL) => {
   const path = new URL(String(input instanceof Request ? input.url : input)).pathname
-  const file = path.startsWith('/cities/') ? resolve(job.in.map, path.split('/v3/')[1]) : resolve(import.meta.dirname, '../../../public', path.slice(1))
+  const file = path.startsWith('/cities/') ? resolve(job.in.map, path.split('/v3/')[1]) : resolve(job.in.hand, 'public', path.slice(1))
   try {
     return new Response(await readFile(file), { status: 200, headers: { 'content-type': path.endsWith('.json') ? 'application/json' : 'application/octet-stream' } })
   } catch { return new Response(null, { status: 404 }) }
