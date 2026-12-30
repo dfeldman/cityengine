@@ -155,6 +155,27 @@ vec3 mirrorTile(vec2 cell, vec3 n, vec3 tt, vec3 bt, vec3 c) {
   vec3 matt = c * (0.5 + 0.6 * r1);
   return mirrorOn(matt, nb, polished * 0.92, vec3(0.8));
 }
+// (port) the Philharmonie's own skin: surface 18 with uv.x under -29. Interlocking tiles in four greys, mostly one even tone,
+// with pale ones scattered thin in places and thick in others, so a wall shades across in drifts. uv.x under -59: the hall's polished steel.
+const vec2 PH_TILE = vec2(0.62, 0.50);   // m
+const float PH_LIGHT = 0.78, PH_DARK = 0.74;   // the pale tiles' tone, the common ones' share of the colour given
+vec3 phLook(vec3 c, vec3 n, vec2 p) {
+  if (vUV.x < -59.0) return mirrorOn(vec3(0.62, 0.59, 0.54), n, 0.42, vec3(0.95, 0.89, 0.80));
+  float px = max(length(dFdx(p)), length(dFdy(p)));
+  float cloud = 0.65 * vnoise(vec2(p.x + p.y * 0.7, p.y - p.x * 0.3) / vec2(19.0, 9.0) + 3.1) + 0.35 * vnoise(p / 4.5 + 11.0);
+  float share = 0.05 + 0.75 * smoothstep(0.42, 0.80, cloud);
+  vec2 q = p / PH_TILE; q += 0.16 * vec2(sin(6.2832 * q.y), sin(6.2832 * q.x + 1.0));
+  vec2 cell = floor(q), f = abs(fract(q) - 0.5);
+  float r = hash2(cell), r2 = hash2(cell + 7.0), pale = step(r, share), near = 1.0 - smoothstep(0.35, 1.1, px / PH_TILE.y);
+  float top = smoothstep(0.75, 0.95, n.y);   // the roof is paler and more even than the walls
+  vec3 dark = c * mix(PH_DARK, 1.0, top), light = vec3(PH_LIGHT) * mix(vec3(1.0), c / max(c.g, 0.05), 0.5);
+  vec3 fine = mix(dark * (0.80 + 0.45 * floor(r2 * 3.0) / 2.0), light * (0.85 + 0.15 * r2), pale) * (1.0 - 0.35 * smoothstep(0.46, 0.49, max(f.x, f.y)) * (1.0 - smoothstep(0.02, 0.08, px)));
+  vec2 big = floor(p / 1.9 + 0.2 * sin(p.yx * 2.1)); float clump = step(hash2(big + 101.0), share), mid = 1.0 - smoothstep(0.35, 1.1, px / 1.9);
+  share *= 1.0 - 0.55 * top; vec3 mean = mix(dark, light, share), far = mix(mean, mix(dark, light, clump), 0.30 * mid);
+  vec3 tt = abs(n.y) > 0.7 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(-n.z, 0.0, n.x)), bt = cross(n, tt);
+  vec3 nb = normalize(n + (tt * (r2 - 0.5) + bt * (hash2(cell + 23.0) - 0.5)) * 0.22 * near);
+  return mirrorOn(mix(far, fine, near), nb, mix(0.10, mix(0.07, 0.22, pale), near), vec3(0.85));
+}
 // cartoon-material.ts:225
 // HIDE (surface 24): wrap, rim share, gloss for wet (dark) and dry (pale) coats, mottle
 #define H_WRAP 0.4
@@ -432,6 +453,7 @@ vec3 surfaceLook(vec3 c, vec3 n, float sid, inout float gEmit, inout vec3 gBump)
     return m;
   }
   if (sid > 17.5) {
+    if (vUV.x < -29.0) return phLook(c, n, p);
     // 18 MIRROR TILES: the Philharmonie's cladding (owner, 2026-11-03: "small mirror-like tiles. because of the angles,
     // for any viewer, some are bright and some are dark"). Tiles of about 0.45 m, each hung at its own tilt, a third of
     // them polished and the rest matt: for any eye the polished ones that happen to face the sky or the sun flash pale
