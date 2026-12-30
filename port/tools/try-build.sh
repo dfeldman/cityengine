@@ -6,8 +6,11 @@ set -e; setopt null_glob extended_glob
 P=${0:A:h:h}; R=${P:h}; T=${TRY:-$HOME/CityRide}
 bash $P/tools/need-binaries.sh   # a copy without them would be kept in silence
 python3 $P/tools/postbake.py --check $(python3 $P/tools/postbake/city_list.py --ids)   # stops here when a list is missing or outdated
+B=${BUILD:-$P/build/engine}   # the build that is set aside; it must be as new as the code (30 Dec 2026: it took build/traced, six days old)
+code=$(git -C $R log -1 --format=%ct -- port/geo port/base port/godot port/engine)
+(( $(stat -f %m $B/cityride) >= code )) || { print "try-build: $B/cityride is older than the last change of the code: build it first (cmake --build $B -j 2)"; exit 1 }
 G=game-$(date +%m%d-%H%M); N=$T/$G; rm -rf $N; mkdir -p $N/port/build $N/public
-cp -c $P/build/traced/cityride $N/cityride
+cp -c $B/cityride $N/cityride
 for d in assets data shaders geo godot tune engine; do cp -cR $P/$d $N/port/$d; done
 python3 $P/engine/tools/metal_libs.py | tail -1 || true   # programs compiled ahead (.libs): seconds when nothing changed; without Xcode the game compiles the texts itself
 mkdir $N/port/build/shaders; cp -c $P/build/shaders/metal_macos.(json|libs) $N/port/build/shaders/
