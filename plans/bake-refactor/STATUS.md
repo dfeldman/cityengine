@@ -17,10 +17,16 @@ Kept up to date after every commit of weight. The plan: PLAN.md. How the old bak
 | Packs and web files by content | done in bakery/; the game's side is with the runtime session |
 | Planners in C++, shops, lists | in the recipes |
 | Pictures, letters, sounds, statues, browser sheets | steps in `shared`; what differs from today is not in use. MADE-ASSETS.md: what is no step |
-| Web textures, shaders | steps are there; full bakes of `shared-textures` (~1 GB) and `shared-shaders` not run yet. Posters and sign letters stay as they are |
+| Pictures, textures, shaders, sounds: first full bakes | done, 30 December 2026, none in use yet: shared-1-1497bdb4 (4 min), shared-textures-1-cb31b939 (1 min), shared-shaders-1-a21836b9 (6 min) in ~/city-store; shared-sounds-1-88d70a03 on ml1, ~/bake-sounds (29 s; the Mac's ffmpeg has no libvorbis). See "The shared bakes against today's files". Posters and sign letters stay as they are |
 | Old bake's modules into bakery/ | done |
 | Binaries out of Git | done: 384016a2, 1,969 files; BINARIES.md |
 | Old bake deleted | done, 89b6531a: 12,756 lines |
+
+## The shared bakes against today's files, 30 December 2026
+- Pictures: 73 of the changed files have the same pixels; others are kiosk covers, truck sides and litter (the owner chose the new ones), fr.png of the road signs (one step of colour here and there, 12 at most) and the list of the statues.
+- Textures (the bc half was compared): by their old names all equal but 31 small ones of people's clothes, skin and hair; each new one is as near to its picture as the old or nearer. The 480 shop rooms are all new: their sheets were remade on 29 December, after the packing. 240 MB less, as nothing lies there twice and nothing old is left. The game has not yet been started with index.txt.
+- Shaders: 247 of 263 files equal. Five car shaders differ (2fae8060883a7ab4, 42e9a12401c25d11, 7033fbdeb59e5acc, 7b1d8968c2a11c6d, cb77c5635008adda), and in the web's a sixth, d9545f3517c8669d, not looked into. In port/build/shaders at least cb77c5635008adda is old: the game sets `grey_dust`, the compiled one still has `wear_paris`. The iOS list there lacks 20 shaders.
+- Sounds: all 115 clips decode to the same samples; the new shared.bank has 8 more (car.pass, car.away, horn: the change of 25 December), which public/sound lacks.
 
 ## Old or new, chosen by the owner from side-by-side sheets, 29 December 2026
 - New: the 24 statues whose picture differs (the old ones have shade baked in as spots), litter tags, truck sides, kiosk covers.
