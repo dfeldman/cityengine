@@ -1,6 +1,7 @@
 // bore_cut.hpp: the mouths of the street tunnels (tunnels.hpp) as holes in the ground. The hill's surface runs through a tube's first metres between its floor and its vault, a sheet of grass across the way; the old renderer
 // painted the tube over it (depth-cleared groups), the traced one draws what is there. What of the ground lies inside the tube is taken out, cut to `CELL` along the tube's outline. Run after the layers are fitted (ground_conform.hpp).
 #pragma once
+#include <functional>
 #include "tune.hpp"
 #include "city_roads.hpp"
 #include "tile_build.hpp"
@@ -16,9 +17,13 @@ inline std::vector<Bore> around(const std::map<double, PackedEdge>& bores, doubl
   std::vector<const PackedEdge*> edges; for (auto& q : bores) edges.push_back(&q.second); if (edges.empty()) return {};
   const auto styles = portals::stylesOf(of.places<places::TunnelStyles>()); std::map<double, int> ends; std::set<double> seen; std::vector<Bore> out;
   for (const PackedEdge* e : edges) if (e->bore && !e->foot && seen.insert(e->id).second) { ends[e->a]++; ends[e->b]++; } seen.clear();
+  // the tube of a chain of edges is as wide and as high as its widest and highest piece (Tunnels::rebuild): the hole is the same
+  std::map<double, double> up; const std::function<double(double)> root = [&](double n) { auto q = up.find(n); if (q == up.end() || q->second == n) return n; return q->second = root(q->second); };
+  for (const PackedEdge* e : edges) if (e->bore && !e->foot) { up.emplace(e->a, e->a); up.emplace(e->b, e->b); up[root(e->a)] = root(e->b); }
+  struct Wide { double width = 0, walk = 0, least = 0; }; std::map<double, Wide> wide; for (const PackedEdge* e : edges) if (e->bore && !e->foot) { Wide& w = wide[root(e->a)]; w.width = std::max(w.width, e->width); w.walk = std::max(w.walk, e->walk); w.least = std::max(w.least, tunnels::leastClear(*e)); }
   for (const PackedEdge* e : edges) { if (!e->bore || e->foot || !e->heights || !seen.insert(e->id).second || ends[e->a] > 2 || ends[e->b] > 2) continue; Bore b; b.line = unpackPoints(e->points); b.ys = *e->heights; if (b.line.size() < 2 || b.ys.size() != b.line.size()) continue;
     const std::string name = e->name ? *e->name : ""; tunnels::TunnelStyle st; if (auto s = styles.find(name + "#" + jsNumberToString(e->layer.value_or(0))); s != styles.end()) st = s->second; else if (auto s2 = styles.find(name); s2 != styles.end()) st = s2->second;
-    b.s = tunnels::sectionFor(st, e->width / 2, std::min(1.8, e->walk)); b.least = tunnels::leastClear(*e);
+    const Wide& all = wide[root(e->a)]; b.s = tunnels::sectionFor(st, all.width / 2, std::min(1.8, all.walk)); b.least = all.least;
     for (int w = 0; w < 2; w++) { const size_t i = w ? b.line.size() - 1 : 0, j = w ? i - 1 : 1; if (ends[w ? e->b : e->a] > 1) { b.mouth[w] = false; continue; } const double L = std::hypot(b.line[i].x - b.line[j].x, b.line[i].z - b.line[j].z); if (L > 0) { b.line[i].x += (b.line[i].x - b.line[j].x) / L * OUT; b.line[i].z += (b.line[i].z - b.line[j].z) / L * OUT; } }
     b.cum = {0}; b.x0 = b.z0 = 1e9; b.x1 = b.z1 = -1e9; for (size_t i = 0; i < b.line.size(); i++) { const auto& p = b.line[i]; if (i) b.cum.push_back(b.cum.back() + std::hypot(p.x - b.line[i - 1].x, p.z - b.line[i - 1].z)); b.x0 = std::min(b.x0, p.x - b.s.half); b.x1 = std::max(b.x1, p.x + b.s.half); b.z0 = std::min(b.z0, p.z - b.s.half); b.z1 = std::max(b.z1, p.z + b.s.half); }
     if (b.x1 > tx - 40 && b.x0 < tx + T + 40 && b.z1 > tz - 40 && b.z0 < tz + T + 40) out.push_back(std::move(b)); }   // (a tile's streets and squares reach over its edge)

@@ -90,7 +90,7 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - Plazas switch (geo/surfaces/plaza.hpp PLAZAS) is off: turn on only after the three above | S | SF
 - Decks: caps, roofs over streets and wall feet ask `over` (step 4). Done: model walks, free rider, people, parked scooters, buskers, beacons (stand_on_deck_test) | M | SF
 - Ride edge and deck ribbon part by over 5 cm at 1,335 places in Paris, 136 in San Francisco (list: `decks_ask_test compare`), worst 6 m at Avenue Ibsen (5978,744) | S | SF, bake
-- Tunnels: vault under its lid and mouths done (tunnel_fit_test); floors dry, lit and clean (`tunnels.SEEP` = 1 brings puddles and splashes back; owner asked for splashes on 24 Dec), no slats; left: a pale concrete wall stands in the right lane 5 m inside Stockton's north mouth and beside the south one (not cut by bore_cut: not a ground mesh), grass and a log hang in Baker-Barry's east mouth, Broadway's middle line runs in the pier between its bores, at the Tuileries' west mouth a wall stands across the way and cars of the street above hang through the vault, start the builder from ribbons, `cutsGround`; MacArthur and Geary (SF) need their hill and floor from the bake | M | SF
+- Tunnels: vault under its lid and mouths done (tunnel_fit_test); floors dry, lit and clean (`tunnels.SEEP` = 1 brings puddles and splashes back; owner asked for splashes on 24 Dec), no slats; nothing the tiles draw stands in a tube any more (bank walls, flat-laid roads, street things; tunnel_room_test); left: grass and a log in Baker-Barry's east mouth (placed plants, no tile mesh), cars at the Tuileries follow the street above, the ride line of Broadway runs in the pier between its bores, start the builder from ribbons, `cutsGround`; MacArthur and Geary (SF) need their hill and floor from the bake | M | SF
 - Walls at unmapped ground steps are off (geo/step_walls.hpp ON): 13 ride edges cross, gaps open (Bercy) | M | T, D
 - [?] Toothed holes on steep Paris ground (105,000 m2 of ragged edge), 11 holes at SF tunnel mouths, 225 pits under covered roads: place by place | L | T, notes/ragged
 - [?] Decks in Paris ending in one another, rider on the higher: Avenue du Maine (-744,-2300), Robert de Flers (-3445,-1142), Longues Raies (-7405,3555) | S | T
@@ -143,7 +143,8 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - [?] fpv_test measures the old scanned arms: rewrite or drop | S | T
 - [O] ml1 /scratch full: move old goldens to the builder | S | T
 
-## 8. Only a new bake heals (7): wait
+## 8. Only a new bake heals (8): wait
+- bake: tunnel lids lower than the way needs (Tuileries: the quay road 2.3 to 3.6 m over the floor, now cut open from below; short Paris underpasses 16 to 36 m), and the two bores of avenue du Maine stand in each other (ways too close) | M | T
 - bake: roads without a `bore` flag lie open (Presidio Parkway, La Defense, Etoile, Normandie); three forked Peripherique bores near x 4296, z -3708 | L | T
 - bake: Presidio 37.80357,-122.47080, grass and rock across the roadway: Presidio Parkway (ways 79050, 79051) is filed as a street on the ground at -34.5 m, and the ramp under it (79321, 79322, cut) passes at -43.8 to -44.8; they share a corner though they are 9 m apart, the ramp 79319 climbs 5.1 m within 5.4 m and 79069 falls 2.5 m within 2 m. The Parkway needs its bridge there. Joints of streets more than .6 m apart in height: 43 in San Francisco, 301 in Paris (mostly at tunnel and bridge ends) | M | T
 - bake: widths of service drives: 5 m by default, though two lie 4 m apart (37.80207,-122.41899) | S | D

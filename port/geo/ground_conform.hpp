@@ -117,6 +117,8 @@ inline Counts tile(TileBuild& T, City& c) {
   wallcut::tile(T, c, [](const TileMesh& m) { return lies(m); });   // no earth through a wall's face (wall_cut.hpp)
   quayfill::tile(T, c, [](const TileMesh& m) { return lies(m); }, [](const TileMesh& m) { return bare(m); });   // the ground beside a quay's parapet up to the pavement (quay_fill.hpp)
   backing::tile(T, c, [](const TileMesh& m) { return lies(m) || m.name.rfind("lidroad", 0) == 0 || m.name.rfind("lidtop", 0) == 0 || m.name.rfind("decks", 0) == 0 || m.name.rfind("ramp", 0) == 0; });   // a lid over what is missing between decks (backing.hpp)
+  // nothing solid in the clear room of a tube, floor to vault, wall to wall: walls (bank, quay, retaining), flat-laid roads, decks and street things that stood in one, whatever made them (tests/tunnel_room_test.cpp)
+  if (borecut::ON) if (const auto bores = borecut::around(c.boresSeen, T.tx * c.TILE, T.tz * c.TILE, c.TILE, *c.profile); !bores.empty()) for (TileMesh& m : T.meshes) if (m.mat != "occluder") borecut::mesh(m.b, bores, lies(m) && !bare(m) && m.mat.rfind("facade:", 0) != 0 ? 0.4 : -borecut::BELOW);
   openHoles(T, c);
   return n;
 }
