@@ -724,7 +724,8 @@ KNOW_A_CITY = ("steps/flags/flags.ts", "steps/litter/amounts.ts", "steps/litter/
                *(MODEL + f for f in ("buildings/btype-paris.ts", "buildings/btype-sf.ts", "buildings/building-types.ts",
                                      "buildings/facade.ts", "buildings/hand-looks.ts", "buildings/house-paris.ts",
                                      "plants/plantings.ts", "plants/trees-sf.ts", "region.ts",
-                                     "streets/overrides.ts", "streets/ridefile.ts")))
+                                     "streets/overrides.ts", "streets/ridefile.ts",
+                                     "regions.json", "buildings/paris-looks.json")))   # (the last two are data: tables of cities and of one city)
 
 
 def without_comments(text):

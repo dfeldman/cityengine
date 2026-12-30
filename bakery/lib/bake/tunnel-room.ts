@@ -1,7 +1,7 @@
 /**
  * Room for a street tunnel under what lies over it, asked once all heights are final. `boreTunnels` (tunnels.ts) keeps a bore
  * under the ground the fill makes, and asks nothing where a street at grade runs over it or a later pass lays the ground: those
- * levels are not final there. Without this the Tunnel des Tuileries lay 1.5 to 2.5 m under the quay above it for 560 m, and its
+ * levels are not final there. Without this one tunnel lay 1.5 to 2.5 m under the quay above it for 560 m, and its
  * vault and its cars stood out of that street (2026-12-30).
  */
 import { StreetGrade } from '../city-model/ground/grade.ts'
@@ -16,7 +16,7 @@ const STEP = 2
 /** this near a mouth nothing is asked: the portal stands there */
 const INSET = 7
 /** this near a mouth a street counts as over the tunnel only if it lies this far over the mouth: one beside it is level with the way in
- *  (the frontage road at Broadway's east mouth in San Francisco pressed the tunnel's road down at 21 %, 2026-12-30) */
+ *  (a frontage road beside a mouth pressed the tunnel's road down at 21 %, 2026-12-30) */
 const NEAR_MOUTH = 60, OVER_MOUTH = 3
 /** a pavement belongs to a bore if every point of it is this close to its line */
 const BESIDE = 10
