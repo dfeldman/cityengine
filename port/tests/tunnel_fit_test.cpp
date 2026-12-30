@@ -25,7 +25,14 @@ static void test(const std::string& repo, const std::string& city) {
       for (double h = .3; h < 7; h += .2) { const bool cut = borecut::inside(b, p.x, y + h, p.z, 0); lidGone += cut && h > b.least + .01; hangs += !cut && h < b.least - .2 && h < 2.6; } } }
   std::printf("%s: %zu tunnels, %d m: too low %d, roof out of its lid %d, lid taken %d, ground left hanging %d\n", city.c_str(), T.tunnels.size(), n, low, out, lidGone, hangs); bad += low + out + lidGone + hangs + T.tunnels.empty();
 }
+/** a high wall across a tube: what is cut out leaves no slats hanging in it (the cut once measured its pieces along the ground only) */
+static int wallAcross() {
+  borecut::Bore b; b.line = {{0, 0}, {60, 0}}; b.cum = {0, 60}; b.ys = {0, 0}; b.s = tunnels::sectionFor({}, 4, 1); b.least = 4.5; b.x0 = 0; b.x1 = 60; b.z0 = -5; b.z1 = 5; MeshBuilder m; m.quad({{{3, -2, -9}, {3, -2, 9}, {3, 12, 9}, {3, 12, -9}}}, {1, 0, 0}, {{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}, {1, 1, 1}, 0);
+  borecut::mesh(m, {b}, 0.4); int in = 0, n = 0; const auto P = [&](size_t i, int k) { return m.positions[m.indices[i] * 3 + k]; };
+  for (size_t i = 0; i + 2 < m.indices.size(); i += 3, n++) for (double u : {.1, .3, .5, .8}) for (double w : {.1, .3, .5, .8}) if (u + w < 1) { const double z = P(i, 2) * (1 - u - w) + P(i + 1, 2) * u + P(i + 2, 2) * w, y = P(i, 1) * (1 - u - w) + P(i + 1, 1) * u + P(i + 2, 1) * w; if (std::fabs(z) < 4.5 && y > .8 && y < b.s.top(z).value_or(0) - .4) in++; }
+  std::printf("a wall across a tube: %d pieces left, %d places of them in the way\n", n, in); return in > 0;
+}
 int main(int argc, char** argv) {
   const std::string repo = std::getenv("ENGINE_REPO") ? std::getenv("ENGINE_REPO") : "."; if (argc > 1) for (int i = 1; i < argc; i++) test(repo, argv[i]); else test(repo, "paris-centre"), test(repo, "san-francisco");
-  std::printf("%s\n", bad ? "tunnel_fit_test FAILED" : "0 mismatches, ok"); return bad != 0;
+  std::printf("%s\n", (bad += wallAcross()) ? "tunnel_fit_test FAILED" : "0 mismatches, ok"); return bad != 0;
 }

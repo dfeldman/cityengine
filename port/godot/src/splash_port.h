@@ -10,6 +10,7 @@
 #include <vector>
 #include "rain_port.h"
 #include "../../geo/city_data.hpp"
+#include "../../geo/tunnels.hpp"
 #include "../../geo/ride/graph.hpp"
 namespace gp {
 struct SplashEvent { double x, y, z, speed; int kind; float strength; bool own; };   // kind 0 bike or motorbike, 1 car or bus, 2 foot; speed m/s; strength 0..1; own: the rider's
@@ -67,7 +68,7 @@ class Splash {
   }
   /** 0 open air, 1 under a deck, 2 in a tube */
   int cover(double x, double y, double z, const geo::trace::TraceGrid* g) const { const auto c = g->at(x, z); if (c.deckTop > -1e8 && c.deckUnder > y + 1.6) return 1; float a, h; double fl = -1e9; if (across(x, z, true, a, h, &fl) && (fl > -1e8 ? std::abs(fl - y) < 2.5 : c.ground > y + 2)) return 2; return 0; }   // (a tube: by its own floor; the street over it is higher)
-  float water(double x, double z, int in, double wet, double pour) const { float ax = 0, hw = 0; if ((!in && wet < 0.01) || !across(x, z, in == 2, ax, hw)) return 0; float w = in ? seep((float)x, (float)z, ax, hw) : 0; if (in < 2 && wet > 0.01) w = std::max(w, rainPool((float)x, (float)z, ax, hw, (float)pour)); return w; }
+  float water(double x, double z, int in, double wet, double pour) const { float ax = 0, hw = 0; if (in == 2 && geo::tunnels::SEEP < 0.5) return 0; if ((!in && wet < 0.01) || !across(x, z, in == 2, ax, hw)) return 0; float w = in ? seep((float)x, (float)z, ax, hw) : 0; if (in < 2 && wet > 0.01) w = std::max(w, rainPool((float)x, (float)z, ax, hw, (float)pour)); return w; }
   /** the next piece of the sheet, from where it had got to; the shader bends it out and up: one curling wall of water for the whole puddle, thin at both ends */
   void sheet(Was& q, double X, double Z, double Y, double s, double c, double up0, double big, bool car, double a, double in) {
     const double L = std::hypot(X - q.sx, Z - q.sz), T = std::clamp(t - q.st, 0.001, 0.4); if (L < 0.01 || L > 3) { q.sx = X; q.sz = Z; q.st = t; return; } q.sr += L;

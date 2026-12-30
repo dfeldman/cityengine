@@ -12,7 +12,7 @@ Code and landmark JSON are read as they are on disk; a changed road or terrain n
 import json, math, os, re, subprocess, sys, tempfile, time
 from PIL import Image
 PORT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); REPO = os.path.dirname(PORT)
-RES = {'tiny': (240, 150), 'low': (480, 300), 'med': (800, 500), 'hi': (1600, 1000)}; WAIT_S = 240
+RES = {'tiny': (240, 150), 'low': (480, 300), 'med': (800, 500), 'hi': (1600, 1000)}; WAIT_S = int(os.environ.get("LOOK_WAIT", 240))
 opt, views, env = {}, [], dict(os.environ)
 for a in sys.argv[1:]:
     k, _, v = a.lstrip('-').partition('=')

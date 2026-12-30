@@ -1329,7 +1329,7 @@ struct GroundMats {
       m->set_shader(shaderRaw("under-lamp-port", "unshaded, cull_back, fog_disabled"));
     } else if (p.mat == "tunnelUnlit") {  // the inside of a tunnel's tube lights itself (shaders/tunnel-port.gdshaderinc); the tag: where its lamps hang
       m->set_shader(shaderRaw("tunnel-port", "unshaded, cull_back, fog_disabled"));
-      float a = 4, b = 4, h = 1.3f, w = 0, half = 0; std::sscanf(p.tag.c_str(), "%f,%f,%f,%f,%f", &a, &b, &h, &w, &half); m->set_shader_parameter("tunHalf", half); m->set_shader_parameter("tunLamps", Vector4(a, b, h, w));
+      float a = 4, b = 4, h = 1.3f, w = 0, half = 0; std::sscanf(p.tag.c_str(), "%f,%f,%f,%f,%f", &a, &b, &h, &w, &half); m->set_shader_parameter("tunHalf", geo::tunnels::SEEP > 0.5 ? half : 0.0f); m->set_shader_parameter("tunLamps", Vector4(a, b, h, w));
     } else if (p.mat == "wires") {  // geo/wires.hpp
       m->set_shader(shaderRaw("wires", "unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled")); look(m);
     } else if (p.mat == "nightBulb") {  // geo/night_lights.hpp: additive at night, pale glass by day

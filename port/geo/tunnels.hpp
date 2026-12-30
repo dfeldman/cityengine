@@ -79,6 +79,7 @@ struct Section {
 /** the head room a way needs: a rider's own, or a street's with its buses */
 TUNE(double, CLEAR_BIKE, 3.2); TUNE(double, CLEAR_CARS, 4.5); TUNE(double, CLEAR_SIDE, 2.6);   // (SIDE: at the wall)
 TUNE(double, COVER, 0.8); TUNE(double, TOP_SLOPE, 0.12); TUNE(double, MOUTH_LEN, 6);   // m of slab and earth between the vault and the surface above; how fast the vault may sink along the way; from the mouth in, the vault keeps the portal's height
+TUNE(double, SEEP, 0);   // 1: puddles that never dry on the floors, and wheels that splash in them (wet-seep.gdshaderinc, splash_port.h); 0: dry
 inline double leastClear(const PackedEdge& e) { return e.kind == "cycleway" || e.kind == "path" || e.kind == "track" ? CLEAR_BIKE : CLEAR_CARS; }
 
 inline Section sectionFor(const TunnelStyle& style, double road, double walk) {

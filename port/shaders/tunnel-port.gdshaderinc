@@ -3,7 +3,7 @@
 #define TRACED_DONE 1
 #include "./bjs-common.gdshaderinc"
 #include "./wet-seep.gdshaderinc"
-uniform float tunHalf = 0.0;   // half the roadway, m; 0: no puddles
+uniform float tunHalf = 0.0;   // half the roadway, m; 0: no puddles (tunnels.hpp SEEP)
 
 varying vec3 tW;
 varying vec3 tN;
@@ -12,6 +12,8 @@ varying vec4 tU;
 uniform vec4 tunLamps = vec4(4.0, 4.0, 1.3, 0.0);   // lamps at +-x and +-y off the middle, z over the floor; w: 1 where a pier parts two bores
 const float SEEP_MIRROR = 0.34, SEEP_WALL = 1.7, SEEP_LAMP = 3.6;   // puddles: how much they mirror from right above (larger than life), how bright walls and lamps stand in them
 #define TUN_EVERY 6.0
+const float TUN_ASPHALT = 0.085, TUN_FLOOR = 0.24, TUN_POOL = 0.25;   // how pale the road is; the even light on what lies flat (the lamps hang low on the walls and hardly reach the middle), and how much of it comes and goes from lamp to lamp
+const float TUN_STAIN = 0.3;   // how much of the stained concrete the vault takes: all of it is black blotches in lamp light
 #define TUN_LAMP 1.15       // how strong they are
 #define TUN_BOUNCE 0.055    // what the walls hand on
 #define TUN_DAY 0.85        // the day at the mouth, and how far it reaches
@@ -34,7 +36,7 @@ void fragment() {
   float big = tr_noise(vec2(s * 0.21, h * 0.5 + o * 0.3)), fine = tr_noise(vec2(s * 2.3, h * 3.1 + o * 2.0));
   if (lamp) { ALBEDO = tr_air(tr_show(vec3(1.0, 0.93, 0.78)) * 1.6, tW); }
   else {
-    if (road) { alb = vec3(0.052) * (0.85 + 0.3 * big); tr_lay(M_ASPHALT_COARSE, 0.0, 0.7, 0.6, 0.0, 0.0, tW, gx, gy, n, alb, nb, rough); float lane = abs(fract(abs(o) / 3.3) - 0.5); alb *= 1.0 + 0.16 * smoothstep(0.32, 0.1, abs(lane - 0.25)) - 0.22 * smoothstep(0.1, 0.0, lane) * big; }
+    if (road) { alb = vec3(TUN_ASPHALT) * (0.85 + 0.3 * big); tr_lay(M_ASPHALT_COARSE, 0.0, 0.7, 0.6, 0.0, 0.0, tW, gx, gy, n, alb, nb, rough); float lane = abs(fract(abs(o) / 3.3) - 0.5); alb *= 1.0 + 0.16 * smoothstep(0.32, 0.1, abs(lane - 0.25)) - 0.22 * smoothstep(0.1, 0.0, lane) * big; }
     else if (paint) { alb *= 0.75 + 0.2 * fine; }
     else if (wall) {   // glazed tiles, two to the metre's height five courses, each its own shade; the lowest splashed by the traffic, the joints dark
       vec2 t = vec2(s / 0.30, h / 0.15); t.x += 0.5 * mod(floor(t.y), 2.0); vec2 id = floor(t), f = fract(t) - 0.5; float near_ = 1.0 - smoothstep(0.03, 0.16, wide), k = tuHash(id);
@@ -42,7 +44,7 @@ void fragment() {
       float j = max(tuLine(abs(f.x) * 0.30 - 0.15, 0.003, fu.x), tuLine(abs(f.y) * 0.15 - 0.075, 0.003, fu.y)); alb = mix(alb, vec3(0.13, 0.12, 0.10), 0.7 * j * near_);
       float run = tr_noise(vec2(s * 1.7, 3.0)) * tr_noise(vec2(s * 5.0, h * 0.35)); alb *= 1.0 - 0.55 * smoothstep(0.28, 0.62, run); alb *= mix(vec3(0.42, 0.39, 0.35), vec3(1.0), smoothstep(0.2, 1.35, h + 0.5 * (big - 0.5))); rough = 0.35; }
     else if (vault) {   // cast concrete in rings, soot along the crown, lime where water has come through a joint
-      tr_lay(M_CONC_STAIN, 0.0, 0.9, 0.5, 0.0, 0.0, tW, gx, gy, n, alb, nb, rough); float r = s / TUN_EVERY, d = (fract(r + 0.5) - 0.5) * TUN_EVERY, ring = floor(r + 0.5); alb *= 0.9 + 0.2 * tuHash(vec2(ring, 7.0));
+      tr_lay(M_CONC_STAIN, 0.0, TUN_STAIN, 0.5, 0.0, 0.0, tW, gx, gy, n, alb, nb, rough); float r = s / TUN_EVERY, d = (fract(r + 0.5) - 0.5) * TUN_EVERY, ring = floor(r + 0.5); alb *= 0.9 + 0.2 * tuHash(vec2(ring, 7.0));
       alb *= 1.0 - 0.6 * tuLine(d, 0.02, fu.x); float leak = exp(-abs(d) * 2.2) * smoothstep(0.45, 0.8, tr_noise(vec2(o * 1.3 + ring * 17.0, ring))); alb = mix(alb, vec3(0.5, 0.48, 0.43), 0.45 * leak * fine); alb = mix(alb, vec3(0.16, 0.075, 0.035), 0.5 * leak * smoothstep(0.5, 0.8, fine));
       alb *= 1.0 - 0.45 * smoothstep(-0.55, -1.0, n.y) * (0.5 + 0.7 * big); }
     else { tr_scan(6, 2.0, 0.7, 0.4, tW, gx, gy, n, alb, nb, rough); alb *= 0.8 + 0.3 * big; }
@@ -52,7 +54,7 @@ void fragment() {
     for (int k = -2; k <= 2; k++) for (int w = 0; w < 4; w++) {
       float a = w < 2 ? tunLamps.x : tunLamps.y, sg = (w & 1) == 0 ? 1.0 : -1.0; if (w > 1 && abs(tunLamps.y - tunLamps.x) < 0.01) break; if (a < 0.01 && (w & 1) == 1) continue; if (tunLamps.w > 0.5 && sg != side) continue;
       vec3 l = vec3(a * sg, tunLamps.z, (at + float(k)) * TUN_EVERY) - q; float d2 = dot(l, l) + 0.12, d = sqrt(d2); e += vec3(1.0, 0.86, 0.62) * (max(dot(m, l) / d, 0.0) * 0.9 + 0.1) / (1.0 + d2 * 0.42); }
-    e = (e * TUN_LAMP + vec3(1.0, 0.88, 0.68) * TUN_BOUNCE) * tr_unexpose + tr_open(vec3(0.0, 1.0, 0.0)) * TUN_DAY * exp(-max(tU.y, 0.0) / TUN_DAY_REACH) * (0.7 + 0.3 * n.y);
+    e = (e * TUN_LAMP + vec3(1.0, 0.88, 0.68) * (TUN_BOUNCE + TUN_FLOOR * smoothstep(0.8, 0.95, n.y) * (1.0 - TUN_POOL + TUN_POOL * cos(6.2832 * s / TUN_EVERY)))) * tr_unexpose + tr_open(vec3(0.0, 1.0, 0.0)) * TUN_DAY * exp(-max(tU.y, 0.0) / TUN_DAY_REACH) * (0.7 + 0.3 * n.y);
     vec3 lit = tr_stone(alb) * e; if (wall) lit += e * 0.05 * pow(1.0 - max(dot(n, v), 0.0), 3.0);   // the glaze
     if (seep.x > 0.0) {   // still water: the lamps' row, the wall and the vault over it, by hand (the grid knows no room in here)
       float ds = gx.x * gy.z - gy.x * gx.z; ds = abs(ds) < 1e-9 ? 1e-9 : ds; vec2 sx = vec2(dFdx(tU.x), dFdy(tU.x)), ox = vec2(dFdx(o), dFdy(o));
