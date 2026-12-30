@@ -169,6 +169,7 @@ Bugs and unproven things in what exists; first the ones that are likely to show 
 - A car floats 1.1 m over the road at (998,-173) in acidcity1; a hole whose floor lies at sea level looks like water (1145,-550), cause guessed | S | T
 - The roof over a bus station is in the tiles and not drawn: acidcity1 (886,928), cause not looked for (roofs on posts, carports and station canopies are common in Tokyo) | S | T
 - Alleys without a pavement still get a paved strip (acidcity1) | S | T
+- Tuileries tunnel, Paris: a brick wall over a band of arches across the tube about 5 m in, seen in one picture from x,z -215,86.2 along (.88,-.47); not cured. It is no other tube, tile mesh, house or landmark: `world_snap room` finds only the tube itself there, so look at what the main thread draws (far ground, trace grid, a tube piece not yet up); also cars through its vault, and where a ride goes at Broadway's pier: not looked at | S | T, notes/batch4
 - Forked tubes and tunnels without a hill above them are not drawn (Peripherique, MacArthur, Geary) | M | D
 - Banks of rivers and canals painted as torn stone (group "Ten", 6); Tokyo's rivers run between concrete walls | M | T
 - Narrow streets: two-way under 4.2 m get no moving and no parked car (right for safety, but whole quarters would be empty; in Paris 9,393 of 10,740 small two-way streets today). Work vans: width not looked at | S | T
