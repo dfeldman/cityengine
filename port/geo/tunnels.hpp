@@ -75,6 +75,11 @@ struct Section {
 };
 
 // tunnels.ts:593
+/** the head room a way needs: a rider's own, or a street's with its buses */
+TUNE(double, CLEAR_BIKE, 3.2); TUNE(double, CLEAR_CARS, 4.5); TUNE(double, CLEAR_SIDE, 2.6);   // (SIDE: at the wall)
+TUNE(double, COVER, 0.8); TUNE(double, TOP_SLOPE, 0.12); TUNE(double, MOUTH_LEN, 6);   // m of slab and earth between the vault and the surface above; how fast the vault may sink along the way; from the mouth in, the vault keeps the portal's height
+inline double leastClear(const PackedEdge& e) { return e.kind == "cycleway" || e.kind == "path" || e.kind == "track" ? CLEAR_BIKE : CLEAR_CARS; }
+
 inline Section sectionFor(const TunnelStyle& style, double road, double walk) {
   const std::string vault = style.vault.empty() ? "segmental" : style.vault;
   const double twin = style.twin ? *style.twin : 0;
@@ -223,6 +228,7 @@ struct Mouth {
 };
 struct Tunnel {
   std::string name; std::set<double> edges; std::vector<Pt> line; std::vector<double> ys, cum; Section section;
+  std::vector<double> tops;   // every TOP_STEP metres: how high the vault stands over the floor, as a share of its section's crown; empty: 1
   MeshBuilder tube; std::optional<MeshBuilder> mass; std::vector<Mouth> mouths; bool inside = false, tubeEnabled = false;
 };
 struct Cam { double x, y, z; };
@@ -234,6 +240,7 @@ struct Tunnels {
   std::vector<PackedEdge> bores; std::set<double> boreIds;
   std::vector<Tunnel> tunnels;
   bool dirty = false, occludersOff = false;
+  bool fit = false;   // the vault keeps under the surface above it (false: as the TS drew it, for the goldens)
   std::map<double, size_t> edgeTunnel;  // edge id → index into tunnels
 
   Tunnels(Terrain* t, std::map<std::string, TunnelStyle> s = {}) : terrain(t), styles(std::move(s)) {}
@@ -242,6 +249,28 @@ struct Tunnels {
   void add(const std::vector<PackedEdge>& edges) {
     for (const PackedEdge& e : edges) if (e.bore && !boreIds.count(e.id)) { boreIds.insert(e.id); bores.push_back(e); dirty = true; }
   }
+  /** a tile's ground is there now: the tubes under it are fitted again */
+  void groundCame(double x0, double z0, double x1, double z1) {
+    if (fit) for (const Tunnel& t : tunnels) for (const Pt& p : t.line) if (p.x > x0 - 20 && p.x < x1 + 20 && p.z > z0 - 20 && p.z < z1 + 20) { dirty = true; return; }
+  }
+  static constexpr double TOP_STEP = 2;
+  static double topAt(const std::vector<double>& tops, double d) {
+    if (tops.empty()) return 1;
+    const double u = jsMax(0, jsMin((double)tops.size() - 1, d / TOP_STEP)); const size_t i = (size_t)u, j = std::min(i + 1, tops.size() - 1);
+    return tops[i] + (tops[j] - tops[i]) * (u - i);
+  }
+  /** the free height under the surface above, at every step along the tube: the lowest across its width; 1e9 where the ground is no lid (a mouth, a cut) */
+  std::vector<double> room(const std::vector<Pt>& line, const std::vector<double>& ys, const std::vector<double>& cum, double half, double least) const {
+    std::vector<double> out; const double L = cum.back();
+    for (size_t i = 0; i * TOP_STEP < L + TOP_STEP; i++) {
+      const double d = jsMin(L, i * TOP_STEP); const Pt p = along(line, cum, d), a = along(line, cum, jsMax(0, d - 1)), b = along(line, cum, jsMin(L, d + 1));
+      const double l = jsOr1(jsHypot({b.x - a.x, b.z - a.z})), nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l, y = interp(cum, ys, d); double low = 1e9; bool lid = false;
+      for (double o : {-1.0, -0.5, 0.0, 0.5, 1.0}) { const double h = terrain->heightAt(p.x + nx * o * half, p.z + nz * o * half) - y - COVER; low = jsMin(low, h); lid |= h >= least - COVER; }
+      out.push_back(lid ? jsMax(low, least) : 1e9);
+    }
+    return out;
+  }
+
   // tunnels.ts:188
   bool hides(double edgeId) const {
     auto it = edgeTunnel.find(edgeId);
@@ -357,11 +386,28 @@ struct Tunnels {
       for (const PackedEdge* e : chain) { road = jsMax(road, e->width); walkM = jsMax(walkM, e->walk); }
       road /= 2;
       const double walk = jsMin(1.8, walkM);
+      std::vector<double> tops;
+      if (fit) {   // (port) a generic tunnel is as high as most of its lid allows; one with a style keeps its height and sinks only where the lid is low
+        double least = 0; for (const PackedEdge* e : chain) least = jsMax(least, leastClear(*e));
+        const std::vector<double> free = room(line, ys, cum, road + walk, least);
+        if (!style.crown && style.vault != "round") {
+          std::vector<double> s; for (double f : free) if (f < 1e8) s.push_back(f);
+          std::sort(s.begin(), s.end()); style.crown = s.empty() ? least : jsMax(least, jsMin(6.0, s[s.size() / 4]));
+        }
+        if (!style.spring) style.spring = jsMin(*style.crown - 0.4, CLEAR_SIDE);
+        const double crown = sectionFor(style, road, walk).crown;
+        for (double f : free) tops.push_back(jsMin(1, f / crown));
+        const double most = TOP_SLOPE * TOP_STEP / crown;
+        for (size_t i = 1; i < tops.size(); i++) tops[i] = jsMin(tops[i], tops[i - 1] + most);
+        for (size_t i = tops.size() - 1; i-- > 0;) tops[i] = jsMin(tops[i], tops[i + 1] + most);
+        const size_t n = tops.size(), m = (size_t)(MOUTH_LEN / TOP_STEP);   // the portal's face is as high as the section: the vault comes down to its lid behind it
+        for (size_t i = 0; i <= m && i < n; i++) { const double k = 1 - (double)i / (m + 1); tops[i] += (1 - tops[i]) * k; tops[n - 1 - i] += (1 - tops[n - 1 - i]) * k; }
+      }
       const Section section = sectionFor(style, road, walk);
       Tunnel t;
-      t.name = name; t.line = line; t.ys = ys; t.cum = cum; t.section = section; t.inside = false;
+      t.name = name; t.line = line; t.ys = ys; t.cum = cum; t.section = section; t.tops = tops; t.inside = false;
       for (const PackedEdge* e : chain) t.edges.insert(e->id);
-      bore(t.tube, section, line, ys, cum, 0, L, [](double) { return 1.0; });
+      bore(t.tube, section, line, ys, cum, 0, L, [](double) { return 1.0; }, tops);
       std::vector<MeshBuilder> faces; MeshBuilder mass;
       portals(style, section, line, ys, faces, mass);
       if (!mass.indices.empty()) t.mass = std::move(mass);
@@ -376,7 +422,7 @@ struct Tunnels {
         const double from = end == 0 ? 0 : jsMax(0, L - ENTRY);
         const double to = end == 0 ? jsMin(L, ENTRY) : L;
         auto depth = [&](double d) { return end == 0 ? d : L - d; };
-        bore(entry, section, line, ys, cum, from, to, [&](double d) { return jsMax(0.1, 1 - 0.88 * (depth(d) / ENTRY)); });
+        bore(entry, section, line, ys, cum, from, to, [&](double d) { return jsMax(0.1, 1 - 0.88 * (depth(d) / ENTRY)); }, tops);
         darkEnd(entry, section, line, ys, cum, end == 0 ? to : from, end == 0 ? 1 : -1);
         Mouth m;
         m.p = line[i]; m.fx = fx; m.fz = fz; m.y = ys[i];
@@ -397,11 +443,11 @@ struct Tunnels {
     }
   }
 
-  struct Frame { Pt p; double y, nx, nz, fx, fz; };
+  struct Frame { Pt p; double y, nx, nz, fx, fz, k = 1; };   // k: the vault's height here, as a share of the section's
 
   // tunnels.ts:386
   static void bore(MeshBuilder& out, const Section& s, const std::vector<Pt>& line, const std::vector<double>& ys, const std::vector<double>& cum, double from, double to,
-                   const std::function<double(double)>& shade) {
+                   const std::function<double(double)>& shade, const std::vector<double>& tops = {}) {
     const double L = cum.back();
     const int n = (int)jsMax(1, std::ceil((to - from) / 2));
     auto at = [&](double d) {
@@ -411,7 +457,7 @@ struct Tunnels {
       const double l = jsOr1(jsHypot({q.x - r.x, q.z - r.z}));
       const double fx = (q.x - r.x) / l;
       const double fz = (q.z - r.z) / l;
-      return Frame{p, interp(cum, ys, d), -fz, fx, fx, fz};
+      return Frame{p, interp(cum, ys, d), -fz, fx, fx, fz, topAt(tops, d)};
     };
     auto w = [](const Frame& a, double o, double h) { return V3{a.p.x + a.nx * o, a.y + h, a.p.z + a.nz * o}; };
     auto tint = [](const Rgb& c, double k) { return V3{c[0] * k, c[1] * k, c[2] * k}; };
@@ -436,12 +482,12 @@ struct Tunnels {
         const double l = jsOr1(jsHypot({dx, dy}));
         const double no = dy / l;
         const double ny = -dx / l;
-        out.quad({{w(s0, oa, ha), w(s0, ob, hb), w(s1, ob, hb), w(s1, oa, ha)}}, {s0.nx * no, ny, s0.nz * no}, UV, tint(sg.col, sh), 0);
+        out.quad({{w(s0, oa, ha * s0.k), w(s0, ob, hb * s0.k), w(s1, ob, hb * s1.k), w(s1, oa, ha * s1.k)}}, {s0.nx * no, ny, s0.nz * no}, UV, tint(sg.col, sh), 0);
       }
       {
-        const double y = s.crown + 0.6;
+        const double y0 = s.crown * s0.k + (tops.empty() ? 0.6 : COVER * 0.6), y1 = s.crown * s1.k + (tops.empty() ? 0.6 : COVER * 0.6);
         const double o = s.half + 0.5;
-        out.quad({{w(s0, -o, y), w(s1, -o, y), w(s1, o, y), w(s0, o, y)}}, {0, -1, 0}, UV, tint(LID, sh), 0);
+        out.quad({{w(s0, -o, y0), w(s1, -o, y1), w(s1, o, y1), w(s0, o, y0)}}, {0, -1, 0}, UV, tint(LID, sh), 0);
         double f = INFINITY;
         for (const Floor& q : s.floors) f = jsMin(f, q.y);
         f -= 0.3;
@@ -464,7 +510,7 @@ struct Tunnels {
           const double lo = lp.facing[0], ly = lp.facing[1];
           const double ax = lp.w * std::fabs(ly);
           const double ay = lp.w * std::fabs(lo);
-          out.quad({{w(s0, lp.o - ax, lp.y - ay), w(s0, lp.o + ax, lp.y + ay), w(s1, lp.o + ax, lp.y + ay), w(s1, lp.o - ax, lp.y - ay)}},
+          out.quad({{w(s0, lp.o - ax, lp.y * s0.k - ay), w(s0, lp.o + ax, lp.y * s0.k + ay), w(s1, lp.o + ax, lp.y * s1.k + ay), w(s1, lp.o - ax, lp.y * s1.k - ay)}},
                    {s0.nx * lo, ly, s0.nz * lo}, UV, sh < 0.5 ? tint(LAMP, 0.5 + sh) : V3{LAMP[0], LAMP[1], LAMP[2]}, 0);
         }
       }

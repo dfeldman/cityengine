@@ -301,13 +301,14 @@ void LayerBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
   if (city.proj) for (const auto& r : stairs.built) { const geo::Point q = city.proj->toLocal(r.at); m.stairs->built.push_back({q.x, q.z, r.radius}); }
     m.stairs->named = {stairs.byHand.begin(), stairs.byHand.end()};
   }
-  if (m.doTunnels) m.T.reset(new geo::tunnels::Tunnels(city.terrain.get(), geo::portals::stylesOf(city.profile->places<geo::places::TunnelStyles>())));  // game.ts:1764
+  if (m.doTunnels) m.T.reset(new geo::tunnels::Tunnels(city.terrain.get(), geo::portals::stylesOf(city.profile->places<geo::places::TunnelStyles>()))); m.T->fit = true;  // game.ts:1764
 }
 
 std::vector<std::string> LayerBuilder::addTile(const geo::TileData& td) {
   if (!I || !I->T) return {};
   Impl& m = *I;
   m.T->add(td.edges);  // game.ts:1765
+  if (int tx, tz; std::sscanf(td.key.c_str(), "%d,%d", &tx, &tz) == 2 || std::sscanf(td.key.c_str(), "%d_%d", &tx, &tz) == 2) { const double x0 = tx * m.TILE, z0 = tz * m.TILE; m.T->groundCame(x0, z0, x0 + m.TILE, z0 + m.TILE); }
   if (!m.T->dirty) return {};
   // the tunnels changed: their geometry, the camera lattice and the per-tile pieces are made again; the tiles whose pieces changed are returned (to be rebuilt)
   std::map<std::string, std::string> before, after;  // tile -> its pieces' keys and sizes
