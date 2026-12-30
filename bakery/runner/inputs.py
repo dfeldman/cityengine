@@ -78,10 +78,7 @@ class Inputs:
         if not entry:
             return "", {os.path.relpath(p, self.repo): self.store.put(p) if self.take else self.store.hash_file(p) for p in found}, None
         for p in found:
-            with open(p, encoding="utf-8") as f:
-                table = json.load(f)
-            if entry in table:
-                text = json.dumps(table[entry], ensure_ascii=False, separators=(",", ":")).encode()   # (in the order of the table: a palette is a list)
+            if (text := stores.entry(p, entry)) is not None:
                 return "", {f"{path.removesuffix('.json')}/{entry}.json": self.store.put_bytes(text) if self.take else stores.digest(text)}, None
         return "", {}, None
 

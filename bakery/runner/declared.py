@@ -29,6 +29,10 @@ class Declared:
         inputs = {p: h for p, h in bake["inputs"].items() if ":" not in p.split("/")[0]}
         here = {p: os.path.join(self.repo, p) for p in inputs}
         now = self.store.hash_files([f for f in here.values() if os.path.isfile(f)])
+        for p, full in here.items():   # an entry of a table (`hand:TABLE.json#ENTRY`) is in the record as the file TABLE/ENTRY.json
+            table, name = os.path.split(full.removesuffix(".json"))
+            if full not in now and os.path.isfile(table + ".json") and (text := stores.entry(table + ".json", name)) is not None:
+                now[full] = stores.digest(text)
         if old := [p for p, h in inputs.items() if now.get(here[p]) != h]:
             raise SystemExit(f"{id} was made from other files than lie here now ({len(old)}, such as {old[0]}): bake {m} first")
         if gone := [p for p, h in bake["files"].items() if not self.store.has(h)]:

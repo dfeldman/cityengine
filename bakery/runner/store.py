@@ -33,6 +33,13 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def entry(table, name):
+    """one entry of a table as the bytes of a file of its own, or nothing (in the order of the table: a palette is a list)"""
+    with open(table, encoding="utf-8") as f:
+        o = json.load(f)
+    return json.dumps(o[name], ensure_ascii=False, separators=(",", ":")).encode() if name in o else None
+
+
 def plain(o):
     return json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 

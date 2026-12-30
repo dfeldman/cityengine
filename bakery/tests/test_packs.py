@@ -147,6 +147,20 @@ class Kitchen(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "bake x first"):
             self.bake()
 
+    def test_an_entry_of_a_table_is_no_missing_file(self):
+        self.file("bakery/steps/words/step.json", {"name": "words", "does": "a test", "reads": {"d": "data:cities/{data}/city.json", "h": "hand:src/city/regions.json#{region}"},
+                                                   "writes": ["words.json"], "run": ["python3", "main.py"], "code": ["main.py"]})
+        self.file("port/data/cities/x/maps/x.json", {"id": "x", "region": "land"})
+        self.file("src/city/regions.json", {"land": {"b": 1, "a": "é"}, "sea": {}})
+        self.bake("x")
+        self.bake()
+        self.file("src/city/regions.json", {"land": {"b": 1, "a": "é"}, "sea": {"new": 1}})
+        self.bake()
+        for table in ({"land": {"b": 2}}, {"sea": {}}):
+            self.file("src/city/regions.json", table)
+            with self.assertRaisesRegex(SystemExit, "bake x first"):
+                self.bake()
+
     def test_a_declared_file_that_is_not_there(self):
         os.remove(self.repo + "/public/fine.png")
         with self.assertRaisesRegex(SystemExit, "declared, but not there: public/fine.png"):
